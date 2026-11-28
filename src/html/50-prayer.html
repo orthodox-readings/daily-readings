@@ -2,7 +2,6 @@
     <section class="view" id="view-prayer" hidden>
       <div id="prHome" class="prhome">
         <h2 class="vtitle">Prayer</h2>
-        <p class="vsub">A prayer book in the tradition of the Russian Orthodox Church Outside of Russia</p>
 
         <button class="card prcont hidden" id="prContinue">
           <span class="licon"><svg class="i"><use href="#i-mark"/></svg></span>
@@ -18,8 +17,8 @@
 
         <section class="card rows" id="prayersCard">
           <p class="eyebrow">For now</p>
-          <button class="lrow" id="prayersLink" data-pr="morning-prayers"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
-          <button class="lrow" id="prayersAltLink" data-pr="evening-prayers"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
+          <button class="lrow" id="prayersLink" data-pr="morning-prayers"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Online · ROCOR diocese</small></span><span class="larr">›</span></button>
+          <button class="lrow" id="prayersAltLink" data-pr="evening-prayers"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Online · ROCOR diocese</small></span><span class="larr">›</span></button>
           <div id="prSeasonRows"></div>
         </section>
 
@@ -29,14 +28,15 @@
         <section class="card rows" id="prLibCard">
           <p class="eyebrow">The prayer book</p>
           <div id="prCats1"></div>
-          <button class="lrow prcat" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
           <div id="prCats2"></div>
+          <button class="lrow prcat hidden" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
         </section>
 
+        <!-- personal-only -->
         <section class="card rows">
-          <p class="eyebrow">The parish</p>
-          <button class="lrow" id="supportLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button>
+          <button class="lrow first" id="supportLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button>
         </section>
+        <!-- /personal-only -->
         <p class="note" id="prPastoral">Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.</p>
       </div>
 

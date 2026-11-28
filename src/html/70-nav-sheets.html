@@ -20,6 +20,7 @@
   <button class="arow" data-ctx="quote" id="copyQuoteBtn"><svg class="i"><use href="#i-copy"/></svg><span>Copy<small>To paste anywhere</small></span></button>
 </div></div>
 
+<!-- personal-only -->
 <div class="scrim hidden" id="supportOverlay"><div class="sheet supPanel" role="dialog" aria-label="Support the parish">
   <div class="grab"></div>
   <div class="shead"><h3>Support the Parish</h3><button class="ibtn" id="supClose" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
@@ -31,6 +32,7 @@
   <p class="supnote">A direct bank transfer — every dollar goes to the parish. Please use your name as the payment reference.</p>
   <p class="supnote"><a href="https://wollongong.cerkov.ru/" target="_blank" rel="noopener noreferrer">Parish website →</a></p>
 </div></div>
+<!-- /personal-only -->
 
 <div class="scrim hidden" id="pickSheet"><div class="sheet" role="dialog" aria-label="Choose a book and chapter">
   <div class="grab"></div>
@@ -146,8 +148,8 @@
   <div class="calgrid mpgrid" id="mpGrid"></div>
   <div class="mpsel" id="mpSel"></div>
   <div class="bkopts hidden" id="mpConflict">
-    <button class="opt active" data-mode="replace"><span class="rd"></span><span><b>Replace the plans already there</b><small>Those days get this plan instead.</small></span></button>
-    <button class="opt" data-mode="keep"><span class="rd"></span><span><b>Leave those days as they are</b><small>Only days with no plan get this one.</small></span></button>
+    <button class="opt active" data-mode="keep"><span class="rd"></span><span><b>Keep the plans already there</b><small>Only days with no plan get this one.</small></span></button>
+    <button class="opt" data-mode="replace"><span class="rd"></span><span><b>Replace them</b><small>Those days get this plan instead.</small></span></button>
   </div>
   <button class="btn" id="mpGo" disabled>Copy</button>
 </div></div>

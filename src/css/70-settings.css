@@ -17,10 +17,6 @@
   .opt.active .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
   .opt b{display:block;font-size:.93rem} .opt small{display:block;color:var(--muted2);font-size:.8rem;line-height:1.45;margin-top:2px}
   .about p{font-size:.84rem;line-height:1.55;color:var(--muted2);margin:0 0 10px}
-  .about summary{cursor:pointer;font-weight:600;font-size:.94rem;padding:13px 0;list-style:none}
-  .about summary::-webkit-details-marker{display:none}
-  .about summary::after{content:"+";float:right;color:var(--muted);font-weight:400}
-  .about[open] summary::after{content:"–"}
 
 
   /* ---------- Settings v35: switches, offline packages, sources ---------- */
@@ -69,3 +65,20 @@
   .ordbtns{display:flex;gap:4px;flex:none}
   .ordbtn{width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--ink);font-size:1rem;line-height:1}
   .ordbtn:disabled{opacity:.35;cursor:default}
+
+  /* Settings in seven groups, each closed until opened (version 39) */
+  #view-settings{gap:10px}
+  .setgrp{background:var(--card);border-radius:16px;border:1px solid var(--card-edge);box-shadow:var(--shadow)}
+  .setgrp > summary{list-style:none;display:flex;flex-direction:column;padding:14px 46px 14px 18px;cursor:pointer;position:relative;font-weight:600;font-size:.97rem;min-height:56px;justify-content:center}
+  .setgrp > summary::-webkit-details-marker{display:none}
+  .setgrp > summary small{font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
+  .setgrp > summary::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg)}
+  .setgrp[open] > summary::after{transform:rotate(-135deg);margin-top:-2px}
+  .setgrp > .set{padding:0 18px 12px}
+  .setgrp > .set > :first-child{border-top:1px solid var(--line)}
+  .setgrp > .set > p.note:first-child{padding-top:12px}
+  .about .aboutlead{font:400 1rem/1.55 var(--serif);color:var(--ink);padding-top:12px}
+  .about .abouth{margin:16px 0 6px}
+  .about .limits{margin:0 0 10px;padding-left:18px;font-size:.84rem;line-height:1.5;color:var(--muted2)}
+  .about .limits li{margin:0 0 4px}
+  .about .ver{font-size:.78rem;color:var(--muted2);margin:12px 0 0}

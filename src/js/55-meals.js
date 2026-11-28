@@ -98,12 +98,12 @@
     saveMealNow();
     var k=isoKey(calSel); if(!mealOf(k)) return;
     var today=startOfToday(), from = calSel<today ? today : calSel;
-    MP.mode=mode; MP.src=k; MP.sel=[]; MP.conflict="replace";
+    MP.mode=mode; MP.src=k; MP.sel=[]; MP.conflict="keep";          // version 39: existing plans are kept unless replacing is chosen
     MP.month=new Date(from.getFullYear(), from.getMonth(), 1);
     el("mpTitle").textContent = mode==="copy" ? "Copy this plan to another day" : "Repeat this plan on other days";
     el("mpIntro").textContent = (mode==="copy" ? "Choose the day." : "Tap each day you want.")+
       " Each day shows the Church’s general fasting rule. The plan is copied as it is: the app does not change or check it.";
-    each("#mpConflict .opt", function(o){ o.classList.toggle("active", o.getAttribute("data-mode")==="replace"); });
+    each("#mpConflict .opt", function(o){ o.classList.toggle("active", o.getAttribute("data-mode")==="keep"); });
     renderMealPick(); openSheet("mealPickSheet");
   }
   function renderMealPick(){

@@ -45,16 +45,22 @@
     // shown beneath, so nothing from another tradition is passed off as ROCOR's.
     var fdesc = (data && (data.fast_level_desc || data.fast_level_description)) || "";
     var fw = el("fastWrap");
-    fw.className = "fastbox lv-"+fi.lv;
+    fw.className = "fastline lv-"+fi.lv;
     fw.setAttribute("data-lv", fi.lv); fw.setAttribute("data-cat", rule.cat);
     var fb = el("fastDot"); fb.className = "fbadge lv-"+fi.lv; fb.textContent = fi.code;
     el("fastDay").textContent = "";
     el("fastKey").textContent = "Fasting";
     el("fastText").textContent = fi.label;
+    // The reasons, the notes and the source calendar's own view wait behind the (i) button
     el("fastExc").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
     el("fastNote").textContent = FAST_GENERAL_SHORT;
+    // Where ROCOR practice for the day is an open question, the fast is marked "to be confirmed" and the question given
+    show(el("fastFlag"), !!fi.verify);
+    el("fastFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed") : "";
+    el("fastVerify").textContent = fi.verify ? fi.verify.text : "";
+    show(el("fastVerify"), !!fi.verify);
     var srcF = sourceFast(data), fsEl = el("fastSrc");
-    if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "orthocal.info, which follows the OCA’s calendar, gives: " + srcF.text; show(fsEl, true); }
+    if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
 
     // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline
@@ -218,23 +224,25 @@
   // the reader chooses (pref:todayOrder); the prayers can be placed above the readings instead (pref:prayersFirst).
   // A section with nothing to show for the day (no service notes, say) stays hidden whatever the choice.
   var TODAY_SECTIONS = [
-    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others — closed until tapped"},
+    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others"},
     {id:"saints",  name:"Saints of the Day", sub:"Commemorations and Lives of the Saints"},
     {id:"wisdom",  name:"Wisdom of the Fathers", sub:"A saying for the day"},
-    {id:"tracker", name:"Next feast and Pascha", sub:"A countdown in the date card"},
+    {id:"tracker", name:"Next feast and Pascha", sub:"A countdown, with the details of the day’s fast"},
     {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
     {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
     {id:"notes",   name:"Service notes", sub:"When the calendar gives them"},
     {id:"more",    name:"More for this day", sub:"St Theophan, the Prologue, service texts"}
   ];
-  var SUPP_IDS = ["prayers","shortcuts","hymns","notes","more"];
+  var SUPP_IDS = ["others","prayers","shortcuts","hymns","notes","more"];
   function sectionInfo(id){
     if(id==="shortcuts") return {id:id, name:"Prayer book shortcuts", sub:"The prayers you choose below"};
     return TODAY_SECTIONS.filter(function(t){ return t.id===id; })[0];
   }
+  // The reader's order, with any section it does not mention put back in its usual place (version 38 orders had no
+  // "others": the other readings were not yet under More for today)
   function suppOrder(){
     var a=(state.todayOrder||[]).filter(function(x,i,arr){ return SUPP_IDS.indexOf(x)>-1 && arr.indexOf(x)===i; });
-    SUPP_IDS.forEach(function(x){ if(a.indexOf(x)<0) a.push(x); });
+    SUPP_IDS.forEach(function(x, i){ if(a.indexOf(x)<0) a.splice(Math.min(i, a.length), 0, x); });
     return a;
   }
   function sectionOn(id){ return state.todayHide.indexOf(id)<0; }
@@ -254,10 +262,36 @@
       if(id==="wisdom" && !currentQuote) on=false;
       show(n, on);
     });
-    // The heading over prayers and resources shows only when something is under it
-    var any=Array.prototype.some.call(document.querySelectorAll("#tdSupp .sgrp > *"), function(n){ return !n.classList.contains("hidden"); });
-    show(el("suppHead"), any);
+    // "More for today" names what it holds, and is left out when it holds nothing
+    var names={others:"Other readings", prayers:"Prayers", shortcuts:"Shortcuts", hymns:"Troparia", notes:"Service notes", more:"Resources"}, has=[];
+    suppOrder().forEach(function(id){
+      var g=document.querySelector('#tdSupp .sgrp[data-grp="'+id+'"]'); if(!g) return;
+      if(Array.prototype.some.call(g.children, function(n){ return !n.classList.contains("hidden"); })) has.push(names[id]);
+    });
+    el("tdMoreSub").textContent = has.join(" · ");
+    show(el("tdMore"), has.length>0 || !!state.moreOpen);
+    paintMore();
   }
+  // More for today opens and closes on request; the choice is remembered on this device
+  function paintMore(){
+    var open=!!state.moreOpen;
+    el("tdMoreHead").setAttribute("aria-expanded", open ? "true" : "false");
+    el("tdMore").classList.toggle("open", open);
+    show(el("tdSupp"), open);
+  }
+  el("tdMoreHead").addEventListener("click", function(){
+    state.moreOpen=!state.moreOpen; store.setItem("pref:moreOpen", state.moreOpen ? "1" : "0"); paintMore();
+  });
+  // The (i) beside the fast: its reason, notes and the general rule
+  el("fastInfoBtn").addEventListener("click", function(){
+    var open=el("fastMore").classList.contains("hidden");
+    show(el("fastMore"), open); el("fastInfoBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  // Reading options (language and text size), out of the way until wanted
+  el("readOptBtn").addEventListener("click", function(){
+    var open=el("readOpts").classList.contains("hidden");
+    show(el("readOpts"), open); el("readOptBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
   function custSwitch(label, sub, on, attrs, onChange){
     var row=mk("div","srow"), lab=mk("span","sl",label); if(sub) lab.appendChild(mk("small","",sub));
     var sw=mk("button","switch"); sw.setAttribute("role","switch"); sw.setAttribute("aria-label", label);
@@ -295,9 +329,9 @@
     head("Readings");
     box.appendChild(custSwitch("Open the Epistle and Gospel automatically", "Their full text shows as soon as a day opens", state.autoOpen,
       {"data-pref":"autoOpen"}, function(on){ state.autoOpen=on; store.setItem("pref:autoOpen", on ? "1" : "0"); }).row);
-    head("After the Epistle and Gospel");
-    ["others","saints","wisdom","tracker"].forEach(function(id){ box.appendChild(sectionSwitch(sectionInfo(id)).row); });
-    head("Prayers and resources", "Shown after the day’s readings, in this order. The arrows move them.");
+    head("After the Gospel");
+    ["saints","wisdom","tracker"].forEach(function(id){ box.appendChild(sectionSwitch(sectionInfo(id)).row); });
+    head("More for today", "Closed until you open it. The arrows change the order.");
     var order=suppOrder();
     order.forEach(function(id, i){
       var s=sectionInfo(id), row;
@@ -315,7 +349,7 @@
       row.insertBefore(mv, row.firstChild);
       box.appendChild(row);
     });
-    box.appendChild(custSwitch("Prayers above the readings", "Morning and evening prayers and your shortcuts come first instead", state.prayersFirst,
+    box.appendChild(custSwitch("Prayers above the readings", "Morning and evening prayers and your shortcuts come first, always open", state.prayersFirst,
       {"data-pref":"prayersFirst"}, function(on){ state.prayersFirst=on; store.setItem("pref:prayersFirst", on ? "1" : "0"); applyTodayLayout(); }).row);
     prCustomise(el("custShortcuts"));     // shortcuts to the prayer book (75-prayer-book.js)
   }

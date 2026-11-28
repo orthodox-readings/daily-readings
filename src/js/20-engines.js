@@ -130,7 +130,7 @@
   function applyLit(info){
     var key=info.key;
     document.documentElement.setAttribute("data-lit", key);
-    show(el("litRow"), !!LIT_NAME[key]);
+    show(el("litRow"), !!LIT_NAME[key]); show(el("litDot"), !!LIT_NAME[key]);
     if(!LIT_NAME[key]) return;
     var t0=dayOnly(state.date), diff=Math.round((t0-paschaCivil(t0.getFullYear()))/86400000);
     el("litText").textContent = LIT_NAME[key] + (diff===-1 ? " — white from the Liturgy" : (diff===-3 ? " at the Liturgy" : ""));
@@ -324,6 +324,8 @@
     if(/^a saint with a polyeleos$/i.test(w)) return "for a saint commemorated with a polyeleos";
     return "for "+w;
   }
+  // Days whose ROCOR practice is an open question (see data/rocor/registry.json and docs/ROCOR-VERIFICATION.md)
+  function fastOpenQuestion(t, r){ return null; }
   var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
   function fastInfo(d){
     var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
@@ -336,7 +338,7 @@
     var notable = !!r.feast || (!!r.why && !EASED_ONLY.test(reason)) || r.season==="eve" || r.season==="fastday" || /^Eve of/.test(r.name) ||
                   (r.lv==="free" && r.season==="free" && (dow===3 || dow===5));
     return { lv:r.lv, code:c.code, label:label, short:short, excl:c.excl, name:name, reason:reason, notable:notable,
-             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r };
+             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r, verify:fastOpenQuestion(t, r) };
   }
   // The setting of the fast and the reason for its allowance: "Nativity Fast, for St Nicholas the Wonderworker"
   function fastContext(fi){

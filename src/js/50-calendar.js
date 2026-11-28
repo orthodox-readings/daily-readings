@@ -147,6 +147,9 @@
   }
   // The key: every fasting level with its colour, code and words, then the marks
   function renderLegend(box){
+    var chips=el("calKeyChips"); chips.innerHTML="";
+    FAST_CAT_ORDER.forEach(function(lv){ if(FAST_CAT[lv].code) chips.appendChild(mk("i","lg lv-"+lv, FAST_CAT[lv].code)); });
+    chips.appendChild(mk("b","lgk","✚")); chips.appendChild(mealIcon("lgm"));
     box.innerHTML="";
     FAST_CAT_ORDER.forEach(function(lv){
       var c=FAST_CAT[lv], it=mk("span","lgi");
@@ -178,15 +181,15 @@
     var opt={weekday:"short",day:"numeric",month:"short",year:"numeric"};
     fastPeriods(from).slice(0,4).forEach(function(p){
       var row=mk("button","fprow");
-      var days=Math.round((p.e-p.s)/86400000)+1;
+      var days=Math.round((p.e-p.s)/86400000)+1, o1={day:"numeric",month:"short"}, o2={day:"numeric",month:"short",year:"numeric"};
       var t=mk("span","fpx"); t.appendChild(mk("b","",p.name));
-      var when = p.one ? p.s.toLocaleDateString("en-AU",opt)+" · "+fastInfo(p.s).short
-                       : p.s.toLocaleDateString("en-AU",opt)+" – "+p.e.toLocaleDateString("en-AU",opt)+" · "+days+" days";
-      t.appendChild(mk("small","",when));
+      var when = p.one ? p.s.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+fastInfo(p.s).short
+                       : p.s.toLocaleDateString("en-AU", p.s.getFullYear()===p.e.getFullYear() ? o1 : o2)+" – "+p.e.toLocaleDateString("en-AU",o2)+" · "+days+" days";
       var st="";
-      if(today>=p.s && today<=p.e) st = p.one ? "Today" : "Now · day "+(Math.round((today-p.s)/86400000)+1)+" of "+days;
-      else if(p.s>today){ var n=Math.round((p.s-today)/86400000); st = n===1 ? "Begins tomorrow" : "Begins in "+n+" days"; }
-      if(st) t.appendChild(mk("small","fpst",st));
+      if(today>=p.s && today<=p.e) st = p.one ? "today" : "now, day "+(Math.round((today-p.s)/86400000)+1)+" of "+days;
+      else if(p.s>today){ var n=Math.round((p.s-today)/86400000); st = n===1 ? "begins tomorrow" : "in "+n+" days"; }
+      var sm=mk("small","",when); if(st) sm.appendChild(mk("span","fpst"," · "+st));
+      t.appendChild(sm);
       row.appendChild(t); row.appendChild(mk("span","larr","›"));
       row.setAttribute("aria-label", p.name+", "+when+(st ? ", "+st : "")+". Show it in the calendar");
       row.addEventListener("click", function(){ selectDay(p.s<today && p.e>=today ? today : p.s, true); });
@@ -199,6 +202,7 @@
   // The week as a planner: Monday to Sunday, each day's civil and Old Style dates, its fast in words with the reason for
   // any allowance, a great feast, the reader's own note, and the meal plan when there is one
   var weekMeals = store.getItem("pref:weekMeals")!=="0";
+  var weekOpen = {};                 // which days' meal plans are open in the week (for this visit only)
   function weekDays(d){ var s=weekStart(d), out=[]; for(var i=0;i<7;i++) out.push(addD(s,i)); return out; }
   function renderWeek(){
     var days=weekDays(calSel), s=days[0], e=days[6], today=startOfToday(), log=fastLog(), meals=mealsAll();
@@ -208,29 +212,40 @@
     el("wkMealsSw").setAttribute("aria-checked", weekMeals ? "true" : "false");
     var box=el("wkRows"); box.innerHTML="";
     days.forEach(function(d){
-      var fi=fastInfo(d);
-      var row=mk("button","wrow lv-"+fi.lv+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
+      var fi=fastInfo(d), k=isoKey(d);
+      var row=mk("div","wrow lv-"+fi.lv+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
+      var main=mk("button","wmain");
       var wd=mk("span","wd"); wd.appendChild(mk("small","",d.toLocaleDateString("en-AU",{weekday:"short"}))); wd.appendChild(mk("b","",String(d.getDate())));
-      row.appendChild(wd);
+      main.appendChild(wd);
       var wx=mk("span","wx");
       wx.appendChild(mk("span","wl", fi.label==="Fast-free" || fi.lv==="free" ? fi.label : fi.short));
       var sub=[tMonthDay(menaionOf(d))+" OS"]; if(fi.name) sub.push(fi.name);
       wx.appendChild(mk("small","",sub.join(" · ")));
       if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
       if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
-      var note=log[isoKey(d)]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
-      var plan=meals[isoKey(d)];
+      if(fi.verify) wx.appendChild(mk("small","wflag", (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed")));
+      var note=log[k]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
+      var plan=meals[k];
+      if(plan && !weekMeals) wx.appendChild(mk("small","wnote","Meal plan made"));
+      main.appendChild(wx);
+      var sw=mk("span","sw fbadge lv-"+fi.lv+" cat-"+dayRule(d).cat, fi.code); sw.setAttribute("aria-hidden","true"); main.appendChild(sw);
+      main.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fastLine(fi)+(fi.feast?" — "+fi.feast:"")+(plan?" — meal plan":""));
+      (function(dd){ main.addEventListener("click", function(){ if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true); }); })(d);
+      row.appendChild(main);
       if(plan && weekMeals){
-        var mm=mk("span","wmeal");
-        mm.appendChild(mealIcon("wmi"));
+        // The plan in one short line; its details open in place
+        var open=!!weekOpen[k];
+        var mb=mk("button","wmealbtn"); mb.setAttribute("aria-expanded", open ? "true" : "false");
+        mb.appendChild(mealIcon("wmi")); mb.appendChild(mk("span","wms", mealSummary(plan))); mb.appendChild(mk("span","chev","▼"));
+        var mm=mk("span","wmeal"+(open ? "" : " hidden"));
         var mt=mk("span","wmt");
         ["b","l","d","n"].forEach(function(f){ if(plan[f]){ var ln=mk("span","wml"); ln.appendChild(mk("b","",MEAL_NAMES[f]+": ")); ln.appendChild(document.createTextNode(plan[f])); mt.appendChild(ln); } });
-        mm.appendChild(mt); wx.appendChild(mm);
-      } else if(plan) wx.appendChild(mk("small","wnote","Meal plan made"));
-      row.appendChild(wx);
-      var sw=mk("span","sw fbadge lv-"+fi.lv+" cat-"+dayRule(d).cat, fi.code); sw.setAttribute("aria-hidden","true"); row.appendChild(sw);
-      row.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fastLine(fi)+(fi.feast?" — "+fi.feast:"")+(plan?" — meal plan":""));
-      (function(dd){ row.addEventListener("click", function(){ if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true); }); })(d);
+        mm.appendChild(mt);
+        (function(kk, btn, box){ btn.addEventListener("click", function(){
+          weekOpen[kk]=!weekOpen[kk]; btn.setAttribute("aria-expanded", weekOpen[kk] ? "true" : "false"); show(box, !!weekOpen[kk]);
+        }); })(k, mb, mm);
+        row.appendChild(mb); row.appendChild(mm);
+      }
       box.appendChild(row);
     });
   }
@@ -257,9 +272,11 @@
     var chips=mk("div","wkchips");
     FAST_CAT_ORDER.forEach(function(lv){
       if(!n[lv]) return;
-      var c=mk("span","wkchip");
+      // A code and a count ("S 2 days"); the words are in each day's row and in the key
+      var c=mk("span","wkchip"), words=(lv==="free" ? "No fast" : FAST_CAT[lv].short);
       c.appendChild(mk("span","fbadge lv-"+lv, FAST_CAT[lv].code));
-      c.appendChild(document.createTextNode((lv==="free" ? "No fast" : FAST_CAT[lv].short)+" — "+n[lv]+(n[lv]===1 ? " day" : " days")));
+      c.appendChild(document.createTextNode(n[lv]+(n[lv]===1 ? " day" : " days")));
+      c.setAttribute("title", words); c.setAttribute("aria-label", words+": "+n[lv]+(n[lv]===1 ? " day" : " days"));
       chips.appendChild(c);
     });
     box.appendChild(chips);
@@ -302,6 +319,8 @@
     var code=el("dpCode"); code.className="fbadge lv-"+fi.lv; code.textContent=fi.code;
     var pill=el("dpPill"); pill.className="lv-"+fi.lv+" cat-"+dr.cat; pill.textContent=fi.label;
     el("dpWhy").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
+    el("dpFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies: " : "To be confirmed: ")+fi.verify.text : "";
+    show(el("dpFlag"), !!fi.verify);
     el("dpFeast").textContent = fi.feast ? "✚ "+fi.feast : ""; show(el("dpFeast"), !!fi.feast);
     show(el("dpJournal"), fi.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards
     var cur=fastLog()[isoKey(calSel)] || "";

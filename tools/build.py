@@ -3,6 +3,12 @@
 
     python3 tools/build.py            -> writes index.html, sw.js, manifest.webmanifest, packages.json
     python3 tools/build.py --check    -> fails if the committed build files are out of date
+    python3 tools/build.py --edition personal --out DIR
+                                      -> the personal edition's index.html and sw.js, written to DIR only
+
+Editions (version 39): "public" (the default, and what is published) leaves out every block of markup between
+<!-- personal-only --> and <!-- /personal-only --> — the parish's bank details, which may be shown only once the
+parish has agreed. "personal" keeps them, for a private copy.
 
 The app is still published as ONE page (index.html: fast to load, simple to cache), but it is edited as
 modules in src/:
@@ -24,7 +30,7 @@ import hashlib, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prayers"))
 import catalogue as prayerbook                    # noqa: E402  (tools/prayers/catalogue.py)
 
-VERSION = "38"                       # the human version number shown in Settings
+VERSION = "39"                       # the human version number shown in Settings
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 
@@ -60,10 +66,19 @@ def build_packages(extra, generated):
         out.append(q)
     return out
 
-def main(check=False):
+PERSONAL_ONLY = re.compile(r"[ \t]*<!-- personal-only -->.*?<!-- /personal-only -->[ \t]*\n?", re.S)
+
+def main(check=False, edition="public", out=None):
+    if edition not in ("public", "personal"):
+        sys.exit("build: --edition must be public or personal")
     head = read("src", "page-head.html")
     css, css_files = joined("css", ".css")
     html, html_files = joined("html", ".html")
+    if edition == "public":
+        html = PERSONAL_ONLY.sub("", html)
+    else:
+        html = html.replace("<!-- personal-only -->\n", "").replace("<!-- /personal-only -->\n", "")
+    assert "personal-only" not in html or edition == "personal", "an unmatched personal-only marker"
     js, js_files = joined("js", ".js")
     sources = json.loads(read("data", "sources.json")) if os.path.exists(os.path.join(ROOT, "data", "sources.json")) else None
 
@@ -114,13 +129,20 @@ def main(check=False):
     h.update(sw_src.encode())
     build = h.hexdigest()[:10]
 
-    page = page.replace("@@VERSION@@", VERSION).replace("@@BUILD@@", build)
+    page = page.replace("@@VERSION@@", VERSION).replace("@@BUILD@@", build).replace("@@EDITION@@", edition)
     sw = (sw_src.replace("@@VERSION@@", VERSION).replace("@@BUILD@@", build)
                 .replace("@@ASSETS@@", ",\n".join('  "./%s"' % a for a in shell_assets)))
     assert "@@" not in page and "@@" not in sw, "unreplaced placeholder"
 
     outputs = {"index.html": page, "sw.js": sw, "manifest.webmanifest": manifest_txt, "packages.json": pk_txt,
                "prayers/catalogue.json": cat_txt}
+    if out:                                   # another edition, written beside the repository, never over it
+        os.makedirs(out, exist_ok=True)
+        for name in ("index.html", "sw.js"):
+            with open(os.path.join(out, name), "w", encoding="utf-8") as f:
+                f.write(outputs[name])
+        print("build: %s edition of version %s, build %s — written to %s" % (edition, VERSION, build, out))
+        return
     for name, text in outputs.items():
         path = os.path.join(ROOT, name)
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
@@ -139,4 +161,7 @@ def main(check=False):
               (VERSION, build, len(css_files), len(html_files), len(js_files), ", ".join(stale) or "no changes"))
 
 if __name__ == "__main__":
-    main(check="--check" in sys.argv)
+    args = sys.argv[1:]
+    def opt(flag, default=None):
+        return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else default
+    main(check="--check" in args, edition=opt("--edition", "public"), out=opt("--out"))

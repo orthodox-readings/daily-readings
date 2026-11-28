@@ -1,114 +1,146 @@
     <!-- ======================= SETTINGS ======================= -->
+    <!-- Version 39: seven groups, each closed until opened, so nothing technical sits in the way -->
     <section class="view" id="view-settings" hidden>
       <h2 class="vtitle">Settings</h2>
-      <section class="card set">
-        <p class="eyebrow">Appearance</p>
-        <div class="srow">
-          <span class="sl">Theme<small>Automatic follows your phone.</small></span>
-          <span class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></span>
-        </div>
-        <div class="srow">
-          <span class="sl">Reading size<small id="scaleLbl">100%</small></span>
-          <span class="seg" id="setSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
-          <p class="sample" style="flex-basis:100%">Blessed are the pure in heart: for they shall see God. <span lang="grc">Μακάριοι οἱ καθαροὶ τῇ καρδίᾳ.</span></p>
-        </div>
-        <div class="srow">
-          <span class="sl">Today screen<small>Choose what appears on Today, in what order, and whether the Epistle and Gospel open by themselves.</small></span>
-          <button class="btn soft" id="setCustomiseBtn">Customise</button>
-        </div>
-      </section>
 
-      <section class="card set">
-        <p class="eyebrow">Reading</p>
-        <div class="srow">
-          <span class="sl">Language<small>English, Greek, or both together.</small></span>
-          <span class="seg" id="setLangSeg" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button></span>
-        </div>
-        <div class="srow">
-          <span class="sl">English text<small id="engTextLbl">King James Version (public domain). The New King James Version is paused until its publisher grants permission.</small></span>
-        </div>
-        <div class="srow col">
-          <span class="sl">Greek New Testament edition<small>Two separate editions. They are never mixed.</small></span>
-          <div id="gkEdOpts">
-            <button class="opt" data-ed="rp"><span class="rd"></span><span><b>Byzantine Textform</b><small>Robinson &amp; Pierpont, 2018. Fully accented (polytonic). Public domain.</small></span></button>
-            <button class="opt" data-ed="pt"><span class="rd"></span><span><b>Patriarchal Text</b><small>Antoniades, Constantinople 1904/1912 — the edition authorised by the Ecumenical Patriarchate. This transcription (Robinson &amp; Ala-Konni) is unaccented and in lower case. [Brackets] mark words the printed edition set in small type. Public domain.</small></span></button>
+      <details class="setgrp" id="setAppearance">
+        <summary>Appearance<small>Theme and text size</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Theme<small>Automatic follows your phone.</small></span>
+            <span class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></span>
+          </div>
+          <div class="srow">
+            <span class="sl">Reading size<small id="scaleLbl">100%</small></span>
+            <span class="seg" id="setSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+            <p class="sample" style="flex-basis:100%">Blessed are the pure in heart: for they shall see God. <span lang="grc">Μακάριοι οἱ καθαροὶ τῇ καρδίᾳ.</span></p>
           </div>
         </div>
-        <div class="srow">
-          <span class="sl">Sayings awaiting review<small>Include the sayings of the Fathers whose source is not yet confirmed. They are marked when shown.</small></span>
-          <button class="switch" id="reviewQuotesSw" role="switch" aria-checked="false" aria-label="Include sayings awaiting review"><span></span></button>
-        </div>
-      </section>
+      </details>
 
-      <section class="card set" id="offlineCard">
-        <p class="eyebrow">Offline reading</p>
-        <p class="note setnote">Save texts on this device to read them without a connection — at church, travelling or at a monastery.</p>
-        <div id="pkgList"></div>
-        <p class="note setnote">The prayer book’s contents are always on this device; save its texts here to read them without a connection. Prayers whose complete text is on another website (the ROCOR diocese’s, for now) need a connection. Not yet available offline: the Psalter and the Old Testament — planned for later stages. The New King James Version cannot be saved: its licence does not allow it.</p>
-        <p class="note setnote" id="storageLbl"></p>
-      </section>
-
-      <section class="card set">
-        <p class="eyebrow">Backup and restore</p>
-        <p class="note setnote">Your bookmarks, highlights, fasting notes, saved sayings, favourite prayers, commemoration lists, reading places and settings stay on this device. Save a backup file to keep them safe or move them to another phone. Nothing is sent anywhere, and no account is needed.</p>
-        <div class="srow">
-          <span class="sl">Save a backup<small id="backupSub">The file holds your private notes and records. Keep it somewhere safe.</small></span>
-          <button class="btn soft" id="backupBtn"><svg class="i"><use href="#i-down"/></svg>Save</button>
-        </div>
-        <div class="srow">
-          <span class="sl">Restore from a backup<small>You choose whether to merge it with this device or replace what is here.</small></span>
-          <button class="btn soft" id="restoreBtn">Choose file</button>
-          <input type="file" id="restoreFile" class="vh" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-        </div>
-        <div class="srow hidden" id="undoRow">
-          <span class="sl">Undo the last restore<small id="undoLbl"></small></span>
-          <button class="btn soft" id="undoBtn">Undo</button>
-        </div>
-      </section>
-
-      <section class="card set" id="traditionCard">
-        <p class="eyebrow">Tradition and calendar</p>
-        <div class="srow">
-          <span class="sl">Liturgical tradition<small>Russian Orthodox Church Outside of Russia — Diocese of Australia and New Zealand. Fasting, colours and ROCOR feasts follow ROCOR sources; the day’s readings and saints come from orthocal.info (OCA practice), with the ROCOR differences confirmed so far corrected and marked.</small></span>
-          <span class="sval" id="tradVal">ROCOR</span>
-        </div>
-        <div class="srow">
-          <span class="sl">Church calendar<small>Fixed feasts on the Julian calendar, 13 days behind the civil calendar; Pascha by the Julian Paschalion. Days follow your phone’s own date.</small></span>
-          <span class="sval" id="calVal">Traditional Julian (Old Calendar)</span>
-        </div>
-        <div class="srow col">
-          <div>
-            <button class="opt active" data-cal="julian"><span class="rd"></span><span><b>Traditional Julian (Old Calendar)</b><small>The Church calendar this app follows, as ROCOR keeps it.</small></span></button>
-            <button class="opt" data-cal="revised" disabled aria-disabled="true"><span class="rd"></span><span><b>Revised Julian (New) Calendar</b><small>Not available. It needs its own verified tables of fixed feasts, fasts and readings — it cannot be made by shifting dates — so it is held for a later version.</small></span></button>
+      <details class="setgrp" id="setReading">
+        <summary>Reading preferences<small>Language, Greek edition, sayings</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Language<small>English, Greek, or both together.</small></span>
+            <span class="seg" id="setLangSeg" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button></span>
+          </div>
+          <div class="srow">
+            <span class="sl">English text<small id="engTextLbl">King James Version. The New King James Version is paused until its publisher grants permission.</small></span>
+          </div>
+          <div class="srow col">
+            <span class="sl">Greek New Testament edition<small>Two separate editions. They are never mixed.</small></span>
+            <div id="gkEdOpts">
+              <button class="opt" data-ed="rp"><span class="rd"></span><span><b>Byzantine Textform</b><small>Robinson &amp; Pierpont, 2018. Fully accented (polytonic). Public domain.</small></span></button>
+              <button class="opt" data-ed="pt"><span class="rd"></span><span><b>Patriarchal Text</b><small>Antoniades, Constantinople 1904/1912 — the edition authorised by the Ecumenical Patriarchate. This transcription (Robinson &amp; Ala-Konni) is unaccented and in lower case. [Brackets] mark words the printed edition set in small type. Public domain.</small></span></button>
+            </div>
+          </div>
+          <div class="srow">
+            <span class="sl">Sayings awaiting review<small>Include the sayings of the Fathers whose source is not yet confirmed. They are marked when shown.</small></span>
+            <button class="switch" id="reviewQuotesSw" role="switch" aria-checked="false" aria-label="Include sayings awaiting review"><span></span></button>
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="card set">
-        <p class="eyebrow">This app</p>
-        <div class="srow">
-          <span class="sl">Saved on this device<small id="dataLbl">—</small></span>
+      <details class="setgrp" id="traditionCard">
+        <summary>Calendar and tradition<small>ROCOR · Traditional Julian (Old) Calendar</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Liturgical tradition<small>Russian Orthodox Church Outside of Russia — Diocese of Australia and New Zealand. Fasting, colours and ROCOR feasts follow ROCOR sources; the day’s readings and saints come from orthocal.info (OCA practice), with the ROCOR differences confirmed so far corrected and marked.</small></span>
+            <span class="sval" id="tradVal">ROCOR</span>
+          </div>
+          <div class="srow">
+            <span class="sl">Church calendar<small>Fixed feasts on the Julian calendar, 13 days behind the civil calendar; Pascha by the Julian Paschalion. Days follow your phone’s own date.</small></span>
+            <span class="sval" id="calVal">Traditional Julian (Old Calendar)</span>
+          </div>
+          <div class="srow col">
+            <div>
+              <button class="opt active" data-cal="julian"><span class="rd"></span><span><b>Traditional Julian (Old Calendar)</b><small>The Church calendar this app follows, as ROCOR keeps it.</small></span></button>
+              <button class="opt" data-cal="revised" disabled aria-disabled="true"><span class="rd"></span><span><b>Revised Julian (New) Calendar</b><small>Not available. It needs its own verified tables of fixed feasts, fasts and readings — it cannot be made by shifting dates.</small></span></button>
+            </div>
+          </div>
+          <p class="note setnote" id="calLimits"></p>
         </div>
-        <div class="srow hidden" id="setInstallRow">
-          <span class="sl">Add to your home screen<small id="setInstallLbl">Opens like an app and works offline.</small></span>
-          <button class="btn soft hidden" id="setInstallBtn">Install</button>
+      </details>
+
+      <details class="setgrp" id="setToday">
+        <summary>Customise Today<small>Sections, order, readings opening by themselves</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Today screen<small>Choose what appears on Today, in what order, and whether the Epistle and Gospel open by themselves.</small></span>
+            <button class="btn soft" id="setCustomiseBtn">Customise</button>
+          </div>
         </div>
-        <div class="srow hidden" id="logosRow"><a class="lrow first" id="logosLink" href="#" target="_blank" rel="noopener" style="padding:0"><span class="ltxt">Learn Biblical Greek — ΛΟΓΟΣ<small>A separate app for learning the Greek of the New Testament</small></span><span class="larr">›</span></a></div>
-        <div class="srow"><button class="lrow first" id="supportLink2" style="padding:0"><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button></div>
-        <details class="about" id="about" style="border-top:1px solid var(--line)"><summary>About &amp; sources</summary>
-          <p>Daily Readings is a companion for the daily readings, prayers, saints and fasts of the Orthodox Church as kept by the Russian Orthodox Church Outside of Russia (ROCOR), on the Old Calendar. It does not replace the guidance of your priest or spiritual father, nor the services of the Church.</p>
+      </details>
+
+      <details class="setgrp" id="offlineCard">
+        <summary>Offline content<small>Readings, Scripture and prayers for use without a connection</small></summary>
+        <div class="set">
+          <p class="note setnote">Save texts on this device to read them without a connection — at church, travelling or at a monastery.</p>
+          <div id="pkgList"></div>
+          <p class="note setnote">The prayer book’s contents are always on this device; save its texts here to read them without a connection. Prayers whose complete text is on another website need a connection. The New King James Version cannot be saved: its licence does not allow it.</p>
+          <p class="note setnote" id="storageLbl"></p>
+          <div class="srow hidden" id="setInstallRow">
+            <span class="sl">Add to your home screen<small id="setInstallLbl">Opens like an app and works offline.</small></span>
+            <button class="btn soft hidden" id="setInstallBtn">Install</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="setgrp" id="setData">
+        <summary>Personal data and backups<small>Kept on this device only</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Saved on this device<small id="dataLbl">—</small></span>
+          </div>
+          <div class="srow">
+            <span class="sl">Save a backup<small id="backupSub">The file holds your private notes and records. Keep it somewhere safe.</small></span>
+            <button class="btn soft" id="backupBtn"><svg class="i"><use href="#i-down"/></svg>Save</button>
+          </div>
+          <div class="srow">
+            <span class="sl">Restore from a backup<small>You choose whether to merge it with this device or replace what is here.</small></span>
+            <button class="btn soft" id="restoreBtn">Choose file</button>
+            <input type="file" id="restoreFile" class="vh" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="srow hidden" id="undoRow">
+            <span class="sl">Undo the last restore<small id="undoLbl"></small></span>
+            <button class="btn soft" id="undoBtn">Undo</button>
+          </div>
+          <p class="note setnote">Nothing is sent anywhere and no account is needed. To remove everything the app keeps, delete this site’s data in your browser’s settings (or uninstall the app from your home screen); save a backup first if you may want it again.</p>
+        </div>
+      </details>
+
+      <details class="setgrp" id="about">
+        <summary>About, privacy and sources<small id="aboutSub">Version</small></summary>
+        <div class="set about">
+          <p class="aboutlead">Daily Readings is an independent Orthodox spiritual companion providing daily Scripture readings, fasting guidance, commemorations and patristic reflections, following the traditional liturgical calendar of the Russian Orthodox Church Outside Russia.</p>
+          <p>It follows the Traditional Julian (Old) Calendar and ROCOR’s liturgical tradition. It is an independent app: it is not an official publication of ROCOR or of any diocese, bishop or parish, and it does not replace a prayer book, the services of the Church, or the guidance of your priest or spiritual father.</p>
           <p>Fasting follows the Typikon as kept in ROCOR and is the Church’s general norm: it does not apply in the same way to everyone, and individual fasting should be discussed with your spiritual father. Liturgical colours follow the ROCOR Liturgical Handbook (Diocese of Great Britain and Western Europe); a parish may differ.</p>
-          <p>Readings &amp; saints via <a href="https://orthocal.info/" target="_blank" rel="noopener">orthocal.info</a> — its Slavic tradition is maintained against the OCA’s calendar. Where ROCOR differs and the difference has been confirmed, the app corrects it and says so on the day. English Scripture: King James Version.</p>
-          <p>Lives of the Saints: <a href="https://www.abbamoses.com/" target="_blank" rel="noopener">Abbamoses.com</a> (John Brady), used with permission via orthocal. The Lives follow the Greek Horologion, whose date for a saint occasionally differs from the Slavic calendar by a day or two.</p>
+          <p class="eyebrow abouth">Known calendar limitations</p>
+          <ul class="limits" id="limitsList">
+            <li>The day’s readings and saints come from orthocal.info, whose data follows the OCA’s calendar. The ROCOR differences confirmed so far are corrected and marked on the day; others may remain.</li>
+            <li>Fasting is worked out on the device from the Typikon as kept in ROCOR. Days with an open question are marked “to be confirmed” or “practice varies”.</li>
+            <li>A strict fast may mean dry food (xerophagy) or food without oil; the app does not tell these apart.</li>
+            <li>The Lives of the Saints follow the Greek Horologion, whose date for a saint can differ by a day or two.</li>
+          </ul>
+          <p class="eyebrow abouth">Report an inaccuracy</p>
+          <p id="reportLine">Found a wrong reading, saint or fasting rule? Please report it with the date and what your parish calendar says: <a id="reportLink" href="https://github.com/orthodox-readings/daily-readings/issues" target="_blank" rel="noopener noreferrer">github.com/orthodox-readings/daily-readings/issues</a>.</p>
+          <p class="eyebrow abouth">Privacy</p>
+          <div id="privacyText">
+            <p>Everything you keep in Daily Readings — notes, meal plans, bookmarks, highlights, favourites, commemoration lists, reading places and settings — is stored only on this device. There is no account, no advertising and no analytics.</p>
+            <p>To show the day’s readings and saints, the app asks orthocal.info for that date. Like any website request, this lets the server see your device’s IP address and the date asked for; nothing else about you is sent. Links you choose to open (the Holy Trinity calendar, OrthoChristian, the ROCOR diocese and others) take you to those websites under their own privacy policies.</p>
+            <p>A backup file is made only when you ask, and goes only where you send it. It holds your private notes and commemoration names, so keep it safe. To remove your data, delete this site’s data in your browser’s settings or uninstall the app.</p>
+          </div>
           <p id="nkjvNote" class="hidden">New King James Version® © 1982 Thomas Nelson.</p>
-          <p>Greek New Testament: Byzantine Textform, ed. Robinson &amp; Pierpont (2018) — public domain. Patriarchal Text of 1904/1912 (Antoniades), transcribed by M. A. Robinson &amp; J. Ala-Konni — public domain.</p>
-          <p>Sayings of the Fathers are a parish selection. Each shows its source where it has been confirmed; adapted wording is marked.</p>
-          <p class="eyebrow" style="margin-top:14px">Sources &amp; licences</p>
+          <p class="eyebrow abouth">Sources and licences</p>
           <div id="sourcesList"><p>Loading…</p></div>
-          <p><span id="stamp"></span><span id="verLbl"></span></p>
-        </details>
-      </section>
+          <div class="srow hidden" id="logosRow"><a class="lrow first" id="logosLink" href="#" target="_blank" rel="noopener" style="padding:0"><span class="ltxt">Learn Biblical Greek — ΛΟΓΟΣ<small>A separate app for learning the Greek of the New Testament</small></span><span class="larr">›</span></a></div>
+          <!-- personal-only -->
+          <div class="srow"><button class="lrow first" id="supportLink2" style="padding:0"><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button></div>
+          <!-- /personal-only -->
+          <p class="ver"><span id="stamp"></span><span id="verLbl"></span></p>
+        </div>
+      </details>
     </section>
   </main>
 </div>
-

@@ -10,13 +10,13 @@
   var BK_CHOICES = {
     "pref:lang":["en","par","grc"], "pref:greek":["0","1"], "pref:theme":["auto","light","dark"],
     "pref:gkEd":["rp","pt"], "pref:txt":["kjv","nkjv"], "pref:reviewQuotes":["0","1"],
-    "pref:autoOpen":["0","1"], "pref:prayersFirst":["0","1"], "pref:weekMeals":["0","1"]
+    "pref:autoOpen":["0","1"], "pref:prayersFirst":["0","1"], "pref:weekMeals":["0","1"], "pref:moreOpen":["0","1"]
   };
   // Every storage key a restore may change (and the undo snapshot keeps)
   var BK_KEYS = ["pref:lang","pref:greek","pref:theme","pref:scale","pref:gkEd","pref:txt","pref:todayHide","pref:reviewQuotes",
                  "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes",
                  "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem",
-                 "user:meals","pref:todayOrder","pref:autoOpen","pref:prayersFirst","pref:weekMeals"];
+                 "user:meals","pref:todayOrder","pref:autoOpen","pref:prayersFirst","pref:weekMeals","pref:moreOpen"];
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   function isInt(n, lo, hi){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n && n>=lo && n<=hi; }
   function okVerse(x){ return !!x && typeof x==="object" && isInt(x.b,40,66) && isInt(x.c,1,ntInfo(x.b)[2]) && isInt(x.v,1,200); }

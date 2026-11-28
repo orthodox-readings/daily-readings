@@ -485,10 +485,17 @@
       });
     });
   }
-  el("rdSaved").addEventListener("click", function(){ renderSaved(); openSheet("savedSheet"); });
+  // The reader's menu: text size, saved verses, distraction-free reading (version 39)
+  function closeRdMenu(){ show(el("rdMenu"), false); el("rdMenuBtn").setAttribute("aria-expanded","false"); }
+  el("rdMenuBtn").addEventListener("click", function(){
+    var open=el("rdMenu").classList.contains("hidden");
+    show(el("rdMenu"), open); el("rdMenuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  el("rdSaved").addEventListener("click", function(){ closeRdMenu(); renderSaved(); openSheet("savedSheet"); });
 
   // distraction-free reading: only the text; Back or the ✕ returns
   el("rdFocus").addEventListener("click", function(){
+    closeRdMenu();
     document.documentElement.classList.add("focus");
     pushLayer(function(){ document.documentElement.classList.remove("focus"); }, "focus");
   });

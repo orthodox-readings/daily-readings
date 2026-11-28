@@ -8,7 +8,8 @@
     el("reviewQuotesSw").setAttribute("aria-checked", state.reviewQuotes ? "true" : "false");
     show(el("logosRow"), !!LOGOS_URL);
     if(LOGOS_URL) el("logosLink").setAttribute("href", LOGOS_URL);
-    el("verLbl").textContent = " · Version "+APP_VERSION+" · build "+APP_BUILD;
+    el("verLbl").textContent = "Version "+APP_VERSION+" · build "+APP_BUILD+(APP_EDITION==="personal" ? " · personal edition" : "");
+    el("aboutSub").textContent = "Version "+APP_VERSION+" · sources and privacy";
     renderPackages(); paintBackupCard(); renderSources();
   }
   el("reviewQuotesSw").addEventListener("click", function(){
@@ -50,9 +51,9 @@
   }
 
   // ---------- Support the Parish sheet ----------
-  function openSupport(e){ if(e) e.preventDefault(); openSheet("supportOverlay"); }
-  el("supportLink").addEventListener("click", openSupport);
-  el("supportLink2").addEventListener("click", openSupport);
+  // Only in the personal edition: the public build leaves the parish's bank details out entirely (tools/build.py)
+  function openSupport(e){ if(e) e.preventDefault(); if(el("supportOverlay")) openSheet("supportOverlay"); }
+  ["supportLink","supportLink2"].forEach(function(id){ if(el(id)) el(id).addEventListener("click", openSupport); });
   each(".supcopy[data-copy]", function(b){
     b.addEventListener("click", function(){
       copyText(b.getAttribute("data-copy"), function(){

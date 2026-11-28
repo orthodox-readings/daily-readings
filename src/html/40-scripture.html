@@ -1,21 +1,21 @@
     <!-- ======================= SCRIPTURE ======================= -->
     <section class="view" id="view-scripture" hidden>
+      <!-- One quiet bar: the book and chapter, the language, and a menu for the rest (version 39) -->
       <div class="rbar">
         <button class="pick" id="rdPick" aria-label="Choose a book and chapter"><span id="rdPickTxt">Matthew 1</span><span class="chev">▼</span></button>
         <span class="spacer"></span>
-        <button class="ibtn" id="rdSaved" aria-label="Bookmarks and highlights"><svg class="i"><use href="#i-mark"/></svg></button>
-        <button class="ibtn" id="rdFocus" aria-label="Distraction-free reading"><svg class="i"><use href="#i-focus"/></svg></button>
-      </div>
-      <div class="rctl" id="rdCtl">
-        <span class="seg" id="rdLangSeg" role="group" aria-label="Language">
+        <span class="seg sm" id="rdLangSeg" role="group" aria-label="Language">
           <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
         </span>
-        <span class="spacer"></span>
-        <span class="seg" id="rdSizeSeg" role="group" aria-label="Reading size">
-          <button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button>
-        </span>
+        <button class="ibtn sm" id="rdMenuBtn" aria-label="Reading options" aria-expanded="false" aria-controls="rdMenu"><svg class="i"><use href="#i-more"/></svg></button>
       </div>
-      <article class="card rbody" id="rdCard">
+      <div class="rdmenu hidden" id="rdMenu">
+        <div class="rdm"><span class="rdml">Text size</span>
+          <span class="seg sm" id="rdSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span></div>
+        <button class="rdm rdmb" id="rdSaved"><svg class="i"><use href="#i-mark"/></svg><span>Bookmarks and highlights</span></button>
+        <button class="rdm rdmb" id="rdFocus"><svg class="i"><use href="#i-focus"/></svg><span>Distraction-free reading</span></button>
+      </div>
+      <article class="rbody" id="rdCard">
         <h2 id="rdTitle">—</h2>
         <p class="rsub" id="rdSub"></p>
         <div id="rdBody"><div class="loading"><div class="spin"></div>Opening…</div></div>

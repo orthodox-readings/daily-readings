@@ -149,10 +149,10 @@
     var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href", PR_ICON[name]||"#i-book"); s.appendChild(u); return s; }
   function prLicon(name){ var s=mk("span","licon"); s.appendChild(prIconUse(name)); return s; }
   function prStatusText(e){
-    if(e.status==="included") return PR.present[e.id] ? "In the app · saved on this device" : "In the app";
-    if(e.status==="external") return "Complete text: "+(e.links && e.links[0] ? e.links[0].by : "another website")+" (online)";
+    if(e.status==="included") return PR.present[e.id] ? "In the app · saved for offline use" : "In the app";
+    if(e.status==="external") return "Online · "+(e.links && e.links[0] ? e.links[0].by : "another website");
     if(e.status==="tool"){ var n=cmCount(); return n ? plural(n,"name")+" · on this phone only" : "Kept on this phone only"; }
-    return "Not yet in the app";
+    return "Awaiting permission";
   }
   function prMark(e){ return e.status==="included" ? "in" : (e.status==="external" ? "ext" : (e.status==="tool" ? "tool" : "none")); }
   function prEntryRow(e, extra){
@@ -223,19 +223,67 @@
     var rec=prRecents().map(function(r){ return prE(r.id); }).filter(function(e){ return e && favs.indexOf(e)<0; }).slice(0,4), rl=el("prRecentList"); rl.innerHTML="";
     rec.forEach(function(e){ rl.appendChild(prEntryRow(e)); });
     show(el("prRecentCard"), rec.length>0);
-    // The categories, in the order of the brief; Saved Wisdom of the Fathers keeps its own row (30-wisdom-lives.js)
+    // Version 39: four groups of prayers, each opening on its sections; then what is yours (favourites, saved sayings —
+    // shown only when there is something in them) and the external resources
     var c1=el("prCats1"), c2=el("prCats2"); c1.innerHTML=""; c2.innerHTML="";
+    PR_GROUPS.forEach(function(g){
+      var row=mk("button","lrow prcat"); row.setAttribute("data-cat", g.id);
+      row.appendChild(prLicon(g.icon));
+      var t=mk("span","ltxt",g.title); t.appendChild(mk("small","",prGroupLine(g))); row.appendChild(t);
+      row.appendChild(mk("span","larr","›"));
+      row.addEventListener("click", function(){ prOpenGroup(g.id); });
+      c1.appendChild(row);
+    });
     PR.cat.categories.forEach(function(c){
-      if(c.special==="wisdom") return;
+      if(c.special!=="favourites" && c.special!=="external") return;
+      if(c.special==="favourites" && !prFavs().filter(prE).length) return;
       var row=mk("button","lrow prcat"); row.setAttribute("data-cat", c.id);
       row.appendChild(prLicon(c.icon));
       var t=mk("span","ltxt",c.title); t.appendChild(mk("small","",prCatLine(c))); row.appendChild(t);
       row.appendChild(mk("span","larr","›"));
       row.addEventListener("click", function(){ prOpenCategory(c.id); });
-      (c.special==="external" ? c2 : c1).appendChild(row);
+      c2.appendChild(row);
     });
+    show(el("savedQuotesLink"), favQuotes().length>0);
     el("prPastoral").textContent = PR.cat.pastoral+" "+PR.cat.aid;
   }
+  // The groups on the Prayer home; each opens on its sections (the catalogue's categories, unchanged)
+  var PR_GROUPS = [
+    {id:"daily", title:"Daily prayers", cats:["daily","compline"], icon:"candle"},
+    {id:"communion", title:"Holy Communion", cats:["communion"], icon:"cross"},
+    {id:"canons", title:"Canons and akathists", cats:["canons","akathists"], icon:"scroll"},
+    {id:"needs", title:"Needs, the living and the departed", cats:["needs","commem"], icon:"pen"}
+  ];
+  function prGroupOf(catId){ return PR_GROUPS.filter(function(g){ return g.id===catId || g.cats.indexOf(catId)>-1; })[0] || null; }
+  function prGroupLine(g){
+    var es=[], seen={};
+    g.cats.forEach(function(id){ prIn(id).forEach(function(e){ if(!seen[e.id] && e.status!=="tool"){ seen[e.id]=1; es.push(e); } }); });
+    var inn=es.filter(function(e){ return e.status==="included"; }).length, ext=es.filter(function(e){ return e.status==="external"; }).length;
+    var bits=[];
+    if(g.cats.indexOf("commem")>-1){ var n=cmCount(); bits.push(n ? plural(n,"name")+" in your lists" : "Your commemoration lists"); }
+    if(inn) bits.push(inn+" in the app");
+    if(ext) bits.push(ext+" online");
+    return bits.join(" · ");
+  }
+  function prOpenGroup(id){
+    if(!PR.cat){ prLoad().then(function(){ prOpenGroup(id); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
+    var g=prGroupOf(id); if(!g) return;
+    prPush(function(){ prRenderGroup(g); });
+  }
+  function prRenderGroup(g){
+    var pg=prPage();
+    pg.appendChild(prBack());
+    pg.appendChild(mk("h2","vtitle",g.title));
+    g.cats.forEach(function(cid){
+      var c=prCat(cid); if(!c) return;
+      if(g.cats.length>1) pg.appendChild(mk("h3","prgsec",c.title));
+      prCategoryBody(pg, c);
+    });
+    pg.appendChild(prKey());
+    pg.appendChild(prPastoral());
+  }
+  // What the marks beside each prayer mean, said once at the foot of a page
+  function prKey(){ return mk("p","note prkey","In the app: the text opens here. Online: the complete text opens on a ROCOR website. Awaiting permission: not yet in the app — its publisher’s permission is needed."); }
   function prCatLine(c){
     if(c.special==="favourites"){ var n=prFavs().filter(prE).length; return n ? plural(n,"prayer")+" marked" : c.sub; }
     if(c.special==="external") return c.sub;
@@ -254,6 +302,7 @@
     if(!PR.cat){ prLoad().then(function(){ prOpenCategory(id); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
     var c=prCat(id); if(!c) return;
     if(c.special==="wisdom"){ el("savedQuotesLink").click(); return; }
+    if(!c.special && prGroupOf(id)){ prOpenGroup(id); return; }
     prPush(function(){ prRenderCategory(c); });
   }
   function prRenderCategory(c){
@@ -261,13 +310,18 @@
     var pg=prPage();
     pg.appendChild(prBack());
     pg.appendChild(mk("h2","vtitle",c.title));
-    pg.appendChild(mk("p","vsub",c.sub));
     if(c.special==="favourites"){
       var favs=prFavs().map(prE).filter(Boolean), card=mk("section","card rows");
       if(!favs.length) card.appendChild(mk("p","empty","No favourites yet. Tap ♡ Favourite on any prayer to keep it here."));
       favs.forEach(function(e){ card.appendChild(prEntryRow(e)); });
       pg.appendChild(card); pg.appendChild(prPastoral()); return;
     }
+    prCategoryBody(pg, c);
+    pg.appendChild(prKey());
+    pg.appendChild(prPastoral());
+  }
+  // A section's notes and its prayers, in its own groups (Holy Communion: before, a fuller preparation, after)
+  function prCategoryBody(pg, c){
     (c.notes||[]).forEach(function(n){ pg.appendChild(mk("p","prnote",n)); });
     var list=prIn(c.id);
     var groups = (c.groups && c.groups.length) ? c.groups : [{id:null, title:""}];
@@ -280,7 +334,6 @@
       pg.appendChild(card);
     });
     if(c.id==="commem") pg.appendChild(mk("p","note","These lists are for your own prayers at home. They are not the commemoration at the Divine Liturgy: to ask for names to be remembered there, give them to the priest in the way your parish does."));
-    pg.appendChild(prPastoral());
   }
 
   // ----- an entry -----

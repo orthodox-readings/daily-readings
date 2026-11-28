@@ -19,7 +19,7 @@
     --f-strict-bg:#E9CBCF; --f-strict:#641E28; --f-wine-bg:#EAD8E1; --f-wine:#74385A; --f-oil-bg:#F2E5C7; --f-oil:#7A5C1F;
     --f-caviar-bg:#E7E8CF; --f-caviar:#5B5A20; --f-fish-bg:#DAE6F1; --f-fish:#2D5677; --f-meat-bg:#DEEBDA; --f-meat:#3E6946;
     --f-free-bg:#F4EFE3; --f-free:#8C857A; --on-f:#FFFDF8;
-    --shadow:0 1px 2px rgba(48,43,37,.04), 0 6px 20px rgba(48,43,37,.05);
+    --shadow:0 1px 2px rgba(48,43,37,.05); --card-edge:transparent;
     --serif:"Literata","Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"Times New Roman",serif;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --rs:1; --navh:62px; --rail:0px;
@@ -36,7 +36,7 @@
       --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
       --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
       --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
-      --shadow:0 1px 2px rgba(0,0,0,.3);
+      --shadow:none; --card-edge:#2B2420;
       color-scheme:dark;
     }
   }
@@ -50,7 +50,7 @@
     --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
     --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
     --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
-    --shadow:0 1px 2px rgba(0,0,0,.3);
+    --shadow:none; --card-edge:#2B2420;
     color-scheme:dark;
   }
 

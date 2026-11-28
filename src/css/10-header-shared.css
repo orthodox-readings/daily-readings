@@ -1,19 +1,21 @@
   /* ---------- header ---------- */
-  .top{display:flex;align-items:center;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 16px) 14px}
-  .top .cross{width:26px;height:30px;color:var(--gold);flex:none}
-  .top .cross svg{width:100%;height:100%;stroke-width:1.5}
+  /* a compact header: the cross, the name, and the two controls that matter (version 39) */
+  .top{display:flex;align-items:center;gap:10px;padding-block:calc(env(safe-area-inset-top,0px) + 8px) 6px}
+  .top .cross{width:18px;height:22px;color:var(--gold);flex:none}
+  .top .cross svg{width:100%;height:100%;stroke-width:1.6}
   .brand{min-width:0;flex:1}
-  .brand .t{font:500 1.3rem/1.15 var(--serif);letter-spacing:.005em;margin:0;color:var(--ink)}
-  .brand .s{font-size:.8rem;color:var(--muted2);margin:1px 0 0}
+  .brand .t{font:500 1.12rem/1.2 var(--serif);letter-spacing:.005em;margin:0;color:var(--ink)}
+  .top .ibtn{width:40px;height:40px;color:var(--muted)}
   .preview{font:600 .62rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent-fill);border-radius:999px;padding:5px 9px;flex:none}
   .ibtn{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted2);flex:none}
   .ibtn:hover{background:var(--tint)} .ibtn:active{background:var(--tint2)}
 
   /* ---------- shared pieces ---------- */
   .view{display:flex;flex-direction:column;gap:14px}
-  .vtitle{font:500 1.45rem/1.2 var(--serif);margin:2px 0 0}
-  .vsub{font-size:.86rem;color:var(--muted2);margin:-8px 0 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+  .vtitle{font:500 1.25rem/1.2 var(--serif);margin:4px 0 0}
+  .vsub{font-size:.84rem;color:var(--muted2);margin:-8px 0 0}
+  /* surfaces: white on ivory, no outline, the faintest shadow; dividers only inside lists */
+  .card{background:var(--card);border:1px solid var(--card-edge);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
   .eyebrow{font:600 .7rem/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold-ink);margin:0}
   .sechead{display:flex;align-items:center;gap:10px;margin:8px 2px -4px}
   .sechead .eyebrow{flex:1}

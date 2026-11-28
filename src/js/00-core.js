@@ -1,6 +1,6 @@
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "@@VERSION@@", APP_BUILD = "@@BUILD@@";
+  var APP_VERSION = "@@VERSION@@", APP_BUILD = "@@BUILD@@", APP_EDITION = "@@EDITION@@";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -102,6 +102,7 @@
     todayOrder: (function(){ var a=jget("pref:todayOrder", null); return Array.isArray(a) ? a : null; })(),
     prayersFirst: store.getItem("pref:prayersFirst")==="1",
     autoOpen: store.getItem("pref:autoOpen")==="1",
+    moreOpen: store.getItem("pref:moreOpen")==="1",          // version 39: "More for today" closed unless opened
     reviewQuotes: store.getItem("pref:reviewQuotes")==="1",
     date: startOfToday(),
     tab: "today",

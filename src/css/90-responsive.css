@@ -1,13 +1,13 @@
   @media (max-width:360px){
-    .top{gap:8px} .top .ibtn{width:36px;height:36px} .brand .t{font-size:1.2rem} .brand .s{font-size:.72rem}
+    .top{gap:8px} .top .ibtn{width:38px;height:38px} .date{font-size:1.1rem}
   }
   @media (max-width:340px){
     .shell{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
     .card{padding:14px} .rows,.set{padding:4px 14px} .tab{font-size:.6rem}
-    .seg button{padding:7px 9px;font-size:.78rem} .brand .s{display:none} .rbody{padding:18px 14px}
+    .seg button{padding:7px 9px;font-size:.78rem} .rbody{padding:8px 2px 16px}
   }
   @media (min-width:700px){
-    .card{padding:22px} .day{padding:20px 18px 18px} .rows,.set{padding:8px 22px} .rbody{padding:30px 34px}
+    .card{padding:22px} .rows,.set{padding:8px 22px} .rbody{padding:16px 12px 24px}
     .date{font-size:1.45rem}
     .scrim{align-items:center;padding:24px} .sheet{border-radius:20px;padding-bottom:20px} .sheet .grab{display:none}
   }

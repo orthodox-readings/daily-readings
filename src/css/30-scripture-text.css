@@ -2,15 +2,15 @@
   .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .seg.sm button{padding:5px 10px;min-height:30px}
   .rctl .spacer{flex:1}
-  .reading{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
-  #readings{display:flex;flex-direction:column;gap:10px}
-  .reading .head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+  .reading{background:var(--card);border:1px solid var(--card-edge);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  #readings{display:flex;flex-direction:column;gap:8px}
+  .reading .head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;min-height:60px}
   .reading .head .h{flex:1;min-width:0}
   .reading .src{font:600 .68rem/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:2px}
   .reading .ref{font:500 1.06rem/1.3 var(--serif)}
   .ver{font:600 .62rem/1 var(--sans);letter-spacing:.06em;color:var(--muted2);border:1px solid var(--line);border-radius:6px;padding:3px 5px;margin-left:8px;vertical-align:middle;white-space:nowrap}
   .reading.open .chev{transform:rotate(180deg)}
-  .reading .body{display:none;padding:2px 18px 16px;border-top:1px solid var(--line)}
+  .reading .body{display:none;padding:2px 18px 16px}
   .reading.open .body{display:block}
   .v,.gk{font-family:var(--serif);font-size:calc(1.06rem * var(--rs));line-height:1.72;margin:.55em 0}
   .gk{color:var(--gk);line-height:1.78}

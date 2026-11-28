@@ -35,7 +35,7 @@
     --f-strict-bg:#E9CBCF; --f-strict:#641E28; --f-wine-bg:#EAD8E1; --f-wine:#74385A; --f-oil-bg:#F2E5C7; --f-oil:#7A5C1F;
     --f-caviar-bg:#E7E8CF; --f-caviar:#5B5A20; --f-fish-bg:#DAE6F1; --f-fish:#2D5677; --f-meat-bg:#DEEBDA; --f-meat:#3E6946;
     --f-free-bg:#F4EFE3; --f-free:#8C857A; --on-f:#FFFDF8;
-    --shadow:0 1px 2px rgba(48,43,37,.04), 0 6px 20px rgba(48,43,37,.05);
+    --shadow:0 1px 2px rgba(48,43,37,.05); --card-edge:transparent;
     --serif:"Literata","Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"Times New Roman",serif;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
     --rs:1; --navh:62px; --rail:0px;
@@ -52,7 +52,7 @@
       --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
       --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
       --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
-      --shadow:0 1px 2px rgba(0,0,0,.3);
+      --shadow:none; --card-edge:#2B2420;
       color-scheme:dark;
     }
   }
@@ -66,7 +66,7 @@
     --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
     --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
     --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
-    --shadow:0 1px 2px rgba(0,0,0,.3);
+    --shadow:none; --card-edge:#2B2420;
     color-scheme:dark;
   }
 
@@ -99,21 +99,23 @@
   .fastbox .fbadge.lv-free,.dpfast .fbadge.lv-free,.mrule .fbadge.lv-free,.mps .fbadge.lv-free{display:none}
   .wrow .sw.lv-free{visibility:hidden}
   /* ---------- header ---------- */
-  .top{display:flex;align-items:center;gap:12px;padding-block:calc(env(safe-area-inset-top,0px) + 16px) 14px}
-  .top .cross{width:26px;height:30px;color:var(--gold);flex:none}
-  .top .cross svg{width:100%;height:100%;stroke-width:1.5}
+  /* a compact header: the cross, the name, and the two controls that matter (version 39) */
+  .top{display:flex;align-items:center;gap:10px;padding-block:calc(env(safe-area-inset-top,0px) + 8px) 6px}
+  .top .cross{width:18px;height:22px;color:var(--gold);flex:none}
+  .top .cross svg{width:100%;height:100%;stroke-width:1.6}
   .brand{min-width:0;flex:1}
-  .brand .t{font:500 1.3rem/1.15 var(--serif);letter-spacing:.005em;margin:0;color:var(--ink)}
-  .brand .s{font-size:.8rem;color:var(--muted2);margin:1px 0 0}
+  .brand .t{font:500 1.12rem/1.2 var(--serif);letter-spacing:.005em;margin:0;color:var(--ink)}
+  .top .ibtn{width:40px;height:40px;color:var(--muted)}
   .preview{font:600 .62rem/1 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--on-accent);background:var(--accent-fill);border-radius:999px;padding:5px 9px;flex:none}
   .ibtn{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;color:var(--muted2);flex:none}
   .ibtn:hover{background:var(--tint)} .ibtn:active{background:var(--tint2)}
 
   /* ---------- shared pieces ---------- */
   .view{display:flex;flex-direction:column;gap:14px}
-  .vtitle{font:500 1.45rem/1.2 var(--serif);margin:2px 0 0}
-  .vsub{font-size:.86rem;color:var(--muted2);margin:-8px 0 0}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
+  .vtitle{font:500 1.25rem/1.2 var(--serif);margin:4px 0 0}
+  .vsub{font-size:.84rem;color:var(--muted2);margin:-8px 0 0}
+  /* surfaces: white on ivory, no outline, the faintest shadow; dividers only inside lists */
+  .card{background:var(--card);border:1px solid var(--card-edge);border-radius:16px;padding:18px;box-shadow:var(--shadow);min-width:0}
   .eyebrow{font:600 .7rem/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold-ink);margin:0}
   .sechead{display:flex;align-items:center;gap:10px;margin:8px 2px -4px}
   .sechead .eyebrow{flex:1}
@@ -131,54 +133,102 @@
   .linkbtn{color:var(--accent);font-weight:600;font-size:.86rem;padding:8px 2px;min-height:36px}
   .chev{color:var(--muted);transition:transform .2s;flex:none;font-size:.7rem}
 
-  /* ---------- Today: the day card (version 38: compact, so the Epistle and Gospel follow on the first screen) ---------- */
-  .day{padding:12px 12px 10px}
-  .dayNav{display:flex;align-items:center;gap:4px}
-  .dayNav .hbtn{width:42px;height:42px;border-radius:12px;font-size:1.5rem;line-height:1;color:var(--muted2);flex:none}
+  /* ---------- Today (version 39): the day at a glance, then Scripture; everything else on request ---------- */
+  #content{display:flex;flex-direction:column;gap:12px}
+
+  /* the dates, the season and feast, and the fast: type on the page, no box */
+  .dayblock{padding:2px 0 4px}
+  .dayNav{display:flex;align-items:center;gap:2px}
+  .dayNav .hbtn{width:40px;height:44px;border-radius:12px;font-size:1.45rem;line-height:1;color:var(--muted);flex:none}
   .dayNav .hbtn:hover{background:var(--tint)}
   .dayHead{flex:1;min-width:0;text-align:center}
-  .date{font:500 1.22rem/1.2 var(--serif);margin:0 0 2px;cursor:pointer;text-wrap:balance}
-  .date .wd{display:block;font:600 .66rem/1.3 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:3px}
-  .date .dmy{display:block}
-  .altdate{font-size:.8rem;color:var(--muted2);margin:0}
-  .dseason{margin:8px 6px 0;text-align:center;font-size:.86rem;line-height:1.35}
-  #tdSeason{font-weight:600}
-  .dseason .dsub{display:block;color:var(--muted2);font-size:.78rem;margin-top:1px}
-  .dseason .dsub:empty{display:none}
-  .litwrap{white-space:nowrap}
-  .litdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:.02em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
-  #tdSeasonSub:empty + .litwrap .litsep{display:none}
-  .summary{font:500 1.02rem/1.38 var(--serif);text-align:center;margin:8px 6px 0;text-wrap:balance}
+  .date{font:500 1.2rem/1.25 var(--serif);margin:0;cursor:pointer;text-wrap:balance;color:var(--ink)}
+  .date .wd{font:inherit}
+  .date .wd::after{content:","}
+  .altdate{font-size:.8rem;color:var(--muted);margin:2px 0 0}
+  .todayrow{text-align:center;line-height:0}
+  .todaylink{font:600 .78rem/1 var(--sans);color:var(--accent);padding:8px 12px;margin:2px 0 -2px;line-height:1.2}
+  .dseason{margin:10px 8px 0;text-align:center;font-size:.84rem;line-height:1.4;color:var(--muted2)}
+  #tdSeason{color:var(--ink);font-weight:600}
+  .dseason .dsub:not(:empty)::before{content:" · "}
+  .litdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:.08em;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+  .litdot.blk{box-shadow:0 0 0 1px var(--muted2)}
+  .summary{font:500 1.05rem/1.38 var(--serif);text-align:center;margin:6px 10px 0;text-wrap:balance}
   .summary:empty{display:none}
-  .fastbox{display:flex;align-items:flex-start;gap:10px;margin-top:10px;padding:9px 12px 10px;border-radius:12px;background:var(--fb,var(--f-free-bg))}
-  .fastbox .fbadge{margin-top:1px}
-  .fastbox .x{flex:1;min-width:0;display:flex;flex-direction:column}
-  .fhead{display:flex;align-items:center;gap:8px}
-  .fhead .k{flex:1;font:600 .64rem/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ink);opacity:.72}
-  .fweek{font:600 .74rem/1 var(--sans);color:var(--accent);padding:6px 0 6px 8px;margin:-6px 0;white-space:nowrap}
-  #fastText{font-weight:600;font-size:.94rem;line-height:1.35;margin-top:1px}
-  .fsub{display:block;font-size:.8rem;line-height:1.4;color:var(--ink);opacity:.8;margin-top:2px}
-  .fsub:empty{display:none}
-  #fastSrc{font-size:.74rem;opacity:.72}
-  .fgen{margin:6px 6px 0;font-size:.7rem;line-height:1.4;color:var(--muted2);text-align:center;text-wrap:balance}
-  /* the reading tools in one row: language, size, open all (open all moves to a line of its own on narrow phones) */
-  .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 -4px}
-  .rhead .rctl{display:inline-flex}
-  .rhead .rctl.hidden{display:none}
-  .rhead .seg button{padding:6px 9px;min-height:32px}
-  .rhead #openAllBtn{margin-left:auto;padding:6px 4px;min-height:32px}
-  .dfoot{display:flex;align-items:center;gap:2px;margin-top:6px;padding-top:4px;border-top:1px solid var(--line)}
-  .dfoot .tracker{flex:1;min-width:0;padding:4px 4px 0}
-  .dfoot .ibtn{width:40px;height:40px}
-  .tracker #tracker{display:block;color:var(--muted2);font-size:.78rem;line-height:1.4}
+
+  /* the fast: one line in plain words, with its code; (i) opens the reasons and notes */
+  .fastline{display:flex;align-items:center;gap:10px;margin:12px auto 0;padding:7px 6px 7px 10px;border-radius:12px;background:var(--fb,var(--f-free-bg));max-width:560px}
+  .fastline .fx{flex:1;min-width:0;font-weight:600;font-size:.92rem;line-height:1.35}
+  .fflag{display:inline-block;margin-left:8px;font:600 .64rem/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ink);opacity:.75;border:1px solid currentColor;border-radius:999px;padding:3px 6px;vertical-align:.12em}
+  .finfo{width:36px;height:36px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink);opacity:.7;flex:none}
+  .finfo[aria-expanded="true"]{opacity:1;background:rgba(255,255,255,.35)}
+  .finfo .i{width:20px;height:20px}
+  .fastmore{max-width:560px;margin:8px auto 0;padding:2px 4px 0}
+  .fm{margin:0 0 8px;font-size:.84rem;line-height:1.5;color:var(--ink)}
+  .fm.fwarn{color:var(--accent)}
+  .fm.fsrc,.fm.fgen{color:var(--muted2);font-size:.8rem}
+  .tracker #tracker{display:block;color:var(--muted2);font-size:.8rem;line-height:1.45}
   .tracker .chip + .chip::before{content:" · ";color:var(--muted2);font-weight:400}
   .tracker b{color:var(--ink);font-weight:600}
   .tracker .chip.today{color:var(--accent)}
-  .todaybtn{width:100%;margin-top:8px;min-height:40px;font-size:.86rem}
-  .mrow .sub{display:block;color:var(--muted2);font-size:.82rem;margin-top:1px}
-  .supphead{margin-top:10px}
-  .tdsupp,.sgrp{display:contents}
+  .facts{display:flex;flex-wrap:wrap;gap:0 18px;margin:-2px 0 2px}
+  .facts .linkbtn{font-size:.82rem;padding:6px 0;min-height:34px}
 
+  /* Holy Scripture: a quiet heading with its two tools; language and size open below it */
+  .rhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:8px 2px -4px}
+  .rh{flex:1;margin:0;font:600 .7rem/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold-ink)}
+  .rhead #openAllBtn{padding:6px 2px;min-height:32px;font-size:.82rem}
+  .ibtn.sm{width:36px;height:36px;border-radius:10px}
+  .ibtn.sm .i{width:20px;height:20px}
+  #readOptBtn[aria-expanded="true"]{background:var(--tint);color:var(--accent)}
+  .readopts{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;padding:6px 0 4px}
+  .readopts.hidden{display:none}
+  .readopts .rctl{display:inline-flex}
+  .readopts .rctl.hidden{display:none}
+  .readopts .seg button{padding:6px 11px;min-height:34px}
+
+  /* Saints, Wisdom, More for today */
+  .cpeek{margin:6px 0 0;font-size:.92rem;color:var(--muted2);line-height:1.45}
+  .cpeek:empty,.commem.open .cpeek{display:none}
+  .commem .lives{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+  .commem li .sref{color:var(--muted2);font-size:.78em}
+
+  .quote{position:relative;padding:18px 18px 12px;border-radius:16px;background:var(--tint)}
+  .qey{margin:0 0 8px}
+  .qtext{font:400 calc(1.1rem * var(--rs))/1.6 var(--serif);margin:0;text-wrap:pretty}
+  .qtext.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .qfoot{display:flex;align-items:center;gap:2px;margin-top:10px}
+  .qby{flex:1;min-width:0;margin:0;font-size:.86rem;color:var(--ink);font-weight:600}
+  .qby small{display:block;font-weight:400;color:var(--muted2);font-size:.78rem;margin-top:1px}
+  .qfoot .ibtn{color:var(--muted);margin-right:-6px}
+  #quoteFav.on{color:var(--accent)}
+  #quoteFav.on svg{fill:currentColor}
+  .qstatus{margin:6px 0 0;font:600 .64rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
+
+  .more{margin-top:2px}
+  .morehead{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .more.open .morehead{border-bottom-color:transparent}
+  .mtt{font-weight:600;font-size:.95rem;flex:none}
+  .msub{flex:1;min-width:0;font-size:.8rem;color:var(--muted2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .more.open .morehead .chev{transform:rotate(180deg)}
+  .tdsupp{display:flex;flex-direction:column;gap:10px;padding:2px 0 4px}
+  .tdsupp.hidden{display:none}
+  .sgrp{display:contents}
+  .custrow{text-align:center;margin-top:2px}
+
+  .erow{display:flex;align-items:center;gap:14px;padding:12px 16px;text-decoration:none;color:var(--ink)}
+  button.erow{width:100%;text-align:left}
+  .erow:active{background:var(--tint)}
+  .others{padding:14px 16px}
+  .others .chead{display:flex;align-items:center;gap:10px;cursor:pointer;margin:-2px 0}
+  .others .chead .eyebrow{flex:1}
+  .others .count{font-size:.8rem;color:var(--muted2)}
+  .others.open .chev{transform:rotate(180deg)}
+  .others .cbody{display:none;margin-top:12px;flex-direction:column;gap:10px}
+  .others.open .cbody{display:flex}
+  .others .reading{box-shadow:none;border:1px solid var(--line)}
+
+  /* notices */
   .install{display:flex;align-items:center;gap:10px;background:var(--tint);border-radius:14px;padding:10px 12px;font-size:.86rem}
   .install .itxt{flex:1;min-width:0}
   .install .ibtn2{background:var(--accent-fill);color:var(--on-accent);border-radius:10px;padding:8px 14px;font-weight:600;font-size:.82rem}
@@ -189,55 +239,21 @@
   .loading{text-align:center;color:var(--muted2);padding:40px 0;font-size:.9rem}
   .spin{width:26px;height:26px;border:2px solid var(--line);border-top-color:var(--gold);border-radius:50%;margin:0 auto 12px;animation:sp 1s linear infinite}
   @keyframes sp{to{transform:rotate(360deg)}}
-  #content{display:flex;flex-direction:column;gap:14px}
-
-  /* ---------- Wisdom ---------- */
-  .quote{position:relative;padding:20px 20px 18px}
-  .quote .qhead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-  .quote .qhead .eyebrow{flex:1}
-  .quote .ibtn{margin:-10px -10px -10px 0}
-  .qtext{font:400 calc(1.12rem * var(--rs))/1.6 var(--serif);margin:0;text-wrap:pretty}
-  .qtext.clamped{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
-  .qby{margin:12px 0 0;font-size:.88rem;color:var(--ink);font-weight:600}
-  .qby small{display:block;font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:1px}
-  .qrule{width:36px;height:1px;background:var(--gold);margin:14px 0 0}
-
-
-  /* ---------- Today v35: season, linked rows, other readings, saved sayings, customise ---------- */
-  .erow{display:flex;align-items:center;gap:14px;padding:12px 16px;text-decoration:none;color:var(--ink)}
-  .erow:active{background:var(--tint)}
-  .others{padding:14px 16px}
-  .others .chead{display:flex;align-items:center;gap:10px;cursor:pointer;margin:-2px 0}
-  .others .chead .eyebrow{flex:1}
-  .others .count{font-size:.8rem;color:var(--muted2)}
-  .others.open .chev{transform:rotate(180deg)}
-  .others .cbody{display:none;margin-top:12px;flex-direction:column;gap:10px}
-  .others.open .cbody{display:flex}
-  .others .reading{box-shadow:none}
-  .cpeek{margin:6px 0 0;font-size:.9rem;color:var(--muted2);line-height:1.45}
-  .cpeek:empty,.commem.open .cpeek{display:none}
-  .commem .lives{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
-  .quote .qhead .ibtn{margin:-10px 0}
-  .quote .qhead .ibtn:last-child{margin-right:-10px}
-  #quoteFav.on{color:var(--accent)}
-  #quoteFav.on svg{fill:currentColor}
-  .qstatus{margin:8px 0 0;font:600 .66rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--gold-ink)}
-  .custrow{text-align:center;margin-top:-6px}
   .netchip{font:600 .62rem/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);border:1px solid var(--line);border-radius:999px;padding:5px 8px;flex:none}
-  .litdot.blk,.cd .ld.blk{box-shadow:0 0 0 1px var(--muted2)}
+  .cd .ld.blk{box-shadow:0 0 0 1px var(--muted2)}
   /* ---------- Scripture (daily readings + reader) ---------- */
   .rctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
   .seg.sm button{padding:5px 10px;min-height:30px}
   .rctl .spacer{flex:1}
-  .reading{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
-  #readings{display:flex;flex-direction:column;gap:10px}
-  .reading .head{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+  .reading{background:var(--card);border:1px solid var(--card-edge);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  #readings{display:flex;flex-direction:column;gap:8px}
+  .reading .head{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;min-height:60px}
   .reading .head .h{flex:1;min-width:0}
   .reading .src{font:600 .68rem/1.3 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:2px}
   .reading .ref{font:500 1.06rem/1.3 var(--serif)}
   .ver{font:600 .62rem/1 var(--sans);letter-spacing:.06em;color:var(--muted2);border:1px solid var(--line);border-radius:6px;padding:3px 5px;margin-left:8px;vertical-align:middle;white-space:nowrap}
   .reading.open .chev{transform:rotate(180deg)}
-  .reading .body{display:none;padding:2px 18px 16px;border-top:1px solid var(--line)}
+  .reading .body{display:none;padding:2px 18px 16px}
   .reading.open .body{display:block}
   .v,.gk{font-family:var(--serif);font-size:calc(1.06rem * var(--rs));line-height:1.72;margin:.55em 0}
   .gk{color:var(--gk);line-height:1.78}
@@ -334,31 +350,18 @@
   .fpx b{display:block;font-size:.93rem;font-weight:600}
   .fpx small{display:block;font-size:.8rem;color:var(--muted2);margin-top:1px}
   .fpx .fpst{color:var(--accent);font-weight:600}
-  .wrow{display:flex;align-items:flex-start;gap:12px;padding:11px 2px;border-top:1px solid var(--line);width:100%;text-align:left}
+  /* the week: one compact line or two per day; a day's meal plan opens in place */
+  .wrow{border-top:1px solid var(--line)}
   .wrow:first-of-type{border-top:0}
-  .wrow .wd{width:44px;flex:none;text-align:center}
-  .wrow .wd b{display:block;font:500 1.15rem/1.1 var(--serif)}
-  .wrow .wd small{font:600 .62rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
+  .wmain{display:flex;align-items:flex-start;gap:12px;padding:10px 2px;width:100%;text-align:left}
+  .wrow .wd{width:40px;flex:none;text-align:center;padding-top:1px}
+  .wrow .wd b{display:block;font:500 1.1rem/1.1 var(--serif)}
+  .wrow .wd small{font:600 .6rem var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
   .wrow.tod .wd b{color:var(--accent)}
   .wrow .wx{flex:1;min-width:0;font-size:.9rem;line-height:1.35}
-  .wrow .wx small{display:block;color:var(--muted2);font-size:.8rem}
-  .wrow .wl{display:block;font-weight:600}
-  .wrow .wfeast{color:var(--accent)!important;font-weight:600}
-  .wrow .wnote{font-style:italic}
-  .wrow .sw{margin-top:2px}
-  .wmeal{display:flex;gap:7px;margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--tint);font-size:.8rem;line-height:1.4}
-  .wmi{width:15px;height:15px;color:var(--accent);margin-top:2px;flex:none}
-  .wmt{flex:1;min-width:0}
-  .wml{display:block;overflow-wrap:anywhere} .wml b{font-weight:600}
-  .wksum{margin:0 0 8px;padding:10px 12px 11px;border-radius:12px;background:var(--tint)}
-  .wkchips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.84rem}
-  .wkchip{display:inline-flex;align-items:center;gap:6px}
-  .wkexh{margin:10px 0 2px;font-weight:600;font-size:.84rem}
-  .wkex{margin:0;padding:0;list-style:none;font-size:.84rem;line-height:1.45}
-  .wkex li{margin-top:3px}
-  .wkfoot{margin-top:4px;border-top:1px solid var(--line)}
-  .wkfoot .srow{border-top:0;padding:12px 0 0}
-  .wrow.sel{background:var(--tint);border-radius:12px;border-top-color:transparent;padding-inline:8px;margin-inline:-6px;width:calc(100% + 12px)}
+  .wrow .wx small{display:block;color:var(--muted2);font-size:.78rem}
+  .wrow.sel{background:var(--tint);border-radius:12px;border-top-color:transparent;padding-inline:6px;margin-inline:-6px}
+  .wrow.sel + .wrow{border-top-color:transparent}
   .dpfast{display:flex;gap:10px;align-items:flex-start;margin-top:8px}
   .dpl{flex:1;min-width:0}
   .dpl b{display:block;font-size:.95rem;line-height:1.35}
@@ -385,6 +388,58 @@
   #yrBody .eyebrow{margin:14px 0 4px} #yrBody .eyebrow:first-child{margin-top:0}
   #yrBody .eyebrow + .yrow,#yrBody .eyebrow + .yfast{border-top:0}
 
+
+  /* version 39: a quieter Calendar — title and views in one row, the grid first, the key on request */
+  .vhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .vhead .vtitle{flex:1;margin:0}
+  .vhead .seg button{padding:6px 12px;min-height:34px}
+  .calcard{padding:12px 12px 8px}
+  .calkey{margin-top:10px;border-top:1px solid var(--line)}
+  .calkey summary{list-style:none;display:flex;align-items:center;gap:8px;padding:10px 2px 6px;cursor:pointer;min-height:40px}
+  .calkey summary::-webkit-details-marker{display:none}
+  .keychips{display:flex;flex-wrap:wrap;align-items:center;gap:4px;flex:1;min-width:0}
+  .keychips .lg{min-width:22px;height:17px;font-size:.52rem}
+  .keylbl{font:600 .76rem/1 var(--sans);color:var(--accent);flex:none}
+  .keylbl::after{content:" ▾";font-size:.7em}
+  .calkey[open] .keylbl::after{content:" ▴"}
+  .calkey .callegend{margin-top:6px}
+  .keymore{margin-top:10px}
+  .keymore .note{margin:10px 0 4px}
+  .pacts{margin-top:4px;text-align:right}
+  .pacts .linkbtn{font-size:.82rem}
+  .fperiods{padding:0 4px}
+  .fperiods .eyebrow{margin:2px 0 2px}
+  .fprow{padding:9px 0}
+  .fpx b{font-size:.9rem}
+  .fpx small{font-size:.78rem}
+  .fpx .fpst{color:var(--accent);font-weight:600}
+  .dp .dpflag{color:var(--accent);margin-top:4px}
+  .dp .acts .btn{min-height:40px;font-size:.86rem}
+  .wkfoot .srow .sl{font-size:.88rem}
+  /* the week's rows and summary (restored and compacted in version 39) */
+  .wrow .wl{display:block;font-weight:600}
+  .wrow .wfeast{color:var(--accent)!important;font-weight:600}
+  .wrow .wnote{font-style:italic}
+  .wrow .wflag{color:var(--accent)!important;font-weight:600}
+  .wrow .sw{margin-top:2px}
+  .wmealbtn{display:flex;align-items:center;gap:6px;margin:-6px 0 8px 52px;padding:4px 8px 4px 6px;border-radius:9px;font-size:.78rem;color:var(--muted2);max-width:calc(100% - 52px);min-height:30px}
+  .wmealbtn .wmi{width:14px;height:14px;color:var(--accent);flex:none}
+  .wmealbtn .wms{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+  .wmealbtn .chev{font-size:.6rem}
+  .wmealbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .wmeal{display:block;margin:-4px 0 10px 52px;padding:7px 10px;border-radius:9px;background:var(--tint);font-size:.8rem;line-height:1.45}
+  .wmeal.hidden{display:none}
+  .wrow.sel .wmeal{background:var(--card)}
+  .wmt{display:block}
+  .wml{display:block;overflow-wrap:anywhere} .wml b{font-weight:600}
+  .wksum{margin:0 0 6px;padding:10px 12px 11px;border-radius:12px;background:var(--tint)}
+  .wkchips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.82rem}
+  .wkchip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .wkexh{margin:10px 0 2px;font-weight:600;font-size:.82rem}
+  .wkex{margin:0;padding:0;list-style:none;font-size:.82rem;line-height:1.45}
+  .wkex li{margin-top:3px}
+  .wkfoot{margin-top:4px;border-top:1px solid var(--line)}
+  .wkfoot .srow{border-top:0;padding:12px 0 0}
   /* ---------- Meal plans (version 38): in the Calendar's day panel, closed until opened ---------- */
   .meal{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
   .mhead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:56px}
@@ -453,11 +508,24 @@
   /* the code stays clear of a selection ring */
   .cd.sel .fc,.mpgrid .cd.picked .fc{left:6px;bottom:5px}
   /* ---------- Scripture reader ---------- */
-  .rbar{display:flex;align-items:center;gap:6px}
-  .pick{display:inline-flex;align-items:center;gap:8px;font:600 1.3rem/1.2 var(--serif);padding:8px 4px;min-width:0;text-align:left}
+  /* one row on wider screens; on a phone the language sits on its own short row under the book and chapter */
+  .rbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .rbar .pick{order:1} .rbar .spacer{order:2} #rdMenuBtn{order:3}
+  .rbar #rdLangSeg{order:4;flex-basis:100%;display:flex}
+  .rbar #rdLangSeg button{flex:1}
+  @media (min-width:440px){ .rbar #rdLangSeg{order:2;flex-basis:auto;display:inline-flex} .rbar #rdLangSeg button{flex:none} .rbar .spacer{order:3} #rdMenuBtn{order:4} }
+  .pick{display:inline-flex;align-items:center;gap:8px;font:600 1.2rem/1.2 var(--serif);padding:6px 4px;min-width:0;text-align:left}
   .pick .chev{font-size:.72rem}
   .rbar .spacer{flex:1}
-  .rbody{padding:22px 20px}
+  /* the page itself: no frame, generous measure and line spacing */
+  .rbody{padding:10px 6px 18px;max-width:640px;margin:0 auto;width:100%}
+  .rdmenu{display:flex;flex-direction:column;gap:0;background:var(--card);border-radius:14px;padding:4px 14px;box-shadow:var(--shadow);border:1px solid var(--card-edge)}
+  .rdmenu.hidden{display:none}
+  .rdm{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.92rem;font-weight:600;width:100%;text-align:left;color:var(--ink)}
+  .rdm:first-child{border-top:0}
+  .rdml{flex:1}
+  .rdmb .i{color:var(--accent)}
+  #rdMenuBtn[aria-expanded="true"]{background:var(--tint);color:var(--accent)}
   .rbody h2{font:500 1.4rem/1.25 var(--serif);margin:0;text-align:center;text-wrap:balance}
   .rbody .rsub{text-align:center;font:600 .68rem var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold-ink);margin:6px 0 16px}
   .vs{border-radius:8px;margin:0 -8px;padding:1px 8px;cursor:pointer;position:relative}
@@ -465,12 +533,12 @@
   .vs.bm::after{content:"";position:absolute;right:2px;top:.75em;width:7px;height:11px;background:var(--gold);clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}
   .vs.flash{animation:fl 1.6s ease-out}
   @keyframes fl{0%{background:var(--tint2)}100%{background:transparent}}
-  .rnav{display:flex;gap:10px}
+  .rnav{display:flex;gap:10px;max-width:640px;margin:0 auto;width:100%}
   .rnav .btn{flex:1;min-width:0}
   .rnav .btn[disabled]{opacity:.35;pointer-events:none}
   .focusx{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right,0px));z-index:30;
     width:40px;height:40px;border-radius:50%;background:var(--card);border:1px solid var(--line);color:var(--muted2);box-shadow:var(--shadow)}
-  html.focus .top,html.focus .tabs,html.focus .rbar,html.focus #rdCtl,html.focus #rdEdition,html.focus .preview{display:none}
+  html.focus .top,html.focus .tabs,html.focus .rbar,html.focus #rdMenu,html.focus #rdEdition,html.focus .preview{display:none}
   html.focus body{padding-bottom:40px;padding-left:0}
   html.focus .rbody{border:0;box-shadow:none;background:transparent;padding:calc(env(safe-area-inset-top,0px) + 28px) 6px 20px}
   html:not(.focus) .focusx{display:none}
@@ -494,10 +562,6 @@
   .opt.active .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--accent)}
   .opt b{display:block;font-size:.93rem} .opt small{display:block;color:var(--muted2);font-size:.8rem;line-height:1.45;margin-top:2px}
   .about p{font-size:.84rem;line-height:1.55;color:var(--muted2);margin:0 0 10px}
-  .about summary{cursor:pointer;font-weight:600;font-size:.94rem;padding:13px 0;list-style:none}
-  .about summary::-webkit-details-marker{display:none}
-  .about summary::after{content:"+";float:right;color:var(--muted);font-weight:400}
-  .about[open] summary::after{content:"–"}
 
 
   /* ---------- Settings v35: switches, offline packages, sources ---------- */
@@ -546,6 +610,23 @@
   .ordbtns{display:flex;gap:4px;flex:none}
   .ordbtn{width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--ink);font-size:1rem;line-height:1}
   .ordbtn:disabled{opacity:.35;cursor:default}
+
+  /* Settings in seven groups, each closed until opened (version 39) */
+  #view-settings{gap:10px}
+  .setgrp{background:var(--card);border-radius:16px;border:1px solid var(--card-edge);box-shadow:var(--shadow)}
+  .setgrp > summary{list-style:none;display:flex;flex-direction:column;padding:14px 46px 14px 18px;cursor:pointer;position:relative;font-weight:600;font-size:.97rem;min-height:56px;justify-content:center}
+  .setgrp > summary::-webkit-details-marker{display:none}
+  .setgrp > summary small{font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
+  .setgrp > summary::after{content:"";position:absolute;right:20px;top:50%;width:8px;height:8px;margin-top:-6px;border-right:1.6px solid var(--muted);border-bottom:1.6px solid var(--muted);transform:rotate(45deg)}
+  .setgrp[open] > summary::after{transform:rotate(-135deg);margin-top:-2px}
+  .setgrp > .set{padding:0 18px 12px}
+  .setgrp > .set > :first-child{border-top:1px solid var(--line)}
+  .setgrp > .set > p.note:first-child{padding-top:12px}
+  .about .aboutlead{font:400 1rem/1.55 var(--serif);color:var(--ink);padding-top:12px}
+  .about .abouth{margin:16px 0 6px}
+  .about .limits{margin:0 0 10px;padding-left:18px;font-size:.84rem;line-height:1.5;color:var(--muted2)}
+  .about .limits li{margin:0 0 4px}
+  .about .ver{font-size:.78rem;color:var(--muted2);margin:12px 0 0}
   /* ---------- Prayer book: the library ---------- */
   .prhome,.prpagebox{display:flex;flex-direction:column;gap:14px}
   .prcont{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;width:100%}
@@ -671,6 +752,10 @@
   :root[data-theme="dark"] .prreader:not([data-prtheme]){--prhead:#DDA9AF}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prreader:not([data-prtheme]){--prhead:#DDA9AF} }
   @media (min-width:960px){ .prreader{left:0} }
+  /* version 39: a group's sections, and the key to the marks */
+  h3.prgsec{font:600 .7rem/1.3 var(--sans);letter-spacing:.13em;text-transform:uppercase;color:var(--gold-ink);margin:10px 2px -6px}
+  .prkey{margin:4px 2px 0}
+  .prrow.none .ltxt small{font-style:italic}
   /* ---------- sheets ---------- */
   .scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--card);width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;
@@ -740,15 +825,15 @@
   #custList .srow .sl small{display:block;font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
   .fnote{display:block;width:100%;margin-top:10px;font:inherit;font-size:.9rem;line-height:1.45;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:64px}
   @media (max-width:360px){
-    .top{gap:8px} .top .ibtn{width:36px;height:36px} .brand .t{font-size:1.2rem} .brand .s{font-size:.72rem}
+    .top{gap:8px} .top .ibtn{width:38px;height:38px} .date{font-size:1.1rem}
   }
   @media (max-width:340px){
     .shell{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
     .card{padding:14px} .rows,.set{padding:4px 14px} .tab{font-size:.6rem}
-    .seg button{padding:7px 9px;font-size:.78rem} .brand .s{display:none} .rbody{padding:18px 14px}
+    .seg button{padding:7px 9px;font-size:.78rem} .rbody{padding:8px 2px 16px}
   }
   @media (min-width:700px){
-    .card{padding:22px} .day{padding:20px 18px 18px} .rows,.set{padding:8px 22px} .rbody{padding:30px 34px}
+    .card{padding:22px} .rows,.set{padding:8px 22px} .rbody{padding:16px 12px 24px}
     .date{font-size:1.45rem}
     .scrim{align-items:center;padding:24px} .sheet{border-radius:20px;padding-bottom:20px} .sheet .grab{display:none}
   }
@@ -791,6 +876,8 @@
   <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.500 4.500H19.500V10.500M19.500 4.500l-8 8M17 14v4.500a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 5 18.500v-9A1.500 1.500 0 0 1 6.500 8H11"/></symbol>
   <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h10M9 12h10M9 17.500h10"/><circle cx="5" cy="6.500" r=".9"/><circle cx="5" cy="12" r=".9"/><circle cx="5" cy="17.500" r=".9"/></symbol>
   <symbol id="i-toc" viewBox="0 0 24 24"><path d="M5 6h14M5 10.500h14M5 15h9M5 19.500h9"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.600v.200"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18" cy="12" r="1.200"/></symbol>
   <symbol id="i-meal" viewBox="0 0 24 24"><path d="M7 3v7a2 2 0 0 0 2 2v9M11 3v7a2 2 0 0 1-2 2M9 3v6M16.5 21V3c-1.900 1.100-3 3.400-3 7v4h3"/></symbol>
   <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V4h10v4M7 17H5.500A1.500 1.500 0 0 1 4 15.500v-6A1.500 1.500 0 0 1 5.500 8h13A1.500 1.500 0 0 1 20 9.500v6a1.500 1.500 0 0 1-1.500 1.500H17M7 14h10v6H7z"/></symbol>
   <symbol id="i-aa" viewBox="0 0 24 24"><path d="M3.500 18l4.500-12 4.500 12M5.200 13.500h5.600M14 18l3-8 3 8M15 15.500h4"/></symbol>
@@ -801,7 +888,6 @@
     <span class="cross"><svg class="i"><use href="#i-cross"/></svg></span>
     <div class="brand">
       <p class="t">Daily Readings</p>
-      <p class="s">Your daily spiritual companion.</p>
     </div>
     <span class="netchip hidden" id="netChip" role="status">Offline</span>
     <button class="ibtn" id="themeBtn" aria-label="Switch between light and dark"><svg class="i"><use href="#i-moon"/></svg></button>
@@ -810,8 +896,8 @@
 
   <main id="app">
     <!-- ======================= TODAY ======================= -->
-    <!-- Order (version 38): dates · season and feast · fasting · Epistle · Gospel · other readings · saints · Wisdom of the
-         Fathers · prayers, hymns and resources -->
+    <!-- Order (version 39): dates · season and feast · fasting · Epistle · Gospel · saints · Wisdom of the Fathers ·
+         more for today (other readings, prayers, hymns and resources) -->
     <section class="view" id="view-today">
       <div class="install hidden" id="installBanner">
         <span class="itxt" id="installTxt">Keep Daily Readings with you — add it to your home screen.</span>
@@ -819,9 +905,8 @@
         <button class="ix" id="installNo" aria-label="Dismiss">✕</button>
       </div>
 
-      <!-- 1–3. The dates, the season and feast, and the fast: one compact card, so that the Epistle and Gospel follow
-           within the first screen on a phone (version 38) -->
-      <section class="card day" id="dayCard">
+      <!-- 1–4. The dates, the season and feast, and the fast: read at a glance; the reasons and notes open on request -->
+      <section class="dayblock" id="dayCard">
         <div class="dayNav">
           <button id="prev" class="hbtn" aria-label="Previous day">‹</button>
           <div class="dayHead">
@@ -830,26 +915,27 @@
           </div>
           <button id="next" class="hbtn" aria-label="Next day">›</button>
         </div>
-        <div class="dseason" id="seasonRow">
-          <span id="tdSeason">—</span><span class="dsub"><span id="tdSeasonSub"></span><span class="litwrap hidden" id="litRow"><span class="litsep" aria-hidden="true"> · </span><span class="litdot" id="litDot" aria-hidden="true"></span><span class="vh">Liturgical colour: </span><span id="litText"></span></span></span>
-        </div>
+        <div class="todayrow"><button id="today" class="todaylink hidden">Return to today</button></div>
+        <p class="dseason" id="seasonRow"><span class="litdot hidden" id="litDot" aria-hidden="true"></span><span id="tdSeason">—</span><span class="dsub" id="tdSeasonSub"></span></p>
         <p class="summary" id="summary"></p>
-        <div class="fastbox lv-free hidden" id="fastWrap" data-lv="free" data-cat="free">
+        <div class="fastline lv-free hidden" id="fastWrap" data-lv="free" data-cat="free">
           <span class="fbadge lv-free" id="fastDot" aria-hidden="true"></span>
-          <span class="x">
-            <span class="fhead"><span class="k" id="fastKey">Fasting</span><button class="fweek" id="fastWeek">This week ›</button></span>
-            <span id="fastText">—</span><span id="fastDay"></span>
-            <small class="fsub" id="fastExc"></small>
-            <small class="fsub hidden" id="fastSrc"></small>
-          </span>
+          <span class="fx"><span class="vh" id="fastKey">Fasting</span><span id="fastText">—</span><span id="fastDay"></span><span class="fflag hidden" id="fastFlag">To be confirmed</span></span>
+          <button class="finfo" id="fastInfoBtn" aria-expanded="false" aria-controls="fastMore" aria-label="More about today’s fast"><svg class="i"><use href="#i-info"/></svg></button>
         </div>
-        <p class="fgen" id="fastNote"></p>
-        <div class="dfoot">
-          <div class="tracker" id="trackerRow" data-sec="tracker"><span id="tracker"></span></div>
-          <button id="calBtn" class="ibtn" aria-label="Open the calendar" title="Calendar"><svg class="i"><use href="#i-cal"/></svg></button>
-          <button id="shareBtn" class="ibtn" aria-label="Share this day" title="Share"><svg class="i"><use href="#i-share"/></svg></button>
+        <div class="fastmore hidden" id="fastMore">
+          <p class="fm" id="fastExc"></p>
+          <p class="fm fwarn hidden" id="fastVerify"></p>
+          <p class="fm fsrc hidden" id="fastSrc"></p>
+          <p class="fm hidden" id="litRow">Liturgical colour: <span id="litText"></span></p>
+          <div class="fm tracker" id="trackerRow" data-sec="tracker"><span id="tracker"></span></div>
+          <p class="fm fgen" id="fastNote"></p>
+          <div class="facts">
+            <button class="linkbtn" id="fastWeek">This week’s fasting</button>
+            <button class="linkbtn" id="calBtn">Calendar</button>
+            <button class="linkbtn" id="shareBtn">Share this day</button>
+          </div>
         </div>
-        <button id="today" class="btn soft todaybtn hidden">Return to today</button>
       </section>
       <input type="date" id="datePick" class="vh" tabindex="-1" aria-hidden="true">
 
@@ -858,26 +944,23 @@
       <div id="loading" class="loading"><div class="spin"></div>Loading the day’s readings…</div>
 
       <div id="content" class="hidden">
-        <!-- 4–5. The Epistle and Gospel of the Liturgy, then 6. the other readings (closed), 7. saints, 8. a saying of the Fathers,
-             9. prayers, hymns and resources — in the order the reader chooses (Customise Today). -->
+        <!-- 5–6. The Epistle and Gospel of the Liturgy · 7. saints · 8. a saying of the Fathers · 9. more for today:
+             other readings, prayers, hymns and resources, in the order the reader chooses (Customise Today) -->
         <div class="rhead" id="scriptureHead">
-          <h2 class="vh">Daily reading</h2>
-          <span class="rctl hidden" id="readingsCtl">
-            <span class="seg" id="langSeg" role="group" aria-label="Language">
-              <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
-            </span>
-          </span>
-          <span class="seg sm" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+          <h2 class="rh">Holy Scripture</h2>
           <button class="linkbtn hidden" id="openAllBtn">Open all</button>
+          <button class="ibtn sm" id="readOptBtn" aria-label="Reading options: language and text size" aria-expanded="false" aria-controls="readOpts"><svg class="i"><use href="#i-aa"/></svg></button>
+          <div class="readopts hidden" id="readOpts">
+            <span class="rctl hidden" id="readingsCtl">
+              <span class="seg" id="langSeg" role="group" aria-label="Language">
+                <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
+              </span>
+            </span>
+            <span class="seg" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+          </div>
         </div>
         <div id="readings"></div>
         <p class="note rocornote hidden" id="rocorNote"></p>
-        <section class="card others hidden" id="otherCard" data-sec="others">
-          <div class="chead" id="otherHead" role="button" tabindex="0" aria-expanded="false">
-            <p class="eyebrow">Other readings today</p><span class="count" id="otherCount"></span><span class="chev">▼</span>
-          </div>
-          <div class="cbody" id="otherReadings"></div>
-        </section>
         <p class="note hidden" id="gkEdNote"></p>
 
         <section class="card commem hidden" id="commemCard" data-sec="saints">
@@ -898,60 +981,68 @@
           </div>
         </section>
 
-        <section class="card quote hidden" id="quoteCard" data-sec="wisdom">
-          <div class="qhead">
-            <p class="eyebrow">Wisdom of the Fathers</p>
-            <button class="ibtn" id="quoteFav" aria-label="Save this saying" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg></button>
-            <button class="ibtn" id="quoteShare" aria-label="Share this saying"><svg class="i"><use href="#i-share"/></svg></button>
-          </div>
+        <section class="quote hidden" id="quoteCard" data-sec="wisdom">
+          <p class="eyebrow qey">Wisdom of the Fathers</p>
           <p class="qtext" id="quoteText"></p>
           <button class="linkbtn hidden" id="quoteMore">Read the whole saying</button>
-          <div class="qrule"></div>
-          <p class="qby" id="quoteBy"></p>
+          <div class="qfoot">
+            <p class="qby" id="quoteBy"></p>
+            <button class="ibtn sm" id="quoteFav" aria-label="Save this saying" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg></button>
+            <button class="ibtn sm" id="quoteShare" aria-label="Share this saying"><svg class="i"><use href="#i-share"/></svg></button>
+          </div>
           <p class="qstatus hidden" id="quoteStatus">Source awaiting review</p>
         </section>
 
-        <!-- 9. Prayers, hymns and resources. Each group can be turned off or moved (Customise Today); the prayers can be
-             placed above the readings instead. -->
-        <div class="sechead supphead" id="suppHead"><p class="eyebrow">Prayers and resources</p></div>
-        <div class="tdsupp" id="tdSupp">
-          <div class="sgrp" data-grp="prayers">
-            <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
-              <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-              <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
-            </button>
-            <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
-              <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
-              <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
-            </button>
-            <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
-              <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-              <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
-            </button>
+        <!-- 9. More for today: closed until opened; its order and contents are the reader's choice -->
+        <section class="more" id="tdMore">
+          <button class="morehead" id="tdMoreHead" aria-expanded="false" aria-controls="tdSupp"><span class="mtt">More for today</span><small class="msub" id="tdMoreSub"></small><span class="chev">▼</span></button>
+          <div class="tdsupp hidden" id="tdSupp">
+            <div class="sgrp" data-grp="others">
+              <section class="card others hidden" id="otherCard" data-sec="others">
+                <div class="chead" id="otherHead" role="button" tabindex="0" aria-expanded="false">
+                  <p class="eyebrow">Other readings today</p><span class="count" id="otherCount"></span><span class="chev">▼</span>
+                </div>
+                <div class="cbody" id="otherReadings"></div>
+              </section>
+            </div>
+            <div class="sgrp" data-grp="prayers">
+              <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
+                <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+                <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
+              </button>
+              <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
+                <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
+                <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
+              </button>
+              <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
+                <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+                <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
+              </button>
+            </div>
+            <div class="sgrp" data-grp="shortcuts">
+              <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
+            </div>
+            <div class="sgrp" data-grp="hymns">
+              <a class="card erow" id="tdHymns" data-sec="hymns" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+                <span class="licon"><svg class="i"><use href="#i-note"/></svg></span>
+                <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar (Jordanville) · opens for this date</small></span><span class="larr">›</span>
+              </a>
+            </div>
+            <div class="sgrp" data-grp="notes">
+              <section class="card hidden" id="notesCard" data-sec="notes">
+                <p class="eyebrow">Service Notes</p>
+                <div id="notesText"></div>
+              </section>
+            </div>
+            <div class="sgrp" data-grp="more">
+              <button class="card erow" id="toPrayer" data-sec="more">
+                <span class="licon"><svg class="i"><use href="#i-book"/></svg></span>
+                <span class="ltxt">Other resources for this day<small>St Theophan, the Prologue of Ohrid, service texts</small></span><span class="larr">›</span>
+              </button>
+            </div>
+            <div class="custrow"><button class="linkbtn" id="customiseBtn">Customise Today</button></div>
           </div>
-          <div class="sgrp" data-grp="shortcuts">
-            <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
-          </div>
-          <div class="sgrp" data-grp="hymns">
-            <a class="card erow" id="tdHymns" data-sec="hymns" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
-              <span class="licon"><svg class="i"><use href="#i-note"/></svg></span>
-              <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar — the one Jordanville shows on its website · opens for this date</small></span><span class="larr">›</span>
-            </a>
-          </div>
-          <div class="sgrp" data-grp="notes">
-            <section class="card hidden" id="notesCard" data-sec="notes">
-              <p class="eyebrow">Service Notes</p>
-              <div id="notesText"></div>
-            </section>
-          </div>
-          <div class="sgrp" data-grp="more">
-            <button class="card lrow first" id="toPrayer" data-sec="more" style="padding:14px 18px">
-              <span class="licon"><svg class="i"><use href="#i-book"/></svg></span>
-              <span class="ltxt">More for this day<small>St Theophan, the Prologue of Ohrid, service texts</small></span><span class="larr">›</span>
-            </button>
-          </div>
-        </div>
-        <div class="custrow"><button class="linkbtn" id="customiseBtn">Customise Today</button></div>
+        </section>
       </div>
     </section>
 
@@ -959,23 +1050,36 @@
     <!-- Version 38: month and week views show the Church's general fasting rule from the one ROCOR engine (fastInfo), in
          words, colour and a short code; the week view is a planner with optional meal plans kept on this device. -->
     <section class="view" id="view-calendar" hidden>
-      <h2 class="vtitle">Calendar</h2>
-      <div class="seg wide" id="calSeg" role="group" aria-label="Calendar view">
-        <button data-pane="month" class="active">Month</button><button data-pane="week">Week</button><button data-pane="year">Year</button>
+      <div class="vhead">
+        <h2 class="vtitle">Calendar</h2>
+        <div class="seg" id="calSeg" role="group" aria-label="Calendar view">
+          <button data-pane="month" class="active">Month</button><button data-pane="week">Week</button><button data-pane="year">Year</button>
+        </div>
       </div>
 
-      <section class="card" id="calMonthPane">
+      <section class="card calcard" id="calMonthPane">
         <div class="calhead">
           <button id="calPrev" class="hbtn" aria-label="Previous month">‹</button>
           <span class="mid"><button id="calTitle" class="caltitle" title="Pick a date">Month</button><button id="calYearBtn" class="calyear" title="Year at a glance">Year</button></span>
           <button id="calNext" class="hbtn" aria-label="Next month">›</button>
         </div>
         <div class="calgrid" id="calGrid"></div>
-        <div class="callegend" id="calLegend"></div>
-        <div class="pacts"><button class="btn ghost" id="monthShare"><svg class="i"><use href="#i-share"/></svg>Share or print this month</button></div>
+        <details class="calkey" id="calKey">
+          <summary><span class="keychips" id="calKeyChips" aria-hidden="true"></span><span class="keylbl">Key</span></summary>
+          <div class="callegend" id="calLegend"></div>
+          <div id="fastCard" class="keymore">
+            <div id="seasonBox" class="hidden">
+              <p class="fsum" id="seasonText"></p>
+              <div class="prog" role="img" id="seasonProg" aria-label="How far through the fasting season"><i id="seasonBar" style="width:0%"></i></div>
+            </div>
+            <p class="fsum" id="logSum"></p>
+            <p class="note">The colours and codes show the Church’s general fasting rule, as set by the Typikon and kept in ROCOR, with the allowances for great feasts and ranked saints. A strict fast may mean food without oil or dry food (xerophagy), as the day and your parish require; the app does not tell these apart. Days marked “to be confirmed” or “practice varies” have an open question, explained on the day. Personal fasting should be guided by your spiritual father, taking account of health and circumstances. Your notes and meal plans stay on this device.</p>
+          </div>
+        </details>
+        <div class="pacts"><button class="linkbtn" id="monthShare">Share or print this month</button></div>
       </section>
 
-      <section class="card" id="fastPeriods">
+      <section class="fperiods" id="fastPeriods">
         <p class="eyebrow">Fasting periods ahead</p>
         <div id="fpList"></div>
       </section>
@@ -989,8 +1093,8 @@
         <div class="wksum" id="wkSum"></div>
         <div id="wkRows"></div>
         <div class="wkfoot">
-          <div class="srow" id="wkMealsRow"><span class="sl">Show my meal plans<small>Breakfast, lunch and dinner under each day</small></span><button class="switch" id="wkMealsSw" role="switch" aria-checked="true" aria-label="Show my meal plans in the week"><span></span></button></div>
-          <div class="pacts"><button class="btn ghost" id="weekShare"><svg class="i"><use href="#i-share"/></svg>Share or print this week</button></div>
+          <div class="srow" id="wkMealsRow"><span class="sl">Show meal plans in the week<small>Your plans stay private on this device</small></span><button class="switch" id="wkMealsSw" role="switch" aria-checked="true" aria-label="Show my meal plans in the week"><span></span></button></div>
+          <div class="pacts"><button class="linkbtn" id="weekShare">Share or print this week</button></div>
         </div>
       </section>
 
@@ -1007,10 +1111,9 @@
       <section class="card dp" id="dayPanel">
         <h3 id="dpDate">—</h3>
         <p class="sub" id="dpSub"></p>
-        <p class="eyebrow k2">Fasting · the Church’s general rule (ROCOR)</p>
-        <div class="dpfast"><span class="fbadge lv-free" id="dpCode" aria-hidden="true"></span><span class="dpl"><b id="dpPill">—</b><small id="dpWhy"></small></span></div>
+        <div class="dpfast"><span class="fbadge lv-free" id="dpCode" aria-hidden="true"></span><span class="dpl"><b id="dpPill">—</b><small id="dpWhy"></small><small class="dpflag hidden" id="dpFlag"></small></span></div>
         <p class="feast hidden" id="dpFeast"></p>
-        <div class="acts"><button class="btn" id="dpOpen">Open this day’s readings</button></div>
+        <div class="acts"><button class="btn soft" id="dpOpen">Open this day’s readings</button></div>
 
         <!-- Meal plan: planning ahead, for today and the days to come (not the record below) -->
         <div class="meal" id="mealBox">
@@ -1035,43 +1138,32 @@
         <!-- The record of a fast that has been kept: on the day or afterwards -->
         <div class="journal hidden" id="dpJournal">
           <p class="eyebrow">My fasting note</p>
-          <p class="note" style="margin:4px 0 0">A private record of the day itself, kept on this device.</p>
           <div class="seg" id="logSeg" role="group" aria-label="My fasting note for this day">
             <button data-log="k">Kept</button><button data-log="p">In part</button><button data-log="">No note</button>
           </div>
           <label class="vh" for="fastNoteText">A private note for this day</label>
-          <textarea id="fastNoteText" class="fnote" maxlength="500" rows="2" placeholder="A private note for this day (optional)"></textarea>
+          <textarea id="fastNoteText" class="fnote" maxlength="500" rows="1" placeholder="A private note (optional, on this device only)"></textarea>
         </div>
-      </section>
-
-      <section class="card" id="fastCard">
-        <p class="eyebrow">Fasting</p>
-        <div id="seasonBox" class="hidden">
-          <p class="fsum" id="seasonText"></p>
-          <div class="prog" role="img" id="seasonProg" aria-label="How far through the fasting season"><i id="seasonBar" style="width:0%"></i></div>
-        </div>
-        <p class="fsum" id="logSum"></p>
-        <p class="note" style="margin:12px 0 0">The colours and codes show the Church’s fasting rule as set by the Typikon and kept in ROCOR, with the allowances for great feasts and ranked saints. A strict fast may mean food without oil or dry food (xerophagy), as the day and your parish require; the app does not tell these apart. It is the general norm: it does not apply in the same way to everyone, and a parish may keep a feast with greater solemnity. Personal fasting should be guided by your spiritual father, taking account of health and circumstances. Your notes and meal plans stay on this device and are seen by no one else.</p>
       </section>
     </section>
     <!-- ======================= SCRIPTURE ======================= -->
     <section class="view" id="view-scripture" hidden>
+      <!-- One quiet bar: the book and chapter, the language, and a menu for the rest (version 39) -->
       <div class="rbar">
         <button class="pick" id="rdPick" aria-label="Choose a book and chapter"><span id="rdPickTxt">Matthew 1</span><span class="chev">▼</span></button>
         <span class="spacer"></span>
-        <button class="ibtn" id="rdSaved" aria-label="Bookmarks and highlights"><svg class="i"><use href="#i-mark"/></svg></button>
-        <button class="ibtn" id="rdFocus" aria-label="Distraction-free reading"><svg class="i"><use href="#i-focus"/></svg></button>
-      </div>
-      <div class="rctl" id="rdCtl">
-        <span class="seg" id="rdLangSeg" role="group" aria-label="Language">
+        <span class="seg sm" id="rdLangSeg" role="group" aria-label="Language">
           <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
         </span>
-        <span class="spacer"></span>
-        <span class="seg" id="rdSizeSeg" role="group" aria-label="Reading size">
-          <button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button>
-        </span>
+        <button class="ibtn sm" id="rdMenuBtn" aria-label="Reading options" aria-expanded="false" aria-controls="rdMenu"><svg class="i"><use href="#i-more"/></svg></button>
       </div>
-      <article class="card rbody" id="rdCard">
+      <div class="rdmenu hidden" id="rdMenu">
+        <div class="rdm"><span class="rdml">Text size</span>
+          <span class="seg sm" id="rdSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span></div>
+        <button class="rdm rdmb" id="rdSaved"><svg class="i"><use href="#i-mark"/></svg><span>Bookmarks and highlights</span></button>
+        <button class="rdm rdmb" id="rdFocus"><svg class="i"><use href="#i-focus"/></svg><span>Distraction-free reading</span></button>
+      </div>
+      <article class="rbody" id="rdCard">
         <h2 id="rdTitle">—</h2>
         <p class="rsub" id="rdSub"></p>
         <div id="rdBody"><div class="loading"><div class="spin"></div>Opening…</div></div>
@@ -1088,7 +1180,6 @@
     <section class="view" id="view-prayer" hidden>
       <div id="prHome" class="prhome">
         <h2 class="vtitle">Prayer</h2>
-        <p class="vsub">A prayer book in the tradition of the Russian Orthodox Church Outside of Russia</p>
 
         <button class="card prcont hidden" id="prContinue">
           <span class="licon"><svg class="i"><use href="#i-mark"/></svg></span>
@@ -1104,8 +1195,8 @@
 
         <section class="card rows" id="prayersCard">
           <p class="eyebrow">For now</p>
-          <button class="lrow" id="prayersLink" data-pr="morning-prayers"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
-          <button class="lrow" id="prayersAltLink" data-pr="evening-prayers"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
+          <button class="lrow" id="prayersLink" data-pr="morning-prayers"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Online · ROCOR diocese</small></span><span class="larr">›</span></button>
+          <button class="lrow" id="prayersAltLink" data-pr="evening-prayers"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Online · ROCOR diocese</small></span><span class="larr">›</span></button>
           <div id="prSeasonRows"></div>
         </section>
 
@@ -1115,14 +1206,10 @@
         <section class="card rows" id="prLibCard">
           <p class="eyebrow">The prayer book</p>
           <div id="prCats1"></div>
-          <button class="lrow prcat" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
           <div id="prCats2"></div>
+          <button class="lrow prcat hidden" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
         </section>
 
-        <section class="card rows">
-          <p class="eyebrow">The parish</p>
-          <button class="lrow" id="supportLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button>
-        </section>
         <p class="note" id="prPastoral">Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.</p>
       </div>
 
@@ -1153,119 +1240,148 @@
     </section>
 
     <!-- ======================= SETTINGS ======================= -->
+    <!-- Version 39: seven groups, each closed until opened, so nothing technical sits in the way -->
     <section class="view" id="view-settings" hidden>
       <h2 class="vtitle">Settings</h2>
-      <section class="card set">
-        <p class="eyebrow">Appearance</p>
-        <div class="srow">
-          <span class="sl">Theme<small>Automatic follows your phone.</small></span>
-          <span class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></span>
-        </div>
-        <div class="srow">
-          <span class="sl">Reading size<small id="scaleLbl">100%</small></span>
-          <span class="seg" id="setSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
-          <p class="sample" style="flex-basis:100%">Blessed are the pure in heart: for they shall see God. <span lang="grc">Μακάριοι οἱ καθαροὶ τῇ καρδίᾳ.</span></p>
-        </div>
-        <div class="srow">
-          <span class="sl">Today screen<small>Choose what appears on Today, in what order, and whether the Epistle and Gospel open by themselves.</small></span>
-          <button class="btn soft" id="setCustomiseBtn">Customise</button>
-        </div>
-      </section>
 
-      <section class="card set">
-        <p class="eyebrow">Reading</p>
-        <div class="srow">
-          <span class="sl">Language<small>English, Greek, or both together.</small></span>
-          <span class="seg" id="setLangSeg" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button></span>
-        </div>
-        <div class="srow">
-          <span class="sl">English text<small id="engTextLbl">King James Version (public domain). The New King James Version is paused until its publisher grants permission.</small></span>
-        </div>
-        <div class="srow col">
-          <span class="sl">Greek New Testament edition<small>Two separate editions. They are never mixed.</small></span>
-          <div id="gkEdOpts">
-            <button class="opt" data-ed="rp"><span class="rd"></span><span><b>Byzantine Textform</b><small>Robinson &amp; Pierpont, 2018. Fully accented (polytonic). Public domain.</small></span></button>
-            <button class="opt" data-ed="pt"><span class="rd"></span><span><b>Patriarchal Text</b><small>Antoniades, Constantinople 1904/1912 — the edition authorised by the Ecumenical Patriarchate. This transcription (Robinson &amp; Ala-Konni) is unaccented and in lower case. [Brackets] mark words the printed edition set in small type. Public domain.</small></span></button>
+      <details class="setgrp" id="setAppearance">
+        <summary>Appearance<small>Theme and text size</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Theme<small>Automatic follows your phone.</small></span>
+            <span class="seg" id="themeSeg" role="group" aria-label="Theme"><button data-theme="auto">Auto</button><button data-theme="light">Light</button><button data-theme="dark">Dark</button></span>
+          </div>
+          <div class="srow">
+            <span class="sl">Reading size<small id="scaleLbl">100%</small></span>
+            <span class="seg" id="setSizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+            <p class="sample" style="flex-basis:100%">Blessed are the pure in heart: for they shall see God. <span lang="grc">Μακάριοι οἱ καθαροὶ τῇ καρδίᾳ.</span></p>
           </div>
         </div>
-        <div class="srow">
-          <span class="sl">Sayings awaiting review<small>Include the sayings of the Fathers whose source is not yet confirmed. They are marked when shown.</small></span>
-          <button class="switch" id="reviewQuotesSw" role="switch" aria-checked="false" aria-label="Include sayings awaiting review"><span></span></button>
-        </div>
-      </section>
+      </details>
 
-      <section class="card set" id="offlineCard">
-        <p class="eyebrow">Offline reading</p>
-        <p class="note setnote">Save texts on this device to read them without a connection — at church, travelling or at a monastery.</p>
-        <div id="pkgList"></div>
-        <p class="note setnote">The prayer book’s contents are always on this device; save its texts here to read them without a connection. Prayers whose complete text is on another website (the ROCOR diocese’s, for now) need a connection. Not yet available offline: the Psalter and the Old Testament — planned for later stages. The New King James Version cannot be saved: its licence does not allow it.</p>
-        <p class="note setnote" id="storageLbl"></p>
-      </section>
-
-      <section class="card set">
-        <p class="eyebrow">Backup and restore</p>
-        <p class="note setnote">Your bookmarks, highlights, fasting notes, saved sayings, favourite prayers, commemoration lists, reading places and settings stay on this device. Save a backup file to keep them safe or move them to another phone. Nothing is sent anywhere, and no account is needed.</p>
-        <div class="srow">
-          <span class="sl">Save a backup<small id="backupSub">The file holds your private notes and records. Keep it somewhere safe.</small></span>
-          <button class="btn soft" id="backupBtn"><svg class="i"><use href="#i-down"/></svg>Save</button>
-        </div>
-        <div class="srow">
-          <span class="sl">Restore from a backup<small>You choose whether to merge it with this device or replace what is here.</small></span>
-          <button class="btn soft" id="restoreBtn">Choose file</button>
-          <input type="file" id="restoreFile" class="vh" accept=".json,application/json" tabindex="-1" aria-hidden="true">
-        </div>
-        <div class="srow hidden" id="undoRow">
-          <span class="sl">Undo the last restore<small id="undoLbl"></small></span>
-          <button class="btn soft" id="undoBtn">Undo</button>
-        </div>
-      </section>
-
-      <section class="card set" id="traditionCard">
-        <p class="eyebrow">Tradition and calendar</p>
-        <div class="srow">
-          <span class="sl">Liturgical tradition<small>Russian Orthodox Church Outside of Russia — Diocese of Australia and New Zealand. Fasting, colours and ROCOR feasts follow ROCOR sources; the day’s readings and saints come from orthocal.info (OCA practice), with the ROCOR differences confirmed so far corrected and marked.</small></span>
-          <span class="sval" id="tradVal">ROCOR</span>
-        </div>
-        <div class="srow">
-          <span class="sl">Church calendar<small>Fixed feasts on the Julian calendar, 13 days behind the civil calendar; Pascha by the Julian Paschalion. Days follow your phone’s own date.</small></span>
-          <span class="sval" id="calVal">Traditional Julian (Old Calendar)</span>
-        </div>
-        <div class="srow col">
-          <div>
-            <button class="opt active" data-cal="julian"><span class="rd"></span><span><b>Traditional Julian (Old Calendar)</b><small>The Church calendar this app follows, as ROCOR keeps it.</small></span></button>
-            <button class="opt" data-cal="revised" disabled aria-disabled="true"><span class="rd"></span><span><b>Revised Julian (New) Calendar</b><small>Not available. It needs its own verified tables of fixed feasts, fasts and readings — it cannot be made by shifting dates — so it is held for a later version.</small></span></button>
+      <details class="setgrp" id="setReading">
+        <summary>Reading preferences<small>Language, Greek edition, sayings</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Language<small>English, Greek, or both together.</small></span>
+            <span class="seg" id="setLangSeg" role="group" aria-label="Language"><button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button></span>
+          </div>
+          <div class="srow">
+            <span class="sl">English text<small id="engTextLbl">King James Version. The New King James Version is paused until its publisher grants permission.</small></span>
+          </div>
+          <div class="srow col">
+            <span class="sl">Greek New Testament edition<small>Two separate editions. They are never mixed.</small></span>
+            <div id="gkEdOpts">
+              <button class="opt" data-ed="rp"><span class="rd"></span><span><b>Byzantine Textform</b><small>Robinson &amp; Pierpont, 2018. Fully accented (polytonic). Public domain.</small></span></button>
+              <button class="opt" data-ed="pt"><span class="rd"></span><span><b>Patriarchal Text</b><small>Antoniades, Constantinople 1904/1912 — the edition authorised by the Ecumenical Patriarchate. This transcription (Robinson &amp; Ala-Konni) is unaccented and in lower case. [Brackets] mark words the printed edition set in small type. Public domain.</small></span></button>
+            </div>
+          </div>
+          <div class="srow">
+            <span class="sl">Sayings awaiting review<small>Include the sayings of the Fathers whose source is not yet confirmed. They are marked when shown.</small></span>
+            <button class="switch" id="reviewQuotesSw" role="switch" aria-checked="false" aria-label="Include sayings awaiting review"><span></span></button>
           </div>
         </div>
-      </section>
+      </details>
 
-      <section class="card set">
-        <p class="eyebrow">This app</p>
-        <div class="srow">
-          <span class="sl">Saved on this device<small id="dataLbl">—</small></span>
+      <details class="setgrp" id="traditionCard">
+        <summary>Calendar and tradition<small>ROCOR · Traditional Julian (Old) Calendar</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Liturgical tradition<small>Russian Orthodox Church Outside of Russia — Diocese of Australia and New Zealand. Fasting, colours and ROCOR feasts follow ROCOR sources; the day’s readings and saints come from orthocal.info (OCA practice), with the ROCOR differences confirmed so far corrected and marked.</small></span>
+            <span class="sval" id="tradVal">ROCOR</span>
+          </div>
+          <div class="srow">
+            <span class="sl">Church calendar<small>Fixed feasts on the Julian calendar, 13 days behind the civil calendar; Pascha by the Julian Paschalion. Days follow your phone’s own date.</small></span>
+            <span class="sval" id="calVal">Traditional Julian (Old Calendar)</span>
+          </div>
+          <div class="srow col">
+            <div>
+              <button class="opt active" data-cal="julian"><span class="rd"></span><span><b>Traditional Julian (Old Calendar)</b><small>The Church calendar this app follows, as ROCOR keeps it.</small></span></button>
+              <button class="opt" data-cal="revised" disabled aria-disabled="true"><span class="rd"></span><span><b>Revised Julian (New) Calendar</b><small>Not available. It needs its own verified tables of fixed feasts, fasts and readings — it cannot be made by shifting dates.</small></span></button>
+            </div>
+          </div>
+          <p class="note setnote" id="calLimits"></p>
         </div>
-        <div class="srow hidden" id="setInstallRow">
-          <span class="sl">Add to your home screen<small id="setInstallLbl">Opens like an app and works offline.</small></span>
-          <button class="btn soft hidden" id="setInstallBtn">Install</button>
+      </details>
+
+      <details class="setgrp" id="setToday">
+        <summary>Customise Today<small>Sections, order, readings opening by themselves</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Today screen<small>Choose what appears on Today, in what order, and whether the Epistle and Gospel open by themselves.</small></span>
+            <button class="btn soft" id="setCustomiseBtn">Customise</button>
+          </div>
         </div>
-        <div class="srow hidden" id="logosRow"><a class="lrow first" id="logosLink" href="#" target="_blank" rel="noopener" style="padding:0"><span class="ltxt">Learn Biblical Greek — ΛΟΓΟΣ<small>A separate app for learning the Greek of the New Testament</small></span><span class="larr">›</span></a></div>
-        <div class="srow"><button class="lrow first" id="supportLink2" style="padding:0"><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button></div>
-        <details class="about" id="about" style="border-top:1px solid var(--line)"><summary>About &amp; sources</summary>
-          <p>Daily Readings is a companion for the daily readings, prayers, saints and fasts of the Orthodox Church as kept by the Russian Orthodox Church Outside of Russia (ROCOR), on the Old Calendar. It does not replace the guidance of your priest or spiritual father, nor the services of the Church.</p>
+      </details>
+
+      <details class="setgrp" id="offlineCard">
+        <summary>Offline content<small>Readings, Scripture and prayers for use without a connection</small></summary>
+        <div class="set">
+          <p class="note setnote">Save texts on this device to read them without a connection — at church, travelling or at a monastery.</p>
+          <div id="pkgList"></div>
+          <p class="note setnote">The prayer book’s contents are always on this device; save its texts here to read them without a connection. Prayers whose complete text is on another website need a connection. The New King James Version cannot be saved: its licence does not allow it.</p>
+          <p class="note setnote" id="storageLbl"></p>
+          <div class="srow hidden" id="setInstallRow">
+            <span class="sl">Add to your home screen<small id="setInstallLbl">Opens like an app and works offline.</small></span>
+            <button class="btn soft hidden" id="setInstallBtn">Install</button>
+          </div>
+        </div>
+      </details>
+
+      <details class="setgrp" id="setData">
+        <summary>Personal data and backups<small>Kept on this device only</small></summary>
+        <div class="set">
+          <div class="srow">
+            <span class="sl">Saved on this device<small id="dataLbl">—</small></span>
+          </div>
+          <div class="srow">
+            <span class="sl">Save a backup<small id="backupSub">The file holds your private notes and records. Keep it somewhere safe.</small></span>
+            <button class="btn soft" id="backupBtn"><svg class="i"><use href="#i-down"/></svg>Save</button>
+          </div>
+          <div class="srow">
+            <span class="sl">Restore from a backup<small>You choose whether to merge it with this device or replace what is here.</small></span>
+            <button class="btn soft" id="restoreBtn">Choose file</button>
+            <input type="file" id="restoreFile" class="vh" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+          </div>
+          <div class="srow hidden" id="undoRow">
+            <span class="sl">Undo the last restore<small id="undoLbl"></small></span>
+            <button class="btn soft" id="undoBtn">Undo</button>
+          </div>
+          <p class="note setnote">Nothing is sent anywhere and no account is needed. To remove everything the app keeps, delete this site’s data in your browser’s settings (or uninstall the app from your home screen); save a backup first if you may want it again.</p>
+        </div>
+      </details>
+
+      <details class="setgrp" id="about">
+        <summary>About, privacy and sources<small id="aboutSub">Version</small></summary>
+        <div class="set about">
+          <p class="aboutlead">Daily Readings is an independent Orthodox spiritual companion providing daily Scripture readings, fasting guidance, commemorations and patristic reflections, following the traditional liturgical calendar of the Russian Orthodox Church Outside Russia.</p>
+          <p>It follows the Traditional Julian (Old) Calendar and ROCOR’s liturgical tradition. It is an independent app: it is not an official publication of ROCOR or of any diocese, bishop or parish, and it does not replace a prayer book, the services of the Church, or the guidance of your priest or spiritual father.</p>
           <p>Fasting follows the Typikon as kept in ROCOR and is the Church’s general norm: it does not apply in the same way to everyone, and individual fasting should be discussed with your spiritual father. Liturgical colours follow the ROCOR Liturgical Handbook (Diocese of Great Britain and Western Europe); a parish may differ.</p>
-          <p>Readings &amp; saints via <a href="https://orthocal.info/" target="_blank" rel="noopener">orthocal.info</a> — its Slavic tradition is maintained against the OCA’s calendar. Where ROCOR differs and the difference has been confirmed, the app corrects it and says so on the day. English Scripture: King James Version.</p>
-          <p>Lives of the Saints: <a href="https://www.abbamoses.com/" target="_blank" rel="noopener">Abbamoses.com</a> (John Brady), used with permission via orthocal. The Lives follow the Greek Horologion, whose date for a saint occasionally differs from the Slavic calendar by a day or two.</p>
+          <p class="eyebrow abouth">Known calendar limitations</p>
+          <ul class="limits" id="limitsList">
+            <li>The day’s readings and saints come from orthocal.info, whose data follows the OCA’s calendar. The ROCOR differences confirmed so far are corrected and marked on the day; others may remain.</li>
+            <li>Fasting is worked out on the device from the Typikon as kept in ROCOR. Days with an open question are marked “to be confirmed” or “practice varies”.</li>
+            <li>A strict fast may mean dry food (xerophagy) or food without oil; the app does not tell these apart.</li>
+            <li>The Lives of the Saints follow the Greek Horologion, whose date for a saint can differ by a day or two.</li>
+          </ul>
+          <p class="eyebrow abouth">Report an inaccuracy</p>
+          <p id="reportLine">Found a wrong reading, saint or fasting rule? Please report it with the date and what your parish calendar says: <a id="reportLink" href="https://github.com/orthodox-readings/daily-readings/issues" target="_blank" rel="noopener noreferrer">github.com/orthodox-readings/daily-readings/issues</a>.</p>
+          <p class="eyebrow abouth">Privacy</p>
+          <div id="privacyText">
+            <p>Everything you keep in Daily Readings — notes, meal plans, bookmarks, highlights, favourites, commemoration lists, reading places and settings — is stored only on this device. There is no account, no advertising and no analytics.</p>
+            <p>To show the day’s readings and saints, the app asks orthocal.info for that date. Like any website request, this lets the server see your device’s IP address and the date asked for; nothing else about you is sent. Links you choose to open (the Holy Trinity calendar, OrthoChristian, the ROCOR diocese and others) take you to those websites under their own privacy policies.</p>
+            <p>A backup file is made only when you ask, and goes only where you send it. It holds your private notes and commemoration names, so keep it safe. To remove your data, delete this site’s data in your browser’s settings or uninstall the app.</p>
+          </div>
           <p id="nkjvNote" class="hidden">New King James Version® © 1982 Thomas Nelson.</p>
-          <p>Greek New Testament: Byzantine Textform, ed. Robinson &amp; Pierpont (2018) — public domain. Patriarchal Text of 1904/1912 (Antoniades), transcribed by M. A. Robinson &amp; J. Ala-Konni — public domain.</p>
-          <p>Sayings of the Fathers are a parish selection. Each shows its source where it has been confirmed; adapted wording is marked.</p>
-          <p class="eyebrow" style="margin-top:14px">Sources &amp; licences</p>
+          <p class="eyebrow abouth">Sources and licences</p>
           <div id="sourcesList"><p>Loading…</p></div>
-          <p><span id="stamp"></span><span id="verLbl"></span></p>
-        </details>
-      </section>
+          <div class="srow hidden" id="logosRow"><a class="lrow first" id="logosLink" href="#" target="_blank" rel="noopener" style="padding:0"><span class="ltxt">Learn Biblical Greek — ΛΟΓΟΣ<small>A separate app for learning the Greek of the New Testament</small></span><span class="larr">›</span></a></div>
+          <p class="ver"><span id="stamp"></span><span id="verLbl"></span></p>
+        </div>
+      </details>
     </section>
   </main>
 </div>
-
 <!-- ======================= bottom navigation ======================= -->
 <nav class="tabs" id="tabs" aria-label="Sections">
   <div class="in">
@@ -1288,17 +1404,6 @@
   <button class="arow" data-ctx="quote" id="copyQuoteBtn"><svg class="i"><use href="#i-copy"/></svg><span>Copy<small>To paste anywhere</small></span></button>
 </div></div>
 
-<div class="scrim hidden" id="supportOverlay"><div class="sheet supPanel" role="dialog" aria-label="Support the parish">
-  <div class="grab"></div>
-  <div class="shead"><h3>Support the Parish</h3><button class="ibtn" id="supClose" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <p class="supName">Russian Orthodox Church Abroad<br>Wollongong Parish</p>
-  <p class="supSub">Holy Dormition of the Mother of God, Corrimal</p>
-  <div class="suprow"><span class="suplbl">Bank</span><span class="supval">Westpac</span><span class="supcopy"></span></div>
-  <div class="suprow"><span class="suplbl">BSB</span><span class="supval">032-695</span><button class="supcopy" data-copy="032695">Copy</button></div>
-  <div class="suprow"><span class="suplbl">Account</span><span class="supval">458 013</span><button class="supcopy" data-copy="458013">Copy</button></div>
-  <p class="supnote">A direct bank transfer — every dollar goes to the parish. Please use your name as the payment reference.</p>
-  <p class="supnote"><a href="https://wollongong.cerkov.ru/" target="_blank" rel="noopener noreferrer">Parish website →</a></p>
-</div></div>
 
 <div class="scrim hidden" id="pickSheet"><div class="sheet" role="dialog" aria-label="Choose a book and chapter">
   <div class="grab"></div>
@@ -1414,8 +1519,8 @@
   <div class="calgrid mpgrid" id="mpGrid"></div>
   <div class="mpsel" id="mpSel"></div>
   <div class="bkopts hidden" id="mpConflict">
-    <button class="opt active" data-mode="replace"><span class="rd"></span><span><b>Replace the plans already there</b><small>Those days get this plan instead.</small></span></button>
-    <button class="opt" data-mode="keep"><span class="rd"></span><span><b>Leave those days as they are</b><small>Only days with no plan get this one.</small></span></button>
+    <button class="opt active" data-mode="keep"><span class="rd"></span><span><b>Keep the plans already there</b><small>Only days with no plan get this one.</small></span></button>
+    <button class="opt" data-mode="replace"><span class="rd"></span><span><b>Replace them</b><small>Those days get this plan instead.</small></span></button>
   </div>
   <button class="btn" id="mpGo" disabled>Copy</button>
 </div></div>
@@ -1442,7 +1547,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "38", APP_BUILD = "08cf57378d";
+  var APP_VERSION = "39", APP_BUILD = "571095ff21", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -1544,6 +1649,7 @@
     todayOrder: (function(){ var a=jget("pref:todayOrder", null); return Array.isArray(a) ? a : null; })(),
     prayersFirst: store.getItem("pref:prayersFirst")==="1",
     autoOpen: store.getItem("pref:autoOpen")==="1",
+    moreOpen: store.getItem("pref:moreOpen")==="1",          // version 39: "More for today" closed unless opened
     reviewQuotes: store.getItem("pref:reviewQuotes")==="1",
     date: startOfToday(),
     tab: "today",
@@ -1741,16 +1847,22 @@
     // shown beneath, so nothing from another tradition is passed off as ROCOR's.
     var fdesc = (data && (data.fast_level_desc || data.fast_level_description)) || "";
     var fw = el("fastWrap");
-    fw.className = "fastbox lv-"+fi.lv;
+    fw.className = "fastline lv-"+fi.lv;
     fw.setAttribute("data-lv", fi.lv); fw.setAttribute("data-cat", rule.cat);
     var fb = el("fastDot"); fb.className = "fbadge lv-"+fi.lv; fb.textContent = fi.code;
     el("fastDay").textContent = "";
     el("fastKey").textContent = "Fasting";
     el("fastText").textContent = fi.label;
+    // The reasons, the notes and the source calendar's own view wait behind the (i) button
     el("fastExc").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
     el("fastNote").textContent = FAST_GENERAL_SHORT;
+    // Where ROCOR practice for the day is an open question, the fast is marked "to be confirmed" and the question given
+    show(el("fastFlag"), !!fi.verify);
+    el("fastFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed") : "";
+    el("fastVerify").textContent = fi.verify ? fi.verify.text : "";
+    show(el("fastVerify"), !!fi.verify);
     var srcF = sourceFast(data), fsEl = el("fastSrc");
-    if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "orthocal.info, which follows the OCA’s calendar, gives: " + srcF.text; show(fsEl, true); }
+    if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
 
     // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline
@@ -1914,23 +2026,25 @@
   // the reader chooses (pref:todayOrder); the prayers can be placed above the readings instead (pref:prayersFirst).
   // A section with nothing to show for the day (no service notes, say) stays hidden whatever the choice.
   var TODAY_SECTIONS = [
-    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others — closed until tapped"},
+    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others"},
     {id:"saints",  name:"Saints of the Day", sub:"Commemorations and Lives of the Saints"},
     {id:"wisdom",  name:"Wisdom of the Fathers", sub:"A saying for the day"},
-    {id:"tracker", name:"Next feast and Pascha", sub:"A countdown in the date card"},
+    {id:"tracker", name:"Next feast and Pascha", sub:"A countdown, with the details of the day’s fast"},
     {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
     {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
     {id:"notes",   name:"Service notes", sub:"When the calendar gives them"},
     {id:"more",    name:"More for this day", sub:"St Theophan, the Prologue, service texts"}
   ];
-  var SUPP_IDS = ["prayers","shortcuts","hymns","notes","more"];
+  var SUPP_IDS = ["others","prayers","shortcuts","hymns","notes","more"];
   function sectionInfo(id){
     if(id==="shortcuts") return {id:id, name:"Prayer book shortcuts", sub:"The prayers you choose below"};
     return TODAY_SECTIONS.filter(function(t){ return t.id===id; })[0];
   }
+  // The reader's order, with any section it does not mention put back in its usual place (version 38 orders had no
+  // "others": the other readings were not yet under More for today)
   function suppOrder(){
     var a=(state.todayOrder||[]).filter(function(x,i,arr){ return SUPP_IDS.indexOf(x)>-1 && arr.indexOf(x)===i; });
-    SUPP_IDS.forEach(function(x){ if(a.indexOf(x)<0) a.push(x); });
+    SUPP_IDS.forEach(function(x, i){ if(a.indexOf(x)<0) a.splice(Math.min(i, a.length), 0, x); });
     return a;
   }
   function sectionOn(id){ return state.todayHide.indexOf(id)<0; }
@@ -1950,10 +2064,36 @@
       if(id==="wisdom" && !currentQuote) on=false;
       show(n, on);
     });
-    // The heading over prayers and resources shows only when something is under it
-    var any=Array.prototype.some.call(document.querySelectorAll("#tdSupp .sgrp > *"), function(n){ return !n.classList.contains("hidden"); });
-    show(el("suppHead"), any);
+    // "More for today" names what it holds, and is left out when it holds nothing
+    var names={others:"Other readings", prayers:"Prayers", shortcuts:"Shortcuts", hymns:"Troparia", notes:"Service notes", more:"Resources"}, has=[];
+    suppOrder().forEach(function(id){
+      var g=document.querySelector('#tdSupp .sgrp[data-grp="'+id+'"]'); if(!g) return;
+      if(Array.prototype.some.call(g.children, function(n){ return !n.classList.contains("hidden"); })) has.push(names[id]);
+    });
+    el("tdMoreSub").textContent = has.join(" · ");
+    show(el("tdMore"), has.length>0 || !!state.moreOpen);
+    paintMore();
   }
+  // More for today opens and closes on request; the choice is remembered on this device
+  function paintMore(){
+    var open=!!state.moreOpen;
+    el("tdMoreHead").setAttribute("aria-expanded", open ? "true" : "false");
+    el("tdMore").classList.toggle("open", open);
+    show(el("tdSupp"), open);
+  }
+  el("tdMoreHead").addEventListener("click", function(){
+    state.moreOpen=!state.moreOpen; store.setItem("pref:moreOpen", state.moreOpen ? "1" : "0"); paintMore();
+  });
+  // The (i) beside the fast: its reason, notes and the general rule
+  el("fastInfoBtn").addEventListener("click", function(){
+    var open=el("fastMore").classList.contains("hidden");
+    show(el("fastMore"), open); el("fastInfoBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  // Reading options (language and text size), out of the way until wanted
+  el("readOptBtn").addEventListener("click", function(){
+    var open=el("readOpts").classList.contains("hidden");
+    show(el("readOpts"), open); el("readOptBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
   function custSwitch(label, sub, on, attrs, onChange){
     var row=mk("div","srow"), lab=mk("span","sl",label); if(sub) lab.appendChild(mk("small","",sub));
     var sw=mk("button","switch"); sw.setAttribute("role","switch"); sw.setAttribute("aria-label", label);
@@ -1991,9 +2131,9 @@
     head("Readings");
     box.appendChild(custSwitch("Open the Epistle and Gospel automatically", "Their full text shows as soon as a day opens", state.autoOpen,
       {"data-pref":"autoOpen"}, function(on){ state.autoOpen=on; store.setItem("pref:autoOpen", on ? "1" : "0"); }).row);
-    head("After the Epistle and Gospel");
-    ["others","saints","wisdom","tracker"].forEach(function(id){ box.appendChild(sectionSwitch(sectionInfo(id)).row); });
-    head("Prayers and resources", "Shown after the day’s readings, in this order. The arrows move them.");
+    head("After the Gospel");
+    ["saints","wisdom","tracker"].forEach(function(id){ box.appendChild(sectionSwitch(sectionInfo(id)).row); });
+    head("More for today", "Closed until you open it. The arrows change the order.");
     var order=suppOrder();
     order.forEach(function(id, i){
       var s=sectionInfo(id), row;
@@ -2011,7 +2151,7 @@
       row.insertBefore(mv, row.firstChild);
       box.appendChild(row);
     });
-    box.appendChild(custSwitch("Prayers above the readings", "Morning and evening prayers and your shortcuts come first instead", state.prayersFirst,
+    box.appendChild(custSwitch("Prayers above the readings", "Morning and evening prayers and your shortcuts come first, always open", state.prayersFirst,
       {"data-pref":"prayersFirst"}, function(on){ state.prayersFirst=on; store.setItem("pref:prayersFirst", on ? "1" : "0"); applyTodayLayout(); }).row);
     prCustomise(el("custShortcuts"));     // shortcuts to the prayer book (75-prayer-book.js)
   }
@@ -2148,7 +2288,7 @@
   function applyLit(info){
     var key=info.key;
     document.documentElement.setAttribute("data-lit", key);
-    show(el("litRow"), !!LIT_NAME[key]);
+    show(el("litRow"), !!LIT_NAME[key]); show(el("litDot"), !!LIT_NAME[key]);
     if(!LIT_NAME[key]) return;
     var t0=dayOnly(state.date), diff=Math.round((t0-paschaCivil(t0.getFullYear()))/86400000);
     el("litText").textContent = LIT_NAME[key] + (diff===-1 ? " — white from the Liturgy" : (diff===-3 ? " at the Liturgy" : ""));
@@ -2342,6 +2482,8 @@
     if(/^a saint with a polyeleos$/i.test(w)) return "for a saint commemorated with a polyeleos";
     return "for "+w;
   }
+  // Days whose ROCOR practice is an open question (see data/rocor/registry.json and docs/ROCOR-VERIFICATION.md)
+  function fastOpenQuestion(t, r){ return null; }
   var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
   function fastInfo(d){
     var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
@@ -2354,7 +2496,7 @@
     var notable = !!r.feast || (!!r.why && !EASED_ONLY.test(reason)) || r.season==="eve" || r.season==="fastday" || /^Eve of/.test(r.name) ||
                   (r.lv==="free" && r.season==="free" && (dow===3 || dow===5));
     return { lv:r.lv, code:c.code, label:label, short:short, excl:c.excl, name:name, reason:reason, notable:notable,
-             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r };
+             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r, verify:fastOpenQuestion(t, r) };
   }
   // The setting of the fast and the reason for its allowance: "Nativity Fast, for St Nicholas the Wonderworker"
   function fastContext(fi){
@@ -2927,6 +3069,9 @@
   }
   // The key: every fasting level with its colour, code and words, then the marks
   function renderLegend(box){
+    var chips=el("calKeyChips"); chips.innerHTML="";
+    FAST_CAT_ORDER.forEach(function(lv){ if(FAST_CAT[lv].code) chips.appendChild(mk("i","lg lv-"+lv, FAST_CAT[lv].code)); });
+    chips.appendChild(mk("b","lgk","✚")); chips.appendChild(mealIcon("lgm"));
     box.innerHTML="";
     FAST_CAT_ORDER.forEach(function(lv){
       var c=FAST_CAT[lv], it=mk("span","lgi");
@@ -2958,15 +3103,15 @@
     var opt={weekday:"short",day:"numeric",month:"short",year:"numeric"};
     fastPeriods(from).slice(0,4).forEach(function(p){
       var row=mk("button","fprow");
-      var days=Math.round((p.e-p.s)/86400000)+1;
+      var days=Math.round((p.e-p.s)/86400000)+1, o1={day:"numeric",month:"short"}, o2={day:"numeric",month:"short",year:"numeric"};
       var t=mk("span","fpx"); t.appendChild(mk("b","",p.name));
-      var when = p.one ? p.s.toLocaleDateString("en-AU",opt)+" · "+fastInfo(p.s).short
-                       : p.s.toLocaleDateString("en-AU",opt)+" – "+p.e.toLocaleDateString("en-AU",opt)+" · "+days+" days";
-      t.appendChild(mk("small","",when));
+      var when = p.one ? p.s.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short",year:"numeric"})+" · "+fastInfo(p.s).short
+                       : p.s.toLocaleDateString("en-AU", p.s.getFullYear()===p.e.getFullYear() ? o1 : o2)+" – "+p.e.toLocaleDateString("en-AU",o2)+" · "+days+" days";
       var st="";
-      if(today>=p.s && today<=p.e) st = p.one ? "Today" : "Now · day "+(Math.round((today-p.s)/86400000)+1)+" of "+days;
-      else if(p.s>today){ var n=Math.round((p.s-today)/86400000); st = n===1 ? "Begins tomorrow" : "Begins in "+n+" days"; }
-      if(st) t.appendChild(mk("small","fpst",st));
+      if(today>=p.s && today<=p.e) st = p.one ? "today" : "now, day "+(Math.round((today-p.s)/86400000)+1)+" of "+days;
+      else if(p.s>today){ var n=Math.round((p.s-today)/86400000); st = n===1 ? "begins tomorrow" : "in "+n+" days"; }
+      var sm=mk("small","",when); if(st) sm.appendChild(mk("span","fpst"," · "+st));
+      t.appendChild(sm);
       row.appendChild(t); row.appendChild(mk("span","larr","›"));
       row.setAttribute("aria-label", p.name+", "+when+(st ? ", "+st : "")+". Show it in the calendar");
       row.addEventListener("click", function(){ selectDay(p.s<today && p.e>=today ? today : p.s, true); });
@@ -2979,6 +3124,7 @@
   // The week as a planner: Monday to Sunday, each day's civil and Old Style dates, its fast in words with the reason for
   // any allowance, a great feast, the reader's own note, and the meal plan when there is one
   var weekMeals = store.getItem("pref:weekMeals")!=="0";
+  var weekOpen = {};                 // which days' meal plans are open in the week (for this visit only)
   function weekDays(d){ var s=weekStart(d), out=[]; for(var i=0;i<7;i++) out.push(addD(s,i)); return out; }
   function renderWeek(){
     var days=weekDays(calSel), s=days[0], e=days[6], today=startOfToday(), log=fastLog(), meals=mealsAll();
@@ -2988,29 +3134,40 @@
     el("wkMealsSw").setAttribute("aria-checked", weekMeals ? "true" : "false");
     var box=el("wkRows"); box.innerHTML="";
     days.forEach(function(d){
-      var fi=fastInfo(d);
-      var row=mk("button","wrow lv-"+fi.lv+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
+      var fi=fastInfo(d), k=isoKey(d);
+      var row=mk("div","wrow lv-"+fi.lv+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
+      var main=mk("button","wmain");
       var wd=mk("span","wd"); wd.appendChild(mk("small","",d.toLocaleDateString("en-AU",{weekday:"short"}))); wd.appendChild(mk("b","",String(d.getDate())));
-      row.appendChild(wd);
+      main.appendChild(wd);
       var wx=mk("span","wx");
       wx.appendChild(mk("span","wl", fi.label==="Fast-free" || fi.lv==="free" ? fi.label : fi.short));
       var sub=[tMonthDay(menaionOf(d))+" OS"]; if(fi.name) sub.push(fi.name);
       wx.appendChild(mk("small","",sub.join(" · ")));
       if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
       if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
-      var note=log[isoKey(d)]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
-      var plan=meals[isoKey(d)];
+      if(fi.verify) wx.appendChild(mk("small","wflag", (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed")));
+      var note=log[k]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
+      var plan=meals[k];
+      if(plan && !weekMeals) wx.appendChild(mk("small","wnote","Meal plan made"));
+      main.appendChild(wx);
+      var sw=mk("span","sw fbadge lv-"+fi.lv+" cat-"+dayRule(d).cat, fi.code); sw.setAttribute("aria-hidden","true"); main.appendChild(sw);
+      main.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fastLine(fi)+(fi.feast?" — "+fi.feast:"")+(plan?" — meal plan":""));
+      (function(dd){ main.addEventListener("click", function(){ if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true); }); })(d);
+      row.appendChild(main);
       if(plan && weekMeals){
-        var mm=mk("span","wmeal");
-        mm.appendChild(mealIcon("wmi"));
+        // The plan in one short line; its details open in place
+        var open=!!weekOpen[k];
+        var mb=mk("button","wmealbtn"); mb.setAttribute("aria-expanded", open ? "true" : "false");
+        mb.appendChild(mealIcon("wmi")); mb.appendChild(mk("span","wms", mealSummary(plan))); mb.appendChild(mk("span","chev","▼"));
+        var mm=mk("span","wmeal"+(open ? "" : " hidden"));
         var mt=mk("span","wmt");
         ["b","l","d","n"].forEach(function(f){ if(plan[f]){ var ln=mk("span","wml"); ln.appendChild(mk("b","",MEAL_NAMES[f]+": ")); ln.appendChild(document.createTextNode(plan[f])); mt.appendChild(ln); } });
-        mm.appendChild(mt); wx.appendChild(mm);
-      } else if(plan) wx.appendChild(mk("small","wnote","Meal plan made"));
-      row.appendChild(wx);
-      var sw=mk("span","sw fbadge lv-"+fi.lv+" cat-"+dayRule(d).cat, fi.code); sw.setAttribute("aria-hidden","true"); row.appendChild(sw);
-      row.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fastLine(fi)+(fi.feast?" — "+fi.feast:"")+(plan?" — meal plan":""));
-      (function(dd){ row.addEventListener("click", function(){ if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true); }); })(d);
+        mm.appendChild(mt);
+        (function(kk, btn, box){ btn.addEventListener("click", function(){
+          weekOpen[kk]=!weekOpen[kk]; btn.setAttribute("aria-expanded", weekOpen[kk] ? "true" : "false"); show(box, !!weekOpen[kk]);
+        }); })(k, mb, mm);
+        row.appendChild(mb); row.appendChild(mm);
+      }
       box.appendChild(row);
     });
   }
@@ -3037,9 +3194,11 @@
     var chips=mk("div","wkchips");
     FAST_CAT_ORDER.forEach(function(lv){
       if(!n[lv]) return;
-      var c=mk("span","wkchip");
+      // A code and a count ("S 2 days"); the words are in each day's row and in the key
+      var c=mk("span","wkchip"), words=(lv==="free" ? "No fast" : FAST_CAT[lv].short);
       c.appendChild(mk("span","fbadge lv-"+lv, FAST_CAT[lv].code));
-      c.appendChild(document.createTextNode((lv==="free" ? "No fast" : FAST_CAT[lv].short)+" — "+n[lv]+(n[lv]===1 ? " day" : " days")));
+      c.appendChild(document.createTextNode(n[lv]+(n[lv]===1 ? " day" : " days")));
+      c.setAttribute("title", words); c.setAttribute("aria-label", words+": "+n[lv]+(n[lv]===1 ? " day" : " days"));
       chips.appendChild(c);
     });
     box.appendChild(chips);
@@ -3082,6 +3241,8 @@
     var code=el("dpCode"); code.className="fbadge lv-"+fi.lv; code.textContent=fi.code;
     var pill=el("dpPill"); pill.className="lv-"+fi.lv+" cat-"+dr.cat; pill.textContent=fi.label;
     el("dpWhy").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
+    el("dpFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies: " : "To be confirmed: ")+fi.verify.text : "";
+    show(el("dpFlag"), !!fi.verify);
     el("dpFeast").textContent = fi.feast ? "✚ "+fi.feast : ""; show(el("dpFeast"), !!fi.feast);
     show(el("dpJournal"), fi.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards
     var cur=fastLog()[isoKey(calSel)] || "";
@@ -3248,12 +3409,12 @@
     saveMealNow();
     var k=isoKey(calSel); if(!mealOf(k)) return;
     var today=startOfToday(), from = calSel<today ? today : calSel;
-    MP.mode=mode; MP.src=k; MP.sel=[]; MP.conflict="replace";
+    MP.mode=mode; MP.src=k; MP.sel=[]; MP.conflict="keep";          // version 39: existing plans are kept unless replacing is chosen
     MP.month=new Date(from.getFullYear(), from.getMonth(), 1);
     el("mpTitle").textContent = mode==="copy" ? "Copy this plan to another day" : "Repeat this plan on other days";
     el("mpIntro").textContent = (mode==="copy" ? "Choose the day." : "Tap each day you want.")+
       " Each day shows the Church’s general fasting rule. The plan is copied as it is: the app does not change or check it.";
-    each("#mpConflict .opt", function(o){ o.classList.toggle("active", o.getAttribute("data-mode")==="replace"); });
+    each("#mpConflict .opt", function(o){ o.classList.toggle("active", o.getAttribute("data-mode")==="keep"); });
     renderMealPick(); openSheet("mealPickSheet");
   }
   function renderMealPick(){
@@ -4217,10 +4378,17 @@
       });
     });
   }
-  el("rdSaved").addEventListener("click", function(){ renderSaved(); openSheet("savedSheet"); });
+  // The reader's menu: text size, saved verses, distraction-free reading (version 39)
+  function closeRdMenu(){ show(el("rdMenu"), false); el("rdMenuBtn").setAttribute("aria-expanded","false"); }
+  el("rdMenuBtn").addEventListener("click", function(){
+    var open=el("rdMenu").classList.contains("hidden");
+    show(el("rdMenu"), open); el("rdMenuBtn").setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  el("rdSaved").addEventListener("click", function(){ closeRdMenu(); renderSaved(); openSheet("savedSheet"); });
 
   // distraction-free reading: only the text; Back or the ✕ returns
   el("rdFocus").addEventListener("click", function(){
+    closeRdMenu();
     document.documentElement.classList.add("focus");
     pushLayer(function(){ document.documentElement.classList.remove("focus"); }, "focus");
   });
@@ -4379,10 +4547,10 @@
     var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href", PR_ICON[name]||"#i-book"); s.appendChild(u); return s; }
   function prLicon(name){ var s=mk("span","licon"); s.appendChild(prIconUse(name)); return s; }
   function prStatusText(e){
-    if(e.status==="included") return PR.present[e.id] ? "In the app · saved on this device" : "In the app";
-    if(e.status==="external") return "Complete text: "+(e.links && e.links[0] ? e.links[0].by : "another website")+" (online)";
+    if(e.status==="included") return PR.present[e.id] ? "In the app · saved for offline use" : "In the app";
+    if(e.status==="external") return "Online · "+(e.links && e.links[0] ? e.links[0].by : "another website");
     if(e.status==="tool"){ var n=cmCount(); return n ? plural(n,"name")+" · on this phone only" : "Kept on this phone only"; }
-    return "Not yet in the app";
+    return "Awaiting permission";
   }
   function prMark(e){ return e.status==="included" ? "in" : (e.status==="external" ? "ext" : (e.status==="tool" ? "tool" : "none")); }
   function prEntryRow(e, extra){
@@ -4453,19 +4621,67 @@
     var rec=prRecents().map(function(r){ return prE(r.id); }).filter(function(e){ return e && favs.indexOf(e)<0; }).slice(0,4), rl=el("prRecentList"); rl.innerHTML="";
     rec.forEach(function(e){ rl.appendChild(prEntryRow(e)); });
     show(el("prRecentCard"), rec.length>0);
-    // The categories, in the order of the brief; Saved Wisdom of the Fathers keeps its own row (30-wisdom-lives.js)
+    // Version 39: four groups of prayers, each opening on its sections; then what is yours (favourites, saved sayings —
+    // shown only when there is something in them) and the external resources
     var c1=el("prCats1"), c2=el("prCats2"); c1.innerHTML=""; c2.innerHTML="";
+    PR_GROUPS.forEach(function(g){
+      var row=mk("button","lrow prcat"); row.setAttribute("data-cat", g.id);
+      row.appendChild(prLicon(g.icon));
+      var t=mk("span","ltxt",g.title); t.appendChild(mk("small","",prGroupLine(g))); row.appendChild(t);
+      row.appendChild(mk("span","larr","›"));
+      row.addEventListener("click", function(){ prOpenGroup(g.id); });
+      c1.appendChild(row);
+    });
     PR.cat.categories.forEach(function(c){
-      if(c.special==="wisdom") return;
+      if(c.special!=="favourites" && c.special!=="external") return;
+      if(c.special==="favourites" && !prFavs().filter(prE).length) return;
       var row=mk("button","lrow prcat"); row.setAttribute("data-cat", c.id);
       row.appendChild(prLicon(c.icon));
       var t=mk("span","ltxt",c.title); t.appendChild(mk("small","",prCatLine(c))); row.appendChild(t);
       row.appendChild(mk("span","larr","›"));
       row.addEventListener("click", function(){ prOpenCategory(c.id); });
-      (c.special==="external" ? c2 : c1).appendChild(row);
+      c2.appendChild(row);
     });
+    show(el("savedQuotesLink"), favQuotes().length>0);
     el("prPastoral").textContent = PR.cat.pastoral+" "+PR.cat.aid;
   }
+  // The groups on the Prayer home; each opens on its sections (the catalogue's categories, unchanged)
+  var PR_GROUPS = [
+    {id:"daily", title:"Daily prayers", cats:["daily","compline"], icon:"candle"},
+    {id:"communion", title:"Holy Communion", cats:["communion"], icon:"cross"},
+    {id:"canons", title:"Canons and akathists", cats:["canons","akathists"], icon:"scroll"},
+    {id:"needs", title:"Needs, the living and the departed", cats:["needs","commem"], icon:"pen"}
+  ];
+  function prGroupOf(catId){ return PR_GROUPS.filter(function(g){ return g.id===catId || g.cats.indexOf(catId)>-1; })[0] || null; }
+  function prGroupLine(g){
+    var es=[], seen={};
+    g.cats.forEach(function(id){ prIn(id).forEach(function(e){ if(!seen[e.id] && e.status!=="tool"){ seen[e.id]=1; es.push(e); } }); });
+    var inn=es.filter(function(e){ return e.status==="included"; }).length, ext=es.filter(function(e){ return e.status==="external"; }).length;
+    var bits=[];
+    if(g.cats.indexOf("commem")>-1){ var n=cmCount(); bits.push(n ? plural(n,"name")+" in your lists" : "Your commemoration lists"); }
+    if(inn) bits.push(inn+" in the app");
+    if(ext) bits.push(ext+" online");
+    return bits.join(" · ");
+  }
+  function prOpenGroup(id){
+    if(!PR.cat){ prLoad().then(function(){ prOpenGroup(id); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
+    var g=prGroupOf(id); if(!g) return;
+    prPush(function(){ prRenderGroup(g); });
+  }
+  function prRenderGroup(g){
+    var pg=prPage();
+    pg.appendChild(prBack());
+    pg.appendChild(mk("h2","vtitle",g.title));
+    g.cats.forEach(function(cid){
+      var c=prCat(cid); if(!c) return;
+      if(g.cats.length>1) pg.appendChild(mk("h3","prgsec",c.title));
+      prCategoryBody(pg, c);
+    });
+    pg.appendChild(prKey());
+    pg.appendChild(prPastoral());
+  }
+  // What the marks beside each prayer mean, said once at the foot of a page
+  function prKey(){ return mk("p","note prkey","In the app: the text opens here. Online: the complete text opens on a ROCOR website. Awaiting permission: not yet in the app — its publisher’s permission is needed."); }
   function prCatLine(c){
     if(c.special==="favourites"){ var n=prFavs().filter(prE).length; return n ? plural(n,"prayer")+" marked" : c.sub; }
     if(c.special==="external") return c.sub;
@@ -4484,6 +4700,7 @@
     if(!PR.cat){ prLoad().then(function(){ prOpenCategory(id); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
     var c=prCat(id); if(!c) return;
     if(c.special==="wisdom"){ el("savedQuotesLink").click(); return; }
+    if(!c.special && prGroupOf(id)){ prOpenGroup(id); return; }
     prPush(function(){ prRenderCategory(c); });
   }
   function prRenderCategory(c){
@@ -4491,13 +4708,18 @@
     var pg=prPage();
     pg.appendChild(prBack());
     pg.appendChild(mk("h2","vtitle",c.title));
-    pg.appendChild(mk("p","vsub",c.sub));
     if(c.special==="favourites"){
       var favs=prFavs().map(prE).filter(Boolean), card=mk("section","card rows");
       if(!favs.length) card.appendChild(mk("p","empty","No favourites yet. Tap ♡ Favourite on any prayer to keep it here."));
       favs.forEach(function(e){ card.appendChild(prEntryRow(e)); });
       pg.appendChild(card); pg.appendChild(prPastoral()); return;
     }
+    prCategoryBody(pg, c);
+    pg.appendChild(prKey());
+    pg.appendChild(prPastoral());
+  }
+  // A section's notes and its prayers, in its own groups (Holy Communion: before, a fuller preparation, after)
+  function prCategoryBody(pg, c){
     (c.notes||[]).forEach(function(n){ pg.appendChild(mk("p","prnote",n)); });
     var list=prIn(c.id);
     var groups = (c.groups && c.groups.length) ? c.groups : [{id:null, title:""}];
@@ -4510,7 +4732,6 @@
       pg.appendChild(card);
     });
     if(c.id==="commem") pg.appendChild(mk("p","note","These lists are for your own prayers at home. They are not the commemoration at the Divine Liturgy: to ask for names to be remembered there, give them to the priest in the way your parish does."));
-    pg.appendChild(prPastoral());
   }
 
   // ----- an entry -----
@@ -5076,7 +5297,8 @@
     el("reviewQuotesSw").setAttribute("aria-checked", state.reviewQuotes ? "true" : "false");
     show(el("logosRow"), !!LOGOS_URL);
     if(LOGOS_URL) el("logosLink").setAttribute("href", LOGOS_URL);
-    el("verLbl").textContent = " · Version "+APP_VERSION+" · build "+APP_BUILD;
+    el("verLbl").textContent = "Version "+APP_VERSION+" · build "+APP_BUILD+(APP_EDITION==="personal" ? " · personal edition" : "");
+    el("aboutSub").textContent = "Version "+APP_VERSION+" · sources and privacy";
     renderPackages(); paintBackupCard(); renderSources();
   }
   el("reviewQuotesSw").addEventListener("click", function(){
@@ -5118,9 +5340,9 @@
   }
 
   // ---------- Support the Parish sheet ----------
-  function openSupport(e){ if(e) e.preventDefault(); openSheet("supportOverlay"); }
-  el("supportLink").addEventListener("click", openSupport);
-  el("supportLink2").addEventListener("click", openSupport);
+  // Only in the personal edition: the public build leaves the parish's bank details out entirely (tools/build.py)
+  function openSupport(e){ if(e) e.preventDefault(); if(el("supportOverlay")) openSheet("supportOverlay"); }
+  ["supportLink","supportLink2"].forEach(function(id){ if(el(id)) el(id).addEventListener("click", openSupport); });
   each(".supcopy[data-copy]", function(b){
     b.addEventListener("click", function(){
       copyText(b.getAttribute("data-copy"), function(){
@@ -5449,13 +5671,13 @@
   var BK_CHOICES = {
     "pref:lang":["en","par","grc"], "pref:greek":["0","1"], "pref:theme":["auto","light","dark"],
     "pref:gkEd":["rp","pt"], "pref:txt":["kjv","nkjv"], "pref:reviewQuotes":["0","1"],
-    "pref:autoOpen":["0","1"], "pref:prayersFirst":["0","1"], "pref:weekMeals":["0","1"]
+    "pref:autoOpen":["0","1"], "pref:prayersFirst":["0","1"], "pref:weekMeals":["0","1"], "pref:moreOpen":["0","1"]
   };
   // Every storage key a restore may change (and the undo snapshot keeps)
   var BK_KEYS = ["pref:lang","pref:greek","pref:theme","pref:scale","pref:gkEd","pref:txt","pref:todayHide","pref:reviewQuotes",
                  "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes",
                  "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem",
-                 "user:meals","pref:todayOrder","pref:autoOpen","pref:prayersFirst","pref:weekMeals"];
+                 "user:meals","pref:todayOrder","pref:autoOpen","pref:prayersFirst","pref:weekMeals","pref:moreOpen"];
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   function isInt(n, lo, hi){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n && n>=lo && n<=hi; }
   function okVerse(x){ return !!x && typeof x==="object" && isInt(x.b,40,66) && isInt(x.c,1,ntInfo(x.b)[2]) && isInt(x.v,1,200); }

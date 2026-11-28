@@ -1,4 +1,4 @@
-/* Daily Readings — offline support (service worker), version 36, build 823edba0ed.
+/* Daily Readings — offline support (service worker), version 39, build 4d42dea5b2.
    Made by tools/build.py from src/sw.template.js: edit the template, not sw.js.
 
    What it keeps:
@@ -7,16 +7,20 @@
                   next open, and the previous copy is removed only after the new one is complete.
      GREEK_CACHE  Greek New Testament chapters (Byzantine Textform)          } kept across app updates; filled as
      TEXT_CACHE   KJV and Patriarchal Text, one file per book                } chapters are read or packages saved
-   Day data (readings, saints, fasts) is kept by the page itself, not here. Nothing personal is ever stored here. */
+     PRAYER_CACHE the prayer book's texts (prayers/texts/<id>.<hash>.json)   } (the prayer book's list is in CACHE)
+   Day data (readings, saints, fasts) is kept by the page itself, not here. Nothing personal is ever stored here:
+   commemoration lists, favourites and reading places stay in the page's own storage on the device. */
 var PREFIX = "dr-preview-";
-var CACHE = PREFIX + "v36-823edba0ed";
+var CACHE = PREFIX + "v39-4d42dea5b2";
 var GREEK_CACHE = PREFIX + "greek-1";
 var TEXT_CACHE = PREFIX + "texts-1";
-var KEEP = [CACHE, GREEK_CACHE, TEXT_CACHE];
+var PRAYER_CACHE = PREFIX + "prayers-1";
+var KEEP = [CACHE, GREEK_CACHE, TEXT_CACHE, PRAYER_CACHE];
 var ASSETS = [
   "./", "./index.html",
   "./manifest.webmanifest",
   "./packages.json",
+  "./prayers/catalogue.json",
   "./fathers.json",
   "./icon-192.png",
   "./icon-512.png",
@@ -108,6 +112,8 @@ self.addEventListener("fetch", function(e){
     e.respondWith(cacheFirst(GREEK_CACHE, e.request));
   } else if(rel.indexOf("kjv/") === 0 || rel.indexOf("greek-pt/") === 0){
     e.respondWith(cacheFirst(TEXT_CACHE, e.request));
+  } else if(rel.indexOf("prayers/texts/") === 0){
+    e.respondWith(cacheFirst(PRAYER_CACHE, e.request));
   } else {
     // The app's own files (icons, fonts, sayings, package list): from this version's copy, refreshed by each update.
     e.respondWith(appFile(e.request));

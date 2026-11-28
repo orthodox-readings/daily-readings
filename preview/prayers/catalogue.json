@@ -1,0 +1,1046 @@
+{
+ "format": "daily-readings-prayer-catalogue",
+ "schema": 1,
+ "version": "231c54b790ad",
+ "updated": "2026-11-28",
+ "pastoral": "Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.",
+ "aid": "This prayer book is an aid to prayer at home. It does not replace the services of the Church or the Holy Mysteries.",
+ "categories": [
+  {
+   "id": "daily",
+   "title": "Daily Prayers",
+   "sub": "Morning and evening prayers, Psalm 50, the Creed and short prayers through the day",
+   "icon": "candle"
+  },
+  {
+   "id": "communion",
+   "title": "Holy Communion",
+   "sub": "Preparation before Communion and thanksgiving after",
+   "icon": "cross",
+   "groups": [
+    {
+     "id": "before",
+     "title": "Before Communion"
+    },
+    {
+     "id": "fuller",
+     "title": "A fuller preparation — not required"
+    },
+    {
+     "id": "after",
+     "title": "After Communion"
+    }
+   ],
+   "notes": [
+    "The diocese notes that the fuller preparation with the three Canons and an Akathist “is not an obligation set upon faithful in the parishes”: it is for those who, “with their spiritual father’s approval”, wish to add to their preparation."
+   ]
+  },
+  {
+   "id": "compline",
+   "title": "Compline",
+   "sub": "Small Compline, the short evening service; Great Compline",
+   "icon": "moon"
+  },
+  {
+   "id": "canons",
+   "title": "Canons",
+   "sub": "The Canons for Holy Communion; the Great Canon of St Andrew",
+   "icon": "scroll"
+  },
+  {
+   "id": "akathists",
+   "title": "Akathists",
+   "sub": "Hymns of praise to Christ, the Theotokos and the saints",
+   "icon": "note"
+  },
+  {
+   "id": "needs",
+   "title": "Prayers for Various Needs",
+   "sub": "In illness, travel, temptation, thanksgiving and other needs",
+   "icon": "pen",
+   "notes": [
+    "Each prayer will be added only from an approved source. None is shown until then."
+   ]
+  },
+  {
+   "id": "commem",
+   "title": "Prayers for the Living and the Departed",
+   "sub": "Your private commemoration lists",
+   "icon": "list"
+  },
+  {
+   "id": "favourites",
+   "title": "Favourites",
+   "sub": "Prayers you have marked with ♡",
+   "icon": "heart",
+   "special": "favourites"
+  },
+  {
+   "id": "wisdom",
+   "title": "Saved Wisdom of the Fathers",
+   "sub": "Sayings you have saved from Today",
+   "icon": "book",
+   "special": "wisdom"
+  },
+  {
+   "id": "external",
+   "title": "External Orthodox Resources",
+   "sub": "Calendars, service texts and reading for the day, on other websites",
+   "icon": "ext",
+   "special": "external"
+  }
+ ],
+ "entries": [
+  {
+   "id": "morning-prayers",
+   "cat": "daily",
+   "title": "Morning Prayers",
+   "sub": "The morning rule of prayer",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "today": "morning",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The diocese says its text of the morning and evening prayers is made to “conform in the version provided here to the practice of the Russian Orthodox Church Outside of Russia”, “as laid out in the Jordanville Prayer Book”."
+   ],
+   "outline": {
+    "by": "The sections of the diocese’s text, as published (read 28 November 2026)",
+    "items": [
+     {
+      "x": "On rising: In the name of the Father…; the Prayer of the Publican, thrice"
+     },
+     {
+      "x": "The beginning prayers: O Lord Jesus Christ, Son of God…; Glory to Thee, our God; O Heavenly King; the Trisagion Prayers; the Lord’s Prayer"
+     },
+     {
+      "x": "Troparia to the Holy Trinity"
+     },
+     {
+      "x": "Prayer of St Basil the Great to the Most Holy Trinity"
+     },
+     {
+      "x": "Psalm 50",
+      "part": "psalm-50"
+     },
+     {
+      "x": "The Symbol of Faith (the Creed)"
+     },
+     {
+      "x": "Prayers I–IV, of St Macarius the Great"
+     },
+     {
+      "x": "Prayers V and VI, of St Basil the Great"
+     },
+     {
+      "x": "Prayer to the Most Holy Theotokos"
+     },
+     {
+      "x": "Prayer to our Lord Jesus Christ"
+     },
+     {
+      "x": "Prayer IX, to the Holy Guardian Angel"
+     },
+     {
+      "x": "Prayer X, to the Most Holy Theotokos"
+     },
+     {
+      "x": "Invocation of the saint whose name we bear"
+     },
+     {
+      "x": "Song to the Most Holy Theotokos"
+     },
+     {
+      "x": "Troparion to the Cross"
+     },
+     {
+      "x": "For the Living",
+      "commem": "living"
+     },
+     {
+      "x": "For the Departed",
+      "commem": "departed"
+     },
+     {
+      "x": "Final prayer and the dismissal"
+     }
+    ]
+   },
+   "seasonal": [
+    "bright-week"
+   ],
+   "sources": [
+    "rocor-gb-prayers",
+    "htp-prayerbook"
+   ],
+   "related": [
+    "evening-prayers",
+    "psalm-50",
+    "commem-lists"
+   ]
+  },
+  {
+   "id": "evening-prayers",
+   "cat": "daily",
+   "title": "Prayers Before Sleep",
+   "sub": "The evening rule of prayer",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "today": "evening",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The evening prayers follow the morning prayers on the same page of the diocese’s website."
+   ],
+   "outline": {
+    "by": "The sections of the diocese’s text, as published (read 28 November 2026)",
+    "items": [
+     {
+      "x": "The beginning prayers: In the name of the Father…; O Heavenly King; the Trisagion Prayers; the Lord’s Prayer"
+     },
+     {
+      "x": "Troparia in the Sixth Tone"
+     },
+     {
+      "x": "Prayer I, of St Macarius the Great"
+     },
+     {
+      "x": "Prayer II, of St Antiochus"
+     },
+     {
+      "x": "Prayer III, to the Holy Spirit"
+     },
+     {
+      "x": "Prayer IV, of St Macarius the Great"
+     },
+     {
+      "x": "Prayers V and VI"
+     },
+     {
+      "x": "Prayer VII, of St John Chrysostom"
+     },
+     {
+      "x": "Prayer VIII, to our Lord Jesus Christ"
+     },
+     {
+      "x": "Prayer IX, to the Most Holy Theotokos"
+     },
+     {
+      "x": "Prayer X, to the Holy Guardian Angel"
+     },
+     {
+      "x": "Kontakion to the Theotokos"
+     },
+     {
+      "x": "The dismissal"
+     }
+    ]
+   },
+   "seasonal": [
+    "bright-week"
+   ],
+   "sources": [
+    "rocor-gb-prayers",
+    "htp-prayerbook"
+   ],
+   "related": [
+    "morning-prayers",
+    "small-compline"
+   ]
+  },
+  {
+   "id": "trisagion-prayers",
+   "cat": "daily",
+   "title": "The Trisagion Prayers",
+   "sub": "O Heavenly King · Holy God · O Most Holy Trinity · Our Father",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "In the diocese’s text these prayers begin both the Morning and the Evening Prayers."
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "morning-prayers",
+    "lords-prayer"
+   ]
+  },
+  {
+   "id": "lords-prayer",
+   "cat": "daily",
+   "title": "The Lord’s Prayer",
+   "sub": "Our Father",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "In the diocese’s text the Lord’s Prayer ends the beginning prayers, morning and evening."
+   ],
+   "scripture": [
+    {
+     "ref": "Matthew 6:9–13",
+     "b": 40,
+     "c": 6,
+     "v": 9
+    },
+    {
+     "ref": "Luke 11:2–4",
+     "b": 42,
+     "c": 11,
+     "v": 2
+    }
+   ],
+   "sources": [
+    "rocor-gb-prayers",
+    "kjv"
+   ],
+   "related": [
+    "trisagion-prayers"
+   ]
+  },
+  {
+   "id": "creed",
+   "cat": "daily",
+   "title": "The Symbol of Faith",
+   "sub": "The Nicene–Constantinopolitan Creed",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "In the diocese’s Morning Prayers the Creed follows Psalm 50."
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "morning-prayers",
+    "psalm-50"
+   ]
+  },
+  {
+   "id": "jesus-prayer",
+   "cat": "daily",
+   "title": "The Jesus Prayer",
+   "sub": "Lord Jesus Christ, Son of God, have mercy on me",
+   "status": "included",
+   "sources": [
+    "oca-jesus-prayer"
+   ],
+   "related": [
+    "morning-prayers"
+   ],
+   "file": "prayers/texts/jesus-prayer.9ddfbac82d.json",
+   "bytes": 1637,
+   "sha256": "9ddfbac82d362b961678ce5154dcd397ef951ab35eb3141ac0d02ccb188a559a",
+   "lang": "en",
+   "version": "2026-11-28",
+   "toc": [
+    "The Jesus Prayer"
+   ],
+   "words": 12,
+   "edition": "Wording as given by the Orthodox Church in America, The Orthodox Faith, volume IV: Spirituality — “The Jesus Prayer”",
+   "licence": "not-protected",
+   "review": "wording-to-confirm"
+  },
+  {
+   "id": "psalm-50",
+   "cat": "daily",
+   "title": "Psalm 50",
+   "sub": "Have mercy upon me, O God · Brenton’s translation",
+   "status": "included",
+   "sources": [
+    "brenton"
+   ],
+   "related": [
+    "morning-prayers",
+    "small-compline",
+    "communion-order"
+   ],
+   "file": "prayers/texts/psalm-50.6f892e8a1e.json",
+   "bytes": 4696,
+   "sha256": "6f892e8a1e75cd67d9588dd0c84a7d1a17a1bc1f53cff333c3eb7c67586a075a",
+   "lang": "en",
+   "version": "2026-11-28",
+   "toc": [
+    "Psalm 50"
+   ],
+   "words": 344,
+   "edition": "The Septuagint Version of the Old Testament, translated by Sir Lancelot Charles Lee Brenton (1851)",
+   "licence": "public-domain",
+   "review": "text-checked"
+  },
+  {
+   "id": "meals-before",
+   "cat": "daily",
+   "title": "Prayers Before Meals",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "sources": [
+    "htp-prayerbook"
+   ]
+  },
+  {
+   "id": "meals-after",
+   "cat": "daily",
+   "title": "Prayers After Meals",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "sources": [
+    "htp-prayerbook"
+   ]
+  },
+  {
+   "id": "before-scripture",
+   "cat": "daily",
+   "title": "Prayer Before Reading the Holy Scriptures",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "sources": [
+    "htp-prayerbook"
+   ]
+  },
+  {
+   "id": "work-begin",
+   "cat": "daily",
+   "title": "Prayer at the Beginning of Any Work",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "sources": [
+    "htp-prayerbook"
+   ]
+  },
+  {
+   "id": "work-end",
+   "cat": "daily",
+   "title": "Prayer at the Completion of Any Work",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "sources": [
+    "htp-prayerbook"
+   ]
+  },
+  {
+   "id": "paschal-hours",
+   "cat": "daily",
+   "title": "The Paschal Hours",
+   "sub": "Bright Week",
+   "status": "external",
+   "why": "Not yet in the app: orthodox.net, which publishes this text, states “All rights reserved”.",
+   "links": [
+    {
+     "label": "The Paschal Hours (printable sheet, PDF)",
+     "url": "https://new.orthodox.net/pascha/paschal-hours-dblsided-2perside.pdf",
+     "by": "St Nicholas Orthodox Church, McKinney, Texas (ROCOR) · orthodox.net"
+    }
+   ],
+   "notes": [
+    "“It is a pious tradition to substitute the Paschal Hours for morning and evening prayers during all of Bright week.” — St Nicholas Orthodox Church, McKinney, Texas (ROCOR), on its Paschal Hours sheet."
+   ],
+   "seasonal": [
+    "bright-week"
+   ],
+   "sources": [
+    "stnicholas-mckinney"
+   ],
+   "related": [
+    "morning-prayers",
+    "evening-prayers"
+   ]
+  },
+  {
+   "id": "st-ephrem",
+   "cat": "daily",
+   "title": "The Prayer of St Ephrem",
+   "sub": "Great Lent",
+   "status": "external",
+   "why": "Not yet in the app: the diocese’s translation is taken from a service book printed in 1990, which is still under copyright.",
+   "links": [
+    {
+     "label": "The Lenten Prayer of St Ephrem",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/prayer-of-st-ephrem/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The diocese: “This ancient prayer is prescribed for the Canonical Hours of the weekdays of Great Lent.”",
+    "The diocese’s translation is from the All-Night Vigil Sluzhebnik, printed in 1990 with the blessing of Archbishop Laurus of Syracuse and Holy Trinity."
+   ],
+   "seasonal": [
+    "great-lent"
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "morning-prayers"
+   ]
+  },
+  {
+   "id": "communion-order",
+   "cat": "communion",
+   "group": "before",
+   "title": "The Order of Preparation for Holy Communion",
+   "sub": "Psalms, the Canon of Preparation and the prayers before Communion",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "shortcut": true,
+   "links": [
+    {
+     "label": "The Order of Preparation for Holy Communion",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/order-of-preparation-for-holy-communion/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The diocese gives these prayers “in the form blessed for use in this Diocese”.",
+    "The prayers said at the time of Communion come at the end of this Order."
+   ],
+   "outline": {
+    "by": "The sections of the diocese’s text, as published (read 28 November 2026)",
+    "items": [
+     {
+      "x": "Opening prayers: O Heavenly King, the Trisagion Prayers and the Lord’s Prayer; O come, let us worship, thrice"
+     },
+     {
+      "x": "Psalms 22, 23 and 115"
+     },
+     {
+      "x": "Troparia in the Eighth Tone, with a further troparion in Great Lent"
+     },
+     {
+      "x": "Psalm 50",
+      "part": "psalm-50"
+     },
+     {
+      "x": "The Canon of Preparation for Holy Communion, Second Tone: Odes I and III–IX, with the kontakion after Ode VI"
+     },
+     {
+      "x": "Troparion of the day"
+     },
+     {
+      "x": "The prayers before Communion, 1–10: of St Basil the Great (1 and 5), St John Chrysostom (2, 7, 8 and 9), St Symeon Metaphrastes (3), St John of Damascus (4 and 10) and St Symeon the New Theologian (6)"
+     },
+     {
+      "x": "At the time of Communion: another prayer of St John Chrysostom, with the verses of St Symeon Metaphrastes and troparia"
+     }
+    ]
+   },
+   "sources": [
+    "rocor-gb-prayers",
+    "htp-prayerbook"
+   ],
+   "related": [
+    "communion-canons",
+    "communion-thanksgiving"
+   ]
+  },
+  {
+   "id": "communion-canons",
+   "cat": "communion",
+   "also": [
+    "canons"
+   ],
+   "group": "fuller",
+   "title": "The Canons for Holy Communion",
+   "sub": "To our Lord Jesus Christ, to the Theotokos and to the Guardian Angel",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "The Canons for Holy Communion",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/canons-for-holy-communion/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The diocese notes that reading them “is not an obligation set upon faithful in the parishes”: they are for those who, “with their spiritual father’s approval”, wish to add to their preparation."
+   ],
+   "outline": {
+    "by": "The sections of the diocese’s text, as published (read 28 November 2026)",
+    "items": [
+     {
+      "x": "Before the canons: the seven-bow beginning, opening prayers, Psalm 50 and the Creed",
+      "part": "psalm-50"
+     },
+     {
+      "x": "The three canons in the Second Tone, read together ode by ode (Odes I and III–IX): to our Lord Jesus Christ, to the Theotokos and to the Guardian Angel"
+     },
+     {
+      "x": "After Ode III: sessional hymns, kontakia and an ikos"
+     },
+     {
+      "x": "After Ode VI, the diocese’s rubric: “Here we customarily insert the Akathist to Sweetest Jesus, or the Akathist to the Most Holy Theotokos, or another Akathist Hymn as may be appropriate.” “The prayer(s) at the conclusion of the Akathist Hymn are not read in this place.”"
+     },
+     {
+      "x": "After Ode IX: troparion to the Theotokos, Eighth Tone"
+     },
+     {
+      "x": "Prayers after the canons"
+     }
+    ]
+   },
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "communion-order",
+    "akathist-jesus",
+    "akathist-theotokos"
+   ]
+  },
+  {
+   "id": "akathist-jesus",
+   "cat": "akathists",
+   "also": [
+    "communion"
+   ],
+   "group": "fuller",
+   "title": "Akathist to the Sweetest Lord Jesus Christ",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Akathist to the Sweetest Lord Jesus Christ",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/akathist-sweetest-lord/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "Among the Canons for Holy Communion the diocese inserts an akathist after Ode VI."
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "communion-canons"
+   ]
+  },
+  {
+   "id": "akathist-theotokos",
+   "cat": "akathists",
+   "also": [
+    "communion"
+   ],
+   "group": "fuller",
+   "title": "Akathist to the Most Holy Theotokos",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Akathist to the Theotokos",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/akathist-theotokos/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "communion-canons"
+   ]
+  },
+  {
+   "id": "communion-thanksgiving",
+   "cat": "communion",
+   "group": "after",
+   "title": "Prayers of Thanksgiving after Holy Communion",
+   "sub": "Read after receiving the Holy Mysteries",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "shortcut": true,
+   "links": [
+    {
+     "label": "The Prayers After Holy Communion",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/prayers-after-holy-communion/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "outline": {
+    "by": "The sections of the diocese’s text, as published (read 28 November 2026)",
+    "items": [
+     {
+      "x": "Glory to Thee, O God, thrice"
+     },
+     {
+      "x": "Prayer of thanksgiving (1); of St Basil the Great (2); verses of St Symeon Metaphrastes (3); another prayer (4); prayer to the Most Holy Theotokos (5)"
+     },
+     {
+      "x": "The Song of Simeon and the Trisagion Prayers"
+     },
+     {
+      "x": "Troparion and kontakion of St John Chrysostom, of St Basil the Great, or of St Gregory for the Liturgy of the Presanctified Gifts — according to the Liturgy served"
+     },
+     {
+      "x": "Kontakion to the Theotokos, Sixth Tone"
+     }
+    ]
+   },
+   "sources": [
+    "rocor-gb-prayers",
+    "htp-prayerbook"
+   ],
+   "related": [
+    "communion-order"
+   ]
+  },
+  {
+   "id": "small-compline",
+   "cat": "compline",
+   "title": "Small Compline",
+   "sub": "The short evening service",
+   "status": "external",
+   "shortcut": true,
+   "why": "Not yet in the app: the texts used in ROCOR parishes need their publishers’ permission. orthodox.net, which publishes this text, states “All rights reserved”.",
+   "links": [
+    {
+     "label": "Small Compline (PDF)",
+     "url": "https://new.orthodox.net/services/small-compline.pdf",
+     "by": "St Nicholas Orthodox Church, McKinney, Texas (ROCOR) · orthodox.net"
+    }
+   ],
+   "notes": [
+    "This text is set out for church, with the parts of the priest, reader and chanters. It gives no instructions for reading it at home without a priest.",
+    "In this parish’s text the evening prayers (I–X) are read within Small Compline.",
+    "Its rubric for the canon, after the Creed: “At this point, a canon is read, being for the Theotokos, from the Oktoechos, or from the Menaion.” Whether another canon may be read there — the Canon of Preparation for Holy Communion, say — is not stated in this source; ask your spiritual father. The app does not insert one."
+   ],
+   "outline": {
+    "by": "The sections of the parish’s text (read 28 November 2026)",
+    "items": [
+     {
+      "x": "Opening prayers, with the Trisagion Prayers and the Lord’s Prayer"
+     },
+     {
+      "x": "Psalms 50, 69 and 142",
+      "part": "psalm-50"
+     },
+     {
+      "x": "The Doxology"
+     },
+     {
+      "x": "The Symbol of Faith"
+     },
+     {
+      "x": "The canon (see the note above)"
+     },
+     {
+      "x": "Troparia of the day of the week; troparia and kontakia of the Resurrection in the eight tones"
+     },
+     {
+      "x": "Prayer to the Theotokos, “O undefiled, untainted…”"
+     },
+     {
+      "x": "Prayer of Antiochus the monk, to our Lord Jesus Christ"
+     },
+     {
+      "x": "Troparia in the Sixth Tone, and the evening prayers I–X"
+     },
+     {
+      "x": "Kontakion of the Theotokos; prayer of St Joannicius"
+     },
+     {
+      "x": "The rest of Small Compline, with the closing litany"
+     }
+    ]
+   },
+   "sources": [
+    "stnicholas-mckinney"
+   ],
+   "related": [
+    "evening-prayers",
+    "great-compline"
+   ]
+  },
+  {
+   "id": "great-compline",
+   "cat": "compline",
+   "title": "Great Compline",
+   "sub": "The longer form of Compline",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "notes": [
+    "To be looked at in a later stage of the prayer book."
+   ],
+   "related": [
+    "small-compline"
+   ]
+  },
+  {
+   "id": "great-canon",
+   "cat": "canons",
+   "title": "The Great Canon of St Andrew of Crete",
+   "sub": "In four parts in the first week of Great Lent; complete in the fifth week",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "canon-repentance",
+   "cat": "canons",
+   "title": "Canon of Repentance to our Lord Jesus Christ",
+   "status": "unavailable",
+   "why": "Not yet identified in a ROCOR text that the app can include or link to by that name. The diocese’s Canons for Holy Communion begin, in Ode I, with a “Supplicatory Canon to our Lord Jesus Christ”; whether that is the canon meant here is a question for Fr Dionysios.",
+   "related": [
+    "communion-canons"
+   ]
+  },
+  {
+   "id": "akathist-joy",
+   "cat": "akathists",
+   "title": "Akathist to the Theotokos, “Joy of All Who Sorrow”",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Akathist to the Theotokos “Joy of All Who Sorrow”",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/akathist-joy-of-all-who-sorrow/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ]
+  },
+  {
+   "id": "akathist-kursk",
+   "cat": "akathists",
+   "title": "Akathist to the Kursk Root Icon of the Theotokos",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Akathist to the Kursk-root Icon of the Theotokos",
+     "url": "https://orthodox-europe.org/english/rocor/kursk-icon/kursk-akathist/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "The diocese also publishes a moleben to the icon and bilingual editions."
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ]
+  },
+  {
+   "id": "akathist-nicholas",
+   "cat": "akathists",
+   "title": "Akathist to St Nicholas the Wonderworker",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "akathist-john",
+   "cat": "akathists",
+   "title": "Akathist to St John of Shanghai and San Francisco",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "akathist-seraphim",
+   "cat": "akathists",
+   "title": "Akathist to St Seraphim of Sarov",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-pregnancy",
+   "cat": "needs",
+   "title": "Prayers for a Mother during Pregnancy",
+   "sub": "With prayers for labour and after the birth of a child",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Prayers for a mother during pregnancy",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/prayers-for-a-mother-during-pregnancy/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ]
+  },
+  {
+   "id": "needs-illness",
+   "cat": "needs",
+   "title": "In Illness",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-sick",
+   "cat": "needs",
+   "title": "For the Sick",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-anxiety",
+   "cat": "needs",
+   "title": "In Anxiety and Sorrow",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-temptation",
+   "cat": "needs",
+   "title": "In Temptation",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-repentance",
+   "cat": "needs",
+   "title": "Prayers of Repentance",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-family",
+   "cat": "needs",
+   "title": "For Husband, Wife and Family",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-children",
+   "cat": "needs",
+   "title": "For Children",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-parents",
+   "cat": "needs",
+   "title": "For Parents",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-travel",
+   "cat": "needs",
+   "title": "Before a Journey",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-thanks",
+   "cat": "needs",
+   "title": "Thanksgiving",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-enemies",
+   "cat": "needs",
+   "title": "For Those Who Wrong Us",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  },
+  {
+   "id": "needs-departed",
+   "cat": "needs",
+   "title": "For the Departed",
+   "status": "unavailable",
+   "why": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+   "related": [
+    "commem-lists"
+   ]
+  },
+  {
+   "id": "commem-lists",
+   "cat": "commem",
+   "title": "My Commemoration Lists",
+   "sub": "Names of the living and the departed, kept on this phone",
+   "status": "tool",
+   "tool": "commem"
+  },
+  {
+   "id": "commem-morning",
+   "cat": "commem",
+   "title": "For the Living and For the Departed",
+   "sub": "In the Morning Prayers",
+   "status": "external",
+   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "links": [
+    {
+     "label": "Morning and Evening Prayers",
+     "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/",
+     "by": "ROCOR Diocese of Great Britain and Western Europe"
+    }
+   ],
+   "notes": [
+    "In the diocese’s Morning Prayers these come after the Troparion to the Cross. Your own lists are shown with the Morning Prayers in this app, at that place."
+   ],
+   "sources": [
+    "rocor-gb-prayers"
+   ],
+   "related": [
+    "morning-prayers",
+    "commem-lists"
+   ]
+  }
+ ],
+ "seasons": [
+  {
+   "id": "bright-week",
+   "title": "Bright Week",
+   "from": 0,
+   "to": 6,
+   "short": "Bright Week: by pious tradition the Paschal Hours are read in place of the morning and evening prayers",
+   "quote": "It is a pious tradition to substitute the Paschal Hours for morning and evening prayers during all of Bright week.",
+   "by": "St Nicholas Orthodox Church, McKinney, Texas (ROCOR), on its Paschal Hours sheet",
+   "entry": "paschal-hours",
+   "applies": [
+    "morning-prayers",
+    "evening-prayers"
+   ]
+  },
+  {
+   "id": "great-lent",
+   "title": "Great Lent",
+   "from": -48,
+   "to": -9,
+   "weekdays": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "short": "Great Lent: the Prayer of St Ephrem",
+   "quote": "This ancient prayer is prescribed for the Canonical Hours of the weekdays of Great Lent.",
+   "by": "ROCOR Diocese of Great Britain and Western Europe",
+   "entry": "st-ephrem",
+   "applies": []
+  }
+ ]
+}

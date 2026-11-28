@@ -17,7 +17,10 @@
    "attribution": "Readings & calendar via orthocal.info",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Ask the maintainer to confirm that a free parish app may rely on the service before any public release. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain."
+   "review": "Ask the maintainer to confirm that a free parish app may rely on the service before any public release. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain.",
+   "category": "Calendar data",
+   "reviewStatus": "Needs confirmation before public release",
+   "redistribution": "Fetched live; nothing redistributed beyond the days a reader saves on their own device."
   },
   {
    "id": "kjv",
@@ -31,7 +34,10 @@
    "attribution": "King James Version",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Confirmed for Australia. A store release that includes the United Kingdom should note the Crown patent."
+   "review": "Confirmed for Australia. A store release that includes the United Kingdom should note the Crown patent.",
+   "category": "Scripture",
+   "reviewStatus": "Cleared (Australia); note the UK Crown patent",
+   "redistribution": "Australia, US: public domain. UK: Crown letters patent (Cambridge University Press) — a UK store release should say so."
   },
   {
    "id": "byz2018",
@@ -47,7 +53,10 @@
    "attribution": "Byzantine Textform, ed. Robinson & Pierpont (2018)",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Confirmed."
+   "review": "Confirmed.",
+   "category": "Scripture",
+   "reviewStatus": "Cleared",
+   "redistribution": "Released to the public domain by its editors — worldwide."
   },
   {
    "id": "patriarchal",
@@ -64,7 +73,10 @@
    "attribution": "Patriarchal Text (Antoniades 1904/1912), transcribed by M. A. Robinson & J. Ala-Konni",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "This transcription is unaccented and in lower case. A polytonic Patriarchal Text (planned for a later stage) needs a public-domain or licensed accented source."
+   "review": "This transcription is unaccented and in lower case. A polytonic Patriarchal Text (planned for a later stage) needs a public-domain or licensed accented source.",
+   "category": "Scripture",
+   "reviewStatus": "Cleared",
+   "redistribution": "1904/1912 edition and the transcription: public domain — worldwide."
   },
   {
    "id": "nkjv",
@@ -79,7 +91,10 @@
    "attribution": "None while paused. If permission is granted, the publisher requires: “New King James Version® © 1982 Thomas Nelson. Used by permission. All rights reserved.”",
    "status": "Paused — not shown",
    "checked": "2026-11-28",
-   "review": "Kept switched off until HarperCollins Christian Publishing grants permission in writing. The King James Version is used instead."
+   "review": "Kept switched off until HarperCollins Christian Publishing grants permission in writing. The King James Version is used instead.",
+   "category": "Scripture",
+   "reviewStatus": "Needs permission — disabled",
+   "redistribution": "Copyright (HarperCollins Christian Publishing) in every territory; not shipped, not shown."
   },
   {
    "id": "abbamoses",
@@ -94,7 +109,10 @@
    "attribution": "Lives by John Brady (Abbamoses.com), with permission",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Confirm directly with the author before any public release."
+   "review": "Confirm directly with the author before any public release.",
+   "category": "Lives of the saints",
+   "reviewStatus": "Needs confirmation before public release",
+   "redistribution": "Shown live through orthocal.info, which has the author’s permission; not bundled."
   },
   {
    "id": "sayings",
@@ -104,11 +122,14 @@
    "tradition": "Orthodox Fathers and saints; a few early Christian writers marked for review",
    "use": "One saying each day on Today; saved sayings in the Prayer tab",
    "how": "Bundled with the app (fathers.json), each saying with its work and status",
-   "licence": "Short quotations. Many English renderings come from modern translations that are still in copyright.",
+   "licence": "Short quotations. Six (Life of Antony; St Cyril of Jerusalem) are public-domain translations, checked word for word against two copies. Most others come from modern English translations still in copyright, whose editions are not yet identified.",
    "attribution": "Each saying names its saint and, where confirmed, the work and place",
    "status": "In use — sourced and adapted sayings only",
    "checked": "2026-11-28",
-   "review": "Sayings whose source is not confirmed are left out unless the reader turns them on. Before public release: identify the translation behind each saying and confirm permission or replace it with a public-domain or original rendering."
+   "review": "Version 39 audit: every saying now states its licence; condensed (“adapted”) sayings are shown without quotation marks, as “Adapted from …”; sayings whose source is not confirmed stay out of the rotation unless the reader turns them on. Before public release: identify the translation behind each saying and obtain permission, or replace it with a public-domain rendering checked against two copies.",
+   "category": "Quotations",
+   "reviewStatus": "Needs work before public release",
+   "redistribution": "Short quotations; the copyright status of many English renderings is unconfirmed (see the sayings audit)."
   },
   {
    "id": "supplement",
@@ -122,7 +143,10 @@
    "attribution": "ROCOR calendar · parish supplement",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "The ROCOR entries are confirmed by the ROCOR diocesan calendar (Australia and New Zealand) and ROCOR diocesan reports. The six parish-supplement entries are to be confirmed by Fr Dionysios."
+   "review": "The ROCOR entries are confirmed by the ROCOR diocesan calendar (Australia and New Zealand) and ROCOR diocesan reports. The six parish-supplement entries are to be confirmed by Fr Dionysios.",
+   "category": "Calendar data",
+   "reviewStatus": "Cleared (facts only); parish entries to be confirmed",
+   "redistribution": "Names and dates are facts, not protected text."
   },
   {
    "id": "computed",
@@ -136,7 +160,10 @@
    "attribution": "",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Open questions for Fr Dionysios are listed in the ROCOR discrepancy report (for example the Typikon allowance for ranked saints on Monday, Tuesday and Thursday of the Apostles’ Fast)."
+   "review": "Open questions for Fr Dionysios are listed in the ROCOR discrepancy report (for example the Typikon allowance for ranked saints on Monday, Tuesday and Thursday of the Apostles’ Fast).",
+   "category": "Calendar data",
+   "reviewStatus": "Cleared (own work)",
+   "redistribution": "The app’s own work."
   },
   {
    "id": "literata",
@@ -150,7 +177,10 @@
    "attribution": "",
    "status": "In use",
    "checked": "2026-11-28",
-   "review": "Confirmed."
+   "review": "Confirmed.",
+   "category": "Font",
+   "reviewStatus": "Cleared",
+   "redistribution": "SIL Open Font License 1.1 — may be bundled and redistributed everywhere with the licence file."
   },
   {
    "id": "myrrhbearers",
@@ -164,7 +194,10 @@
    "attribution": "",
    "status": "Link only",
    "checked": "2026-11-28",
-   "review": "A prayer book inside the app (a later stage) needs its own public-domain or licensed source."
+   "review": "A prayer book inside the app (a later stage) needs its own public-domain or licensed source.",
+   "category": "Lives of the saints",
+   "reviewStatus": "Link only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "jordanville",
@@ -178,7 +211,10 @@
    "status": "Link only",
    "checked": "2026-11-28",
    "review": "Corrected in version 36: earlier versions called this “Jordanville Calendar (ROCOR)”.",
-   "tradition": "Russian Church, Julian calendar. This is the calendar that Holy Trinity Monastery, Jordanville (ROCOR) shows on its website (jordanville.org → Daily Orthodox Calendar); it is not published by the monastery."
+   "tradition": "Russian Church, Julian calendar. This is the calendar that Holy Trinity Monastery, Jordanville (ROCOR) shows on its website (jordanville.org → Daily Orthodox Calendar); it is not published by the monastery.",
+   "category": "Hymns and calendar",
+   "reviewStatus": "Link only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "orthochristian",
@@ -191,7 +227,10 @@
    "attribution": "",
    "status": "Link only",
    "checked": "2026-11-28",
-   "review": ""
+   "review": "",
+   "category": "Lives of the saints",
+   "reviewStatus": "Link only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "azbyka",
@@ -204,7 +243,10 @@
    "attribution": "",
    "status": "Link only",
    "checked": "2026-11-28",
-   "review": ""
+   "review": "",
+   "category": "Services",
+   "reviewStatus": "Link only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "parish",
@@ -217,7 +259,10 @@
    "attribution": "",
    "status": "In use (private review copy)",
    "checked": "2026-11-28",
-   "review": "Written authorisation from the parish is needed before any public release. The app must not suggest that it is endorsed by the parish or the diocese unless that is given."
+   "review": "Written authorisation from the parish is needed before any public release. The app must not suggest that it is endorsed by the parish or the diocese unless that is given.",
+   "category": "Parish information",
+   "reviewStatus": "Personal edition only — needs the parish’s authorisation to publish",
+   "redistribution": "Not published in the public edition."
   },
   {
    "id": "jordanville-daily",
@@ -232,7 +277,10 @@
    "attribution": "",
    "status": "Reference",
    "checked": "2026-11-28",
-   "review": "The monastery’s printed annual calendar was not available to check; it would settle the open fasting questions."
+   "review": "The monastery’s printed annual calendar was not available to check; it would settle the open fasting questions.",
+   "category": "Calendar data",
+   "reviewStatus": "Reference only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "rocor-anz",
@@ -247,7 +295,10 @@
    "attribution": "",
    "status": "Link and reference",
    "checked": "2026-11-28",
-   "review": "Its full calendar is published through Google Calendar, which could not be read for checking; only the days shown on the diocese’s home page were checked."
+   "review": "Its full calendar is published through Google Calendar, which could not be read for checking; only the days shown on the diocese’s home page were checked.",
+   "category": "Calendar data",
+   "reviewStatus": "Reference only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "rocor-handbook",
@@ -262,7 +313,10 @@
    "attribution": "",
    "status": "Rules followed",
    "checked": "2026-11-28",
-   "review": "The handbook notes limited variations within ROCOR. No colour guide from the Australian and New Zealand diocese was found; Fr Dionysios may wish to confirm."
+   "review": "The handbook notes limited variations within ROCOR. No colour guide from the Australian and New Zealand diocese was found; Fr Dionysios may wish to confirm.",
+   "category": "Calendar rules",
+   "reviewStatus": "Rules followed (facts)",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "typikon",
@@ -277,7 +331,10 @@
    "attribution": "",
    "status": "Rules followed",
    "checked": "2026-11-28",
-   "review": "The table and the text differ in two places (noted in the ROCOR report)."
+   "review": "The table and the text differ in two places (noted in the ROCOR report).",
+   "category": "Calendar rules",
+   "reviewStatus": "Rules followed (facts)",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "stgeorge",
@@ -292,22 +349,265 @@
    "attribution": "",
    "status": "Reference",
    "checked": "2026-11-28",
-   "review": "Which convention the parish should follow is for Fr Dionysios to decide."
+   "review": "Which convention the parish should follow is for Fr Dionysios to decide.",
+   "category": "Calendar rules",
+   "reviewStatus": "Reference only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
   },
   {
    "id": "htp-prayerbook",
    "title": "Prayer Book (the Jordanville Prayer Book)",
    "author": "Compiled by Holy Trinity Monastery",
    "publisher": "Holy Trinity Publications, Jordanville",
-   "url": "https://www.holytrinitypublications.com/prayer-book",
+   "url": "https://holytrinitypublications.com/product/prayer-book/",
    "tradition": "ROCOR",
-   "use": "Not used yet — the candidate source for the prayers in Phase 2",
+   "use": "The English prayer book of ROCOR. Not included: its texts are the ones the prayer book should use once permission is granted.",
    "how": "—",
-   "licence": "Copyright © Holy Trinity Monastery. Quoting more than 400 words from one work needs the publisher’s permission (web form); a royalty may be charged.",
+   "licence": "Copyright © Holy Trinity Monastery. Quoting more than 400 words from one of its books needs the publisher’s written permission, asked for through its web form (holytrinitypublications.com/permissions); a royalty may be charged.",
    "attribution": "",
    "status": "Not used — permission needed",
    "checked": "2026-11-28",
-   "review": "Request written permission before any prayer text is added (Phase 2)."
+   "review": "Ask for permission to include the Morning and Evening Prayers, Small Compline, the Order of Preparation for Holy Communion and the Thanksgiving (draft request in the v37 report).",
+   "category": "Prayers",
+   "reviewStatus": "Needs permission — not used",
+   "redistribution": "Copyright © Holy Trinity Monastery."
+  },
+  {
+   "id": "rocor-gb-prayers",
+   "title": "Personal Prayers — Morning and Evening Prayers, Holy Communion, Akathists",
+   "author": "Diocese of Great Britain and Western Europe, Russian Orthodox Church Outside of Russia",
+   "publisher": "orthodox-europe.org",
+   "url": "https://orthodox-europe.org/english/liturgics/prayers/",
+   "tradition": "ROCOR. The diocese says its morning and evening prayers conform to the practice of ROCOR “as laid out in the Jordanville Prayer Book”.",
+   "use": "Linked from the prayer book for the complete Morning and Evening Prayers, the Order of Preparation for Holy Communion, the Canons for Holy Communion, the Prayers of Thanksgiving, the Prayer of St Ephrem, four akathists and the prayers for a mother during pregnancy. The section headings shown in the app are taken from these pages.",
+   "how": "Opens the diocese’s website; nothing is copied into the app",
+   "licence": "“Copyright (c) 2010-2026, Diocese of Great Britain and Western Europe (ROCOR)”. No permission to reuse the texts is stated.",
+   "attribution": "ROCOR Diocese of Great Britain and Western Europe",
+   "status": "Linked — permission needed to include",
+   "checked": "2026-11-28",
+   "review": "Ask the diocesan Chancellery (contact form or post, 483 Green Lanes, London N13 4BS) for permission to include the texts in a free parish app.",
+   "category": "Prayers",
+   "reviewStatus": "Link only — permission needed to include",
+   "redistribution": "Copyright Diocese of Great Britain and Western Europe; linked, not copied."
+  },
+  {
+   "id": "stnicholas-mckinney",
+   "title": "Small Compline and the Paschal Hours",
+   "author": "St Nicholas Orthodox Church, McKinney, Texas (ROCOR) — Priest Seraphim Holland",
+   "publisher": "orthodox.net",
+   "url": "https://new.orthodox.net/services/small-compline.pdf",
+   "tradition": "ROCOR (its Small Compline prays for the First Hierarch of the Russian Church Abroad).",
+   "use": "Linked from the prayer book for Small Compline and the Paschal Hours. Its Bright Week note is quoted in the app.",
+   "how": "Opens the parish’s PDF; nothing is copied into the app except one sentence, quoted with its source",
+   "licence": "“Copyright www.orthodox.net 1996-2023 All rights reserved.”",
+   "attribution": "St Nicholas Orthodox Church, McKinney, Texas",
+   "status": "Linked",
+   "checked": "2026-11-28",
+   "review": "A parish text set out for church use. Prefer the Jordanville Horologion or a diocesan text once one can be included.",
+   "category": "Prayers",
+   "reviewStatus": "Link only",
+   "redistribution": "Not reproduced in the app (link or reference only)."
+  },
+  {
+   "id": "brenton",
+   "title": "The Septuagint Version of the Old Testament (English translation)",
+   "author": "Sir Lancelot Charles Lee Brenton",
+   "edition": "1851; digital edition by eBible.org (eng-Brenton, source files dated 4 November 2026)",
+   "publisher": "eBible.org",
+   "url": "https://ebible.org/study/content/texts/eng-Brenton/about.html",
+   "tradition": "Holy Scripture — the Septuagint, the Old Testament of the Orthodox Church (Septuagint numbering of the Psalms).",
+   "use": "Psalm 50 in the prayer book.",
+   "how": "Bundled in the app; saved for offline use with the prayer book",
+   "licence": "Public domain. eBible.org: “Published in 1851, and now in the Public Domain.”",
+   "attribution": "Brenton’s English Septuagint (1851), public domain",
+   "status": "In use",
+   "checked": "2026-11-28",
+   "review": "Compared word for word with the Ponomar project’s copy; two small differences between digital copies are listed with the text. Not yet compared with a printed copy. The Jordanville Prayer Book has its own translation of the Psalms.",
+   "category": "Prayers",
+   "reviewStatus": "Cleared",
+   "redistribution": "1851: public domain worldwide (eBible.org edition)."
+  },
+  {
+   "id": "oca-jesus-prayer",
+   "title": "The Orthodox Faith, volume IV — “The Jesus Prayer”",
+   "author": "Orthodox Church in America",
+   "publisher": "oca.org",
+   "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/spirituality/prayer-fasting/the-jesus-prayer",
+   "tradition": "Orthodox Church in America (in communion with ROCOR). Used only for the wording of the one-sentence Jesus Prayer.",
+   "use": "The wording of the Jesus Prayer in the prayer book.",
+   "how": "One sentence, quoted with its source",
+   "licence": "A one-sentence traditional prayer is not protected by copyright.",
+   "attribution": "Wording as given by the Orthodox Church in America",
+   "status": "In use — wording to confirm",
+   "checked": "2026-11-28",
+   "review": "Confirm the ROCOR wording (Jordanville Prayer Book) with Fr Dionysios; OrthodoxWiki gives “have mercy on me, the sinner”.",
+   "category": "Prayers",
+   "reviewStatus": "Cleared (wording to confirm)",
+   "redistribution": ""
+  },
+  {
+   "id": "shann-euchology",
+   "title": "Euchology: A Manual of Prayers of the Holy Orthodox Church",
+   "author": "G. V. Shann (translator)",
+   "edition": "Kidderminster, 1891 (AMS Press reprint, 1969)",
+   "publisher": "Christian Classics Ethereal Library (ccel.org)",
+   "url": "https://www.ccel.org/ccel/shann/euchology.html",
+   "tradition": "Russian: translated from the Russian Church’s service books (it lists the St Petersburg Molitvoslov of 1879 and Horologion of 1867 among its sources).",
+   "use": "Not used. A candidate for later stages: it contains Small and Great Compline, the Office for Holy Communion and a Remembrancer (diptychs).",
+   "how": "—",
+   "licence": "The 1891 book is in the public domain in the United States; its status in Australia depends on the translator’s death date, not yet found. CCEL’s electronic text covers only Chapters X–XV (the Hours, the Typica and the Liturgies) and may be copied “for non-commercial purposes as long as it is not modified”.",
+   "attribution": "",
+   "status": "Not used — candidate",
+   "checked": "2026-11-28",
+   "review": "Would need transcribing from the page images and proofreading, and Fr Dionysios’s view on its older English, before any use.",
+   "category": "Prayers",
+   "reviewStatus": "Candidate — Australian status to confirm",
+   "redistribution": "1891. Public domain in the US. In Australia, public domain if G. V. Shann died before 1955 — his dates are not confirmed."
+  },
+  {
+   "id": "hapgood",
+   "title": "Service Book of the Holy Orthodox-Catholic Apostolic (Greco-Russian) Church",
+   "author": "Isabel Florence Hapgood (translator)",
+   "edition": "1906; revised 1922",
+   "publisher": "Library catalogues (HathiTrust, Open Library)",
+   "url": "https://catalog.hathitrust.org/Record/005779424",
+   "tradition": "Russian: the English service book of the Russian Church in America, made with the blessing of St Tikhon.",
+   "use": "Not used. Public domain (the translator died in 1928), but no copy could be read from this workspace.",
+   "how": "—",
+   "licence": "Public domain.",
+   "attribution": "",
+   "status": "Not used — candidate",
+   "checked": "2026-11-28",
+   "review": "It is a service book for the church’s services; it is not known yet whether it holds the daily prayers of the prayer rule.",
+   "category": "Prayers",
+   "reviewStatus": "Candidate — public domain",
+   "redistribution": "1906; Isabel F. Hapgood died 1928 — public domain in Australia, the US and the UK."
+  },
+  {
+   "id": "ponomar",
+   "title": "Ponomar — liturgical texts",
+   "author": "Aleksandr Andreev and others",
+   "publisher": "github.com/typiconman/ponomar",
+   "url": "https://github.com/typiconman/ponomar",
+   "tradition": "Several. Its English Hours are copied from orthodox.net and saintjonah.org; its Church Slavonic texts name orthlib.ru as their source.",
+   "use": "Not used in the app. Its copy of Brenton’s Psalter was used only to check the eBible.org text of Psalm 50.",
+   "how": "—",
+   "licence": "The program is under the GNU GPL v3; that does not settle the rights in the texts it copied from other websites.",
+   "attribution": "",
+   "status": "Not used",
+   "checked": "2026-11-28",
+   "review": "Its Church Slavonic texts cover the Hours, the Paschal Hours and the Typica, not the prayer rule; their source’s terms are not stated.",
+   "category": "Calendar data and prayers",
+   "reviewStatus": "Not used (GPL v3)",
+   "redistribution": "GPL v3: bundling its data would bring copyleft obligations."
+  },
+  {
+   "id": "gutenberg-odp",
+   "title": "Orthodox Daily Prayers (Project Gutenberg eBook 34981)",
+   "author": "St Tikhon’s Seminary Press (Orthodox Church in America), 1982",
+   "publisher": "Project Gutenberg",
+   "url": "https://gutenberg.org/files/34981/34981-h/34981-h.htm",
+   "tradition": "Orthodox Church in America.",
+   "use": "Not used.",
+   "how": "—",
+   "licence": "Free in the United States only, because it was published there without a copyright notice. It is still under copyright in Australia.",
+   "attribution": "",
+   "status": "Not used — not free in Australia",
+   "checked": "2026-11-28",
+   "review": "Not ROCOR’s text, and not free to copy in Australia.",
+   "category": "Prayers",
+   "reviewStatus": "Not used — not free in Australia",
+   "redistribution": "Free in the US only (published 1931 or later); in copyright in Australia."
+  },
+  {
+   "id": "ui-icons",
+   "title": "Interface icons (the cross, tabs and controls)",
+   "author": "Drawn for Daily Readings",
+   "category": "Icons",
+   "use": "Every icon in the app",
+   "how": "Inline SVG in the page",
+   "licence": "The app’s own work",
+   "attribution": "",
+   "status": "In use",
+   "checked": "2026-11-28",
+   "reviewStatus": "Cleared (own work)",
+   "redistribution": "The app’s own work.",
+   "review": "Simple line drawings made for the app; no icon set copied.",
+   "url": ""
+  },
+  {
+   "id": "app-icons",
+   "title": "App icon and home-screen images",
+   "author": "Made for Daily Readings",
+   "category": "Images",
+   "use": "icon-192.png, icon-512.png, apple-touch-icon.png, favicon-32.png",
+   "how": "Bundled with the app",
+   "licence": "The app’s own work",
+   "attribution": "",
+   "status": "In use",
+   "checked": "2026-11-28",
+   "reviewStatus": "Cleared (own work)",
+   "redistribution": "The app’s own work.",
+   "review": "No photographs or icons of saints are used anywhere in the app.",
+   "url": ""
+  },
+  {
+   "id": "ochrid-prologue",
+   "title": "The Prologue from Ochrid — a new translation from the Serbian",
+   "author": "St Nikolai Velimirović; translated by Marcian Sakarya",
+   "publisher": "ochrid.com",
+   "url": "https://www.ochrid.com/about",
+   "category": "Lives of the saints",
+   "use": "Not used. A candidate to replace the link to the copyrighted Lazarica Press translation.",
+   "how": "—",
+   "licence": "Creative Commons Attribution-ShareAlike 4.0 (ochrid.com/about: “licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)”)",
+   "attribution": "Marcian Sakarya, ochrid.com — CC BY-SA 4.0",
+   "status": "Not used — candidate",
+   "checked": "2026-11-28",
+   "reviewStatus": "Candidate — free licence",
+   "redistribution": "CC BY-SA 4.0 allows copying with attribution; adaptations must carry the same licence.",
+   "review": "The site says 25 of 366 days are verified by the translator; the rest “may include awkward phrases or minor issues”. The brief asks for no lengthy biographies by default: if used, link or show briefly, with attribution."
+  },
+  {
+   "id": "ocft",
+   "title": "Orthodox Christian Free Translation (OCFT)",
+   "publisher": "Orthodox Christian Recorded Books (ocrb.org)",
+   "url": "https://www.ocrb.org/pages/ocft",
+   "category": "Prayers",
+   "use": "Not used",
+   "how": "—",
+   "licence": "Not stated for its output; it asks contributors to license texts under CC BY-ND or to transfer copyright",
+   "attribution": "",
+   "status": "Not used — nothing released",
+   "checked": "2026-11-28",
+   "reviewStatus": "Not usable yet",
+   "redistribution": "No released texts to assess.",
+   "review": "Its list of planned texts (Horologion, Morning and Evening Prayers, Book of Needs and others) has no released text yet."
+  },
+  {
+   "id": "rocor-reports",
+   "title": "ROCOR Synod and diocesan reports (synod.com, eadiocese.org, orthodox-europe.org, rocor.org.au)",
+   "category": "Calendar data",
+   "use": "Evidence for ROCOR practice (St John of Shanghai’s Saturday, the New Martyrs’ Sunday, the Montreal Iveron Icon’s date)",
+   "how": "Read; nothing reproduced",
+   "licence": "Not reproduced in the app",
+   "attribution": "",
+   "status": "Reference",
+   "checked": "2026-11-28",
+   "reviewStatus": "Reference only",
+   "redistribution": "Not reproduced in the app (link or reference only).",
+   "review": "Listed with quotations in data/rocor/registry.json.",
+   "url": ""
   }
- ]
+ ],
+ "fields": {
+  "category": "Scripture, quotations, lives, prayers, hymns, calendar data or rules, fonts, icons, images, parish information",
+  "edition": "edition or version",
+  "translator": "translator or transcriber",
+  "licence": "the licence or copyright statement",
+  "attribution": "the credit the app gives",
+  "checked": "the date the entry was last verified",
+  "reviewStatus": "cleared, cleared with conditions, needs confirmation, needs permission, link only, candidate or not used",
+  "redistribution": "what may be redistributed where (Australia first; then the US, the UK and elsewhere)"
+ }
 }

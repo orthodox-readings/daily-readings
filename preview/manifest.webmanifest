@@ -1,7 +1,7 @@
 {
   "name": "Daily Readings Preview",
   "short_name": "Preview",
-  "description": "Daily Orthodox readings on the Old Calendar: Epistle and Gospel, saints, fasting, the New Testament in Greek and English, and a word from the Fathers.",
+  "description": "Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

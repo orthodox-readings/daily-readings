@@ -348,6 +348,23 @@
    ],
    "bytes": 1606566,
    "version": "0b0ef8b7a539"
+  },
+  {
+   "id": "prayers-en",
+   "name": "Prayer book — English",
+   "sub": "The prayers in the app so far",
+   "unit": "texts",
+   "cache": "prayers",
+   "files": [
+    "prayers/texts/jesus-prayer.9ddfbac82d.json",
+    "prayers/texts/psalm-50.6f892e8a1e.json"
+   ],
+   "sha": {
+    "prayers/texts/jesus-prayer.9ddfbac82d.json": "9ddfbac82d362b961678ce5154dcd397ef951ab35eb3141ac0d02ccb188a559a",
+    "prayers/texts/psalm-50.6f892e8a1e.json": "6f892e8a1e75cd67d9588dd0c84a7d1a17a1bc1f53cff333c3eb7c67586a075a"
+   },
+   "bytes": 6333,
+   "version": "236a4bc93262"
   }
  ]
 }

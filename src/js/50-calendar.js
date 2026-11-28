@@ -88,6 +88,7 @@
     if(calPane==="month") renderCal();
     if(calPane==="week") renderWeek();
     if(calPane==="year"){ if(!yearShown) yearShown=calMonth.getFullYear(); renderYear(); }
+    show(el("fastPeriods"), calPane==="month");
     show(el("dayPanel"), calPane!=="year");
     renderDayPanel(); renderFastCard();
   }
@@ -95,6 +96,8 @@
     calPane=b.getAttribute("data-pane"); if(calPane==="year") yearShown=calMonth.getFullYear(); renderCalendar();
   }); });
 
+  // A day's cell: the colour and code of its fast, a cross for a great feast, the liturgical colour of a feast or of
+  // Lent and the Paschal season, a mark for the reader's own fasting note, and one for a meal plan
   function renderCal(){
     var y=calMonth.getFullYear(), mo=calMonth.getMonth();
     el("calTitle").textContent = calMonth.toLocaleDateString("en-AU",{month:"long"});
@@ -102,55 +105,175 @@
     var first=new Date(y,mo,1);
     var startOffset=(first.getDay()+6)%7;                            // Monday-start grid
     var start=new Date(y,mo,1-startOffset);
-    var today=startOfToday(), log=fastLog();
+    var today=startOfToday(), log=fastLog(), meals=mealsAll();
     var grid=el("calGrid"); grid.innerHTML="";
     ["M","T","W","T","F","S","S"].forEach(function(wd){ grid.appendChild(mk("div","cwd",wd)); });
     for(var i=0;i<42;i++){
       var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
-      var dr=dayRule(d), r=dr.r;
-      var cell=mk("button","cd"+(r.f===1?" f1":"")+(r.f===2?" f2":"")+(dr.cat!=="free"?" cat-"+dr.cat:"")+
+      var fi=fastInfo(d), dr=dayRule(d), r=fi.rule;
+      var cell=mk("button","cd lv-"+fi.lv+(r.f===1?" f1":"")+(r.f===2?" f2":"")+(dr.cat!=="free"?" cat-"+dr.cat:"")+
         (d.getMonth()!==mo?" om":"")+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
       var li=litInfo(d, null);
       cell.appendChild(mk("span","n",String(d.getDate())));
+      if(fi.code) cell.appendChild(mk("span","fc",fi.code));
       if(r.feast) cell.appendChild(mk("span","mk","✚"));
       // A dot for the colour of a feast, of Great Lent and of the Paschal season (ordinary gold days and the red of the
       // other fasts are left plain, so that the fasting colours stay readable)
       if(LIT_DOT[li.key] && (li.basis==="feast" || (li.basis==="season" && li.key!=="red" && li.key!=="gold"))){
         var dot=mk("span","ld"+(li.key==="black"?" blk":"")); dot.style.background=LIT_DOT[li.key]; cell.appendChild(dot);
       }
-      var note=log[isoKey(d)];
-      if(note) cell.appendChild(mk("span","kept", note==="k" ? "✓" : "½"));
-      cell.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+dr.label+(r.feast?" — "+r.feast:""));
+      var note=log[isoKey(d)], plan=meals[isoKey(d)];
+      if(note || plan){
+        var mks=mk("span","marks");
+        if(note) mks.appendChild(mk("span","kept", note==="k" ? "✓" : "½"));
+        if(plan) mks.appendChild(mealIcon("mlk"));
+        cell.appendChild(mks);
+      }
+      cell.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fi.label+
+        (r.feast?" — "+r.feast:"")+(plan?" — meal plan":"")+(note ? " — your note: "+(note==="k" ? "kept" : "kept in part") : ""));
       if(r.feast) cell.title=r.feast;
       (function(dd){ cell.addEventListener("click", function(){
         if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true);   // first tap selects, second opens
       }); })(d);
       grid.appendChild(cell);
     }
+    renderLegend(el("calLegend"));
+    renderPeriods();
+  }
+  function mealIcon(cls){
+    var NS="http://www.w3.org/2000/svg", sv=document.createElementNS(NS,"svg"), u=document.createElementNS(NS,"use");
+    sv.setAttribute("class","i "+(cls||"")); sv.setAttribute("aria-hidden","true"); u.setAttribute("href","#i-meal"); sv.appendChild(u);
+    return sv;
+  }
+  // The key: every fasting level with its colour, code and words, then the marks
+  function renderLegend(box){
+    box.innerHTML="";
+    FAST_CAT_ORDER.forEach(function(lv){
+      var c=FAST_CAT[lv], it=mk("span","lgi");
+      it.appendChild(mk("i","lg lv-"+lv, c.code));
+      it.appendChild(document.createTextNode(lv==="free" ? "No fast" : c.short));
+      box.appendChild(it);
+    });
+    var f=mk("span","lgi"); f.appendChild(mk("b","lgk","✚")); f.appendChild(document.createTextNode("Great feast")); box.appendChild(f);
+    var m=mk("span","lgi"); m.appendChild(mealIcon("lgm")); m.appendChild(document.createTextNode("Meal plan")); box.appendChild(m);
+    var t=mk("span","lgi"); t.appendChild(mk("i","lg lgt","1")); t.appendChild(document.createTextNode("Today")); box.appendChild(t);
+  }
+  // The fasting seasons and the single fast days still to come, from the month shown (or from today in this month)
+  function fastPeriods(from){
+    var out=[], seen={}, o=calOffsetDays();
+    [from.getFullYear(), from.getFullYear()+1].forEach(function(y){
+      yearEvents(y).fasts.forEach(function(f){ var k=f.name+f.s.getTime(); if(!seen[k]){ seen[k]=1; out.push({name:f.name, s:f.s, e:f.e}); } });
+      [[0,5,"Eve of Theophany"],[7,29,"Beheading of St John the Baptist"],[8,14,"Exaltation of the Cross"]].forEach(function(x){
+        var d=new Date(y, x[0], x[1]+o), k=x[2]+d.getTime();
+        if(!seen[k]){ seen[k]=1; out.push({name:x[2], s:d, e:d, one:true}); }
+      });
+    });
+    return out.filter(function(p){ return p.e>=from; }).sort(function(a,b){ return a.s-b.s; });
+  }
+  function renderPeriods(){
+    var today=startOfToday(), first=new Date(calMonth.getFullYear(), calMonth.getMonth(), 1);
+    var last=new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 0);
+    var from = (today>=first && today<=last) ? today : first;
+    var box=el("fpList"); box.innerHTML="";
+    var opt={weekday:"short",day:"numeric",month:"short",year:"numeric"};
+    fastPeriods(from).slice(0,4).forEach(function(p){
+      var row=mk("button","fprow");
+      var days=Math.round((p.e-p.s)/86400000)+1;
+      var t=mk("span","fpx"); t.appendChild(mk("b","",p.name));
+      var when = p.one ? p.s.toLocaleDateString("en-AU",opt)+" · "+fastInfo(p.s).short
+                       : p.s.toLocaleDateString("en-AU",opt)+" – "+p.e.toLocaleDateString("en-AU",opt)+" · "+days+" days";
+      t.appendChild(mk("small","",when));
+      var st="";
+      if(today>=p.s && today<=p.e) st = p.one ? "Today" : "Now · day "+(Math.round((today-p.s)/86400000)+1)+" of "+days;
+      else if(p.s>today){ var n=Math.round((p.s-today)/86400000); st = n===1 ? "Begins tomorrow" : "Begins in "+n+" days"; }
+      if(st) t.appendChild(mk("small","fpst",st));
+      row.appendChild(t); row.appendChild(mk("span","larr","›"));
+      row.setAttribute("aria-label", p.name+", "+when+(st ? ", "+st : "")+". Show it in the calendar");
+      row.addEventListener("click", function(){ selectDay(p.s<today && p.e>=today ? today : p.s, true); });
+      box.appendChild(row);
+    });
   }
   function calNav(n){ calMonth=new Date(calMonth.getFullYear(), calMonth.getMonth()+n, 1); renderCalendar(); }
 
   function weekStart(d){ var t=dayOnly(d); return new Date(t.getFullYear(), t.getMonth(), t.getDate()-((t.getDay()+6)%7)); }
+  // The week as a planner: Monday to Sunday, each day's civil and Old Style dates, its fast in words with the reason for
+  // any allowance, a great feast, the reader's own note, and the meal plan when there is one
+  var weekMeals = store.getItem("pref:weekMeals")!=="0";
+  function weekDays(d){ var s=weekStart(d), out=[]; for(var i=0;i<7;i++) out.push(addD(s,i)); return out; }
   function renderWeek(){
-    var s=weekStart(calSel), e=addD(s,6), today=startOfToday(), log=fastLog();
+    var days=weekDays(calSel), s=days[0], e=days[6], today=startOfToday(), log=fastLog(), meals=mealsAll();
     var o1={day:"numeric",month:"short"}, o2={day:"numeric",month:"short",year:"numeric"};
     el("wkTitle").textContent = s.toLocaleDateString("en-AU",o1)+" – "+e.toLocaleDateString("en-AU",o2);
+    renderWeekSummary(days);
+    el("wkMealsSw").setAttribute("aria-checked", weekMeals ? "true" : "false");
     var box=el("wkRows"); box.innerHTML="";
-    for(var i=0;i<7;i++){
-      var d=addD(s,i), dr=dayRule(d);
-      var row=mk("button","wrow"+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
+    days.forEach(function(d){
+      var fi=fastInfo(d);
+      var row=mk("button","wrow lv-"+fi.lv+(sameDay(d,today)?" tod":"")+(sameDay(d,calSel)?" sel":""));
       var wd=mk("span","wd"); wd.appendChild(mk("small","",d.toLocaleDateString("en-AU",{weekday:"short"}))); wd.appendChild(mk("b","",String(d.getDate())));
       row.appendChild(wd);
-      var wx=mk("span","wx", dr.label);
-      var sub=[tMonthDay(menaionOf(d))+" OS"]; if(dr.feast) sub.push(dr.feast);
-      var note=log[isoKey(d)]; if(note) sub.push(note==="k" ? "You noted: kept" : "You noted: kept in part");
+      var wx=mk("span","wx");
+      wx.appendChild(mk("span","wl", fi.label==="Fast-free" || fi.lv==="free" ? fi.label : fi.short));
+      var sub=[tMonthDay(menaionOf(d))+" OS"]; if(fi.name) sub.push(fi.name);
       wx.appendChild(mk("small","",sub.join(" · ")));
+      if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
+      if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
+      var note=log[isoKey(d)]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
+      var plan=meals[isoKey(d)];
+      if(plan && weekMeals){
+        var mm=mk("span","wmeal");
+        mm.appendChild(mealIcon("wmi"));
+        var mt=mk("span","wmt");
+        ["b","l","d","n"].forEach(function(f){ if(plan[f]){ var ln=mk("span","wml"); ln.appendChild(mk("b","",MEAL_NAMES[f]+": ")); ln.appendChild(document.createTextNode(plan[f])); mt.appendChild(ln); } });
+        mm.appendChild(mt); wx.appendChild(mm);
+      } else if(plan) wx.appendChild(mk("small","wnote","Meal plan made"));
       row.appendChild(wx);
-      var sw=mk("span","sw cat-"+dr.cat); sw.setAttribute("aria-hidden","true"); row.appendChild(sw);
-      row.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+dr.label+(dr.feast?" — "+dr.feast:""));
+      var sw=mk("span","sw fbadge lv-"+fi.lv+" cat-"+dayRule(d).cat, fi.code); sw.setAttribute("aria-hidden","true"); row.appendChild(sw);
+      row.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fastLine(fi)+(fi.feast?" — "+fi.feast:"")+(plan?" — meal plan":""));
       (function(dd){ row.addEventListener("click", function(){ if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true); }); })(d);
       box.appendChild(row);
-    }
+    });
+  }
+  // How a day that differs from the usual pattern is described (the week's summary and shared copies of a month)
+  var SEASON_NAMES = /^(Great Lent|Holy Week|Apostles’ Fast|Dormition Fast|Nativity Fast|Cheesefare Week|Christmastide|Bright Week|Trinity Week|Week of the Publican and the Pharisee)$/;
+  function notableText(fi){
+    var special = fi.name && !/ fast$/.test(fi.name) && !SEASON_NAMES.test(fi.name) && fi.name!==fi.feast;
+    var rs = (fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) ? fi.reason : "";
+    var tail = [special ? fi.name : "", rs].filter(Boolean).join(", ");
+    return (fi.feast ? "✚ "+fi.feast+" — " : "")+fi.short+(tail ? " — "+tail : "");
+  }
+  // The week in brief: how many days of each kind, and the days that differ from the usual pattern (feasts, allowances
+  // for a saint, single fast days)
+  function renderWeekSummary(days){
+    var box=el("wkSum"); box.innerHTML="";
+    var n={}, notable=[], seasons=[];
+    days.forEach(function(d){
+      var fi=fastInfo(d), r=fi.rule;
+      n[fi.lv]=(n[fi.lv]||0)+1;
+      if(fi.notable) notable.push({d:d, fi:fi});
+      if(/^(lent|apostles|dormition|nativity|cheesefare|free)$/.test(r.season) && !/^(Lazarus|Palm|Eve of|Theophany$)/.test(r.name) && seasons.indexOf(r.name)<0) seasons.push(r.name);
+    });
+    box.appendChild(mk("p","eyebrow","This week"+(seasons.length ? " · "+seasons.join(", ") : "")));
+    var chips=mk("div","wkchips");
+    FAST_CAT_ORDER.forEach(function(lv){
+      if(!n[lv]) return;
+      var c=mk("span","wkchip");
+      c.appendChild(mk("span","fbadge lv-"+lv, FAST_CAT[lv].code));
+      c.appendChild(document.createTextNode((lv==="free" ? "No fast" : FAST_CAT[lv].short)+" — "+n[lv]+(n[lv]===1 ? " day" : " days")));
+      chips.appendChild(c);
+    });
+    box.appendChild(chips);
+    if(notable.length){
+      box.appendChild(mk("p","wkexh","Feasts and exceptions"));
+      var ul=mk("ul","wkex");
+      notable.forEach(function(x){
+        var li=mk("li");
+        li.appendChild(mk("b","",x.d.toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})+": "));
+        li.appendChild(document.createTextNode(notableText(x.fi)));
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+    } else box.appendChild(mk("p","wkexh","No feasts or exceptions this week."));
   }
   function renderYear(){
     el("yrTitle").textContent=String(yearShown);
@@ -173,18 +296,19 @@
     });
   }
   function renderDayPanel(){
-    var dr=dayRule(calSel), tone=toneOfWeek(calSel);
+    var fi=fastInfo(calSel), dr=dayRule(calSel), tone=toneOfWeek(calSel);
     el("dpDate").textContent = fmtDate(calSel);
     el("dpSub").textContent = tMonthDay(menaionOf(calSel)) + ", Old Style" + (tone ? " · Tone " + tone : "");
-    var pill=el("dpPill"); pill.className="pill cat-"+dr.cat; pill.textContent=dr.label;
-    var why = (dr.why && !/^(saturday|sunday)$/i.test(dr.why)) ? dr.why.charAt(0).toUpperCase()+dr.why.slice(1) : "";
-    var dpf = [dr.feast||"", (why && (!dr.feast || why.toLowerCase().indexOf(String(dr.feast).toLowerCase())<0)) ? why : ""].filter(Boolean).join(" · ");
-    el("dpFeast").textContent = dpf; show(el("dpFeast"), !!dpf);
-    show(el("dpJournal"), dr.r.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards
+    var code=el("dpCode"); code.className="fbadge lv-"+fi.lv; code.textContent=fi.code;
+    var pill=el("dpPill"); pill.className="lv-"+fi.lv+" cat-"+dr.cat; pill.textContent=fi.label;
+    el("dpWhy").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
+    el("dpFeast").textContent = fi.feast ? "✚ "+fi.feast : ""; show(el("dpFeast"), !!fi.feast);
+    show(el("dpJournal"), fi.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards
     var cur=fastLog()[isoKey(calSel)] || "";
     each("#logSeg button", function(b){ b.classList.toggle("active", b.getAttribute("data-log")===cur); });
     var ta=el("fastNoteText");
     if(document.activeElement!==ta){ ta.setAttribute("data-day", isoKey(calSel)); ta.value = fastNotes()[isoKey(calSel)] || ""; }
+    renderMealBox();
   }
   // A private written note for a fast day (user:fastnotes), kept on this device only
   function fastNotes(){ var o=jget("user:fastnotes", {}); return (o && typeof o==="object" && !Array.isArray(o)) ? o : {}; }
@@ -237,4 +361,10 @@
     var p=v.split("-");
     selectDay(new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10)), true);
   });
-
+  // From Today's fasting box straight to the week planner
+  el("fastWeek").addEventListener("click", function(){ calPane="week"; openCalendar(); });
+  el("wkMealsSw").addEventListener("click", function(){
+    weekMeals = !weekMeals; store.setItem("pref:weekMeals", weekMeals ? "1" : "0"); renderWeek();
+  });
+  el("weekShare").addEventListener("click", function(){ openSchedShare("week"); });
+  el("monthShare").addEventListener("click", function(){ openSchedShare("month"); });

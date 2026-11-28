@@ -3,10 +3,11 @@
   function shareDay(){
     var d=(lastRender && lastRender.data)||{};
     var refs=((d.readings)||[]).map(function(r){ return r.display; }).filter(Boolean).join(" · ");
-    var ft=el("fastText").textContent;
+    // The fast in the same words as Today (fastInfo), marked as the general rule
+    var fi=fastInfo(state.date);
     var txt="☦ "+el("date").textContent+" (Old Calendar)\n"+
       (el("summary").textContent ? el("summary").textContent+"\n":"")+
-      (ft && ft!=="—" ? "Fast: "+ft+"\n" : "")+
+      "Fasting (the Church’s general rule, ROCOR): "+fastLine(fi)+"\n"+
       (refs? "Readings: "+refs+"\n" : "")+ appURL();
     shareText(txt, "Daily Orthodox Readings");
   }
@@ -105,12 +106,13 @@
       x.font='600 '+ff.px+'px '+T_SERIF; x.fillStyle=p.ink;
       var flh=ff.px*1.45, fy=dy+92;
       ff.lines.forEach(function(L,i){ x.fillText(L, TILE/2, fy+i*flh); });
-      var fastT=el("fastText").textContent||"";
-      var exc=(el("fastExc").textContent||"").replace(/^\s*·\s*/,"");
-      if(fastT && fastT!=="—"){
-        var pill=fastT+(exc? " — "+exc : "");
+      var dfi=fastInfo(state.date), fastT=dfi.label, ctx=fastContext(dfi);
+      if(fastT){
+        var pill=fastT+(ctx? " — "+ctx : "");
         x.font="30px "+T_SANS;
         if(x.measureText(pill).width>820){ pill=fastT; }
+        if(x.measureText(pill).width>820){ pill=dfi.short+(ctx ? " — "+ctx : ""); }
+        if(x.measureText(pill).width>820){ pill=dfi.short; }
         var pw=x.measureText(pill).width+80, py=fy+ff.lines.length*flh+50;
         x.strokeStyle=p.rule; x.lineWidth=1.5;
         tRoundRect(x,TILE/2-pw/2,py-34,pw,68,34); x.stroke();

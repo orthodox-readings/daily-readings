@@ -24,7 +24,7 @@ import hashlib, json, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prayers"))
 import catalogue as prayerbook                    # noqa: E402  (tools/prayers/catalogue.py)
 
-VERSION = "37"                       # the human version number shown in Settings
+VERSION = "38"                       # the human version number shown in Settings
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 

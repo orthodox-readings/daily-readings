@@ -290,6 +290,70 @@
     }
     return {r:r, cat:cat, label:label, feast:r.feast, lv:r.lv, why:r.why, name:r.name};
   }
+  // ---------- Fasting in plain English (version 38) ----------
+  // One table, used by Today, the week and month views, the legend, the day panel and every exported schedule, so the
+  // same day reads the same everywhere. It only describes the result of fastRule() above: it decides nothing, and no
+  // other part of the app works out a fast. Each level has a colour (CSS --f-<level>) and a short code, shown with the
+  // colour so that nothing depends on colour alone. dayRule()'s older colour groups are kept for compatibility.
+  var FAST_CAT = {
+    strict: { code:"S",  label:"Strict fast — no meat, dairy, eggs, fish, wine or oil", short:"Strict fast", excl:"" },
+    wine:   { code:"W",  label:"Wine permitted, without oil", short:"Wine, no oil", excl:"No meat, dairy, eggs, fish or oil" },
+    oil:    { code:"WO", label:"Wine and oil permitted", short:"Wine & oil", excl:"No meat, dairy, eggs or fish" },
+    caviar: { code:"C",  label:"Caviar, wine and oil permitted", short:"Caviar, wine & oil", excl:"No meat, dairy, eggs or fish" },
+    fish:   { code:"F",  label:"Fish, wine and oil permitted", short:"Fish, wine & oil", excl:"No meat, dairy or eggs" },
+    meat:   { code:"D",  label:"Cheesefare — no meat; dairy, eggs and fish permitted", short:"Cheesefare (no meat)", excl:"" },
+    free:   { code:"",   label:"No fast", short:"No fast", excl:"" }
+  };
+  var FAST_CAT_ORDER = ["strict","wine","oil","caviar","fish","meat","free"];
+  // Why the day's allowance is what it is, in words, from the engine's own reason (fastRule().why). Nothing is added.
+  function fastReason(r, dow){
+    var w = String(r.why||"");
+    if(r.lv==="free") return (r.season==="free" && (dow===3 || dow===5)) ? "no fast, even on a "+WEEKDAY_OF[dow] : "";
+    if(!w){
+      if(r.lv==="oil" && (r.season==="apostles" || r.season==="nativity") && (dow===2 || dow===4)) return "eased on Tuesdays and Thursdays";
+      return "";
+    }
+    if(/^(saturday|sunday)$/i.test(w)) return "eased at the weekend";
+    if(/^paschal season$/i.test(w)) return "eased in the Paschal season";
+    if(/^no fish from/i.test(w)) return "eased at the weekend, but no fish from 20 December (Old Style)";
+    var m=/^the eve falls on a (\w+)/i.exec(w); if(m) return "eased because it falls on a "+m[1];
+    if(/^a fast day, with wine and oil$/i.test(w)) return "kept as a fast day";
+    if(/^great saturday/i.test(w)) return "Great Saturday";
+    if(w.toLowerCase()===String(r.name||"").toLowerCase()) return "";
+    if(/^(thursday of the great canon|great thursday)$/i.test(w)) return w;
+    if(/^a saint with a polyeleos$/i.test(w)) return "for a saint commemorated with a polyeleos";
+    return "for "+w;
+  }
+  var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
+  function fastInfo(d){
+    var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
+    var label=c.label, short=c.short;
+    if(r.lv==="free" && r.season==="free"){ label="Fast-free"; short="Fast-free"; }
+    var name = (r.season==="wedfri" || r.season==="paschal") ? WEEKDAY_OF[dow]+" fast" : (r.season==="none" ? "" : r.name);
+    var reason = fastReason(r, dow);
+    // A day worth pointing out when planning: a great feast, an allowance given for a feast or saint or an appointed day,
+    // or a single fast day outside the fasting seasons
+    var notable = !!r.feast || (!!r.why && !EASED_ONLY.test(reason)) || r.season==="eve" || r.season==="fastday" || /^Eve of/.test(r.name) ||
+                  (r.lv==="free" && r.season==="free" && (dow===3 || dow===5));
+    return { lv:r.lv, code:c.code, label:label, short:short, excl:c.excl, name:name, reason:reason, notable:notable,
+             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r };
+  }
+  // The setting of the fast and the reason for its allowance: "Nativity Fast, for St Nicholas the Wonderworker"
+  function fastContext(fi){
+    var parts=[]; if(fi.name) parts.push(fi.name);
+    if(fi.reason) parts.push(fi.reason);
+    var s=parts.join(", ");
+    return s ? s.charAt(0).toUpperCase()+s.slice(1) : "";
+  }
+  // The whole of it on one line, for text and print: "Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast, for …"
+  function fastLine(fi){
+    var ctx=fastContext(fi);
+    return fi.label + (fi.excl ? " ("+fi.excl.charAt(0).toLowerCase()+fi.excl.slice(1)+")" : "") + (ctx ? " — "+ctx : "");
+  }
+  // Said once wherever the rule is shown: it is the Church's general rule, not a personal prescription
+  var FAST_GENERAL = "The Church’s general rule (Typikon), as kept in ROCOR — not a personal rule. Follow your spiritual father’s guidance.";
+  var FAST_GENERAL_SHORT = "The Church’s general rule (Typikon, as kept in ROCOR). For your own rule, follow your spiritual father.";
+
   // The day's fast as orthocal.info gives it (Slavic tradition, maintained against the OCA's calendar), as a level
   function sourceFast(data){
     if(!data) return null;

@@ -1,32 +1,39 @@
-DAILY READINGS  —  v37  (ROCOR, Old Calendar: daily readings and a prayer book, a home-screen web app)
+DAILY READINGS  —  v38  (ROCOR, Old Calendar: daily readings, fasting planner and prayer book, a home-screen web app)
 =====================================================================================
 
 WHAT THIS IS
 Each day's Orthodox calendar as kept by the Russian Orthodox Church Outside of Russia (ROCOR),
 on the OLD CALENDAR (Julian): the season and the fast, the Epistle and Gospel in full, the
 saints and Lives of the Saints, a saying from the Fathers, and a prayer book. A New Testament
-reader (English and Greek) and a fasting calendar sit alongside.
+reader (English and Greek) and a fasting calendar with a week planner and private meal plans
+sit alongside.
 The fasting rule (Typikon, as kept in ROCOR), the liturgical colours (ROCOR Liturgical
 Handbook), the season and the ROCOR feasts are worked out on the device. The day's readings
 and saints come live from orthocal.info, whose Slavic data follows the OCA's calendar; the
 ROCOR differences confirmed so far are corrected in the app and marked on the day.
 
 THE FIVE TABS
-  Today      A. The day card: civil date, Old Style date, tone, feast, the liturgical
-                season ("Nativity Fast — Day 1 of 40"), fasting guidance, liturgical
-                colour when the day determines one, next feast and Pascha.
-             B. The daily reading: Morning Prayers, the Epistle and Gospel (English,
-                Parallel or Greek; text size), other readings of the day (folded),
-                Saints of the Day with the Lives, troparia and kontakia, Evening Prayers
-                (both open the prayer book; seasonal notes in Bright Week and Great Lent;
-                optional prayer shortcuts).
-             C. Wisdom of the Fathers: a sourced saying, its work, share and save (♡).
-             D. "Customise Today" hides any of the extra sections.
+  Today      1–3. The day card: civil and Old Style dates, tone; the liturgical season
+                ("Nativity Fast — Day 1 of 40") with its colour; the feast; the fast in
+                plain words with its code and reason ("Fish, wine and oil permitted —
+                Nativity Fast, for St Nicholas"), and a note that this is the general
+                rule; next feast and Pascha.
+             4–5. The Epistle and Gospel (English, Parallel or Greek; text size; open all).
+             6–8. Other readings (closed), Saints of the Day with the Lives, Wisdom of
+                the Fathers (a sourced saying; share and save ♡).
+             9. Prayers and resources: Morning and Evening Prayers (the prayer book;
+                seasonal notes), prayer shortcuts, troparia and kontakia, More for this day.
+             "Customise Today": turn sections off, move prayers and resources, put the
+             prayers above the readings, open the Epistle and Gospel automatically.
              ‹ › or swipe to change day.
-  Calendar   Month, Week and Year views. Colours show the general fasting rule; a cross
-             marks the great feasts. Tap a day once to see it, again to open it. On a
-             fast day, today or earlier, a private note (Kept / In part, and a written
-             note). The Fasting card shows the season's progress.
+  Calendar   Month, Week and Year views. Each day's general fasting rule in colour, a
+             code (S, W, WO, C, F, D) and words; a cross marks the great feasts. The
+             month lists the fasting periods ahead; the week is a planner with a summary
+             of its feasts and exceptions. Tap a day once to see it, again to open it.
+             Meal plans (breakfast, lunch, dinner, notes) for today and the days ahead:
+             copy or repeat them, with each day's rule shown; never judged by the app.
+             Share or print a week or a month (meal plans only if chosen). On a fast
+             day, today or earlier, a private note (Kept / In part, and a written note).
   Scripture  The New Testament by book and chapter: English (KJV), Greek, or both.
              Tap a verse to copy, share, bookmark or highlight it.
   Prayer     The prayer book: search; the prayers for now; Continue; favourites; ten

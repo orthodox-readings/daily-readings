@@ -131,6 +131,7 @@
   function presentOf(p){ return p.kind==="days" ? Promise.resolve(daysPresent()) : filesPresent(p); }
   function runPackage(p, onlyMissing){
     var st = PK.state[p.id] = { running:true, done:0, total:0, msg:"" };
+    paintRow(p, PK.present[p.id]||0);               // at once; the full repaint (which reads the store) follows
     paintPackages();
     var work = p.kind==="days" ? saveDays(p, st, onlyMissing) : saveFiles(p, st, onlyMissing);
     return work.then(function(res){
@@ -156,6 +157,9 @@
     if(PK.running===p.id || PK.queue.some(function(j){ return j.p.id===p.id; })) return;
     PK.queue.push({p:p, only:!!onlyMissing});
     PK.state[p.id] = { queued:true };
+    // The row shows the tap straight away. (Until version 38 it changed only after the full repaint, which first reads
+    // the offline store: for a moment a tapped package still said "Not saved" and its button stayed enabled.)
+    paintRow(p, PK.present[p.id]||0);
     paintPackages(); pumpQueue();
   }
   function pumpQueue(){
@@ -221,7 +225,7 @@
   function pkgStatus(p, have){
     var st=PK.state[p.id]||{}, total=pkgTotal(p), rec=pkgRecord(p.id);
     if(st.running) return { text:"Saving… "+(st.done||0)+" of "+(st.total||total)+" "+p.unit, btn:"Saving…", busy:true, bar:true };
-    if(st.queued) return { text:"Waiting for the download before it to finish", btn:"Waiting…", busy:true };
+    if(st.queued) return { text:"Waiting — it starts when the download before it has finished", btn:"Waiting…", busy:true };
     if(st.failed) return { text:st.msg, btn:"Retry", act:"retry", rm:have>0 };
     if(p.kind==="days"){
       var last=comingDays(p.days)[p.days-1];

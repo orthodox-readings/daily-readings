@@ -5,15 +5,18 @@
   // App version 37 adds the prayer book's records to the file — favourite prayers, recently opened, the place in each
   // prayer, reader settings, Today shortcuts and the commemoration lists — as new fields within format version 1, as
   // docs/BACKUP-FORMAT.md allows: apps 35 and 36 ignore them, and their own files restore here unchanged.
+  // App version 38 adds the meal plans ("meals") and three Today settings, in the same way.
   var BK_FORMAT = "daily-readings-backup", BK_VERSION = 1;
   var BK_CHOICES = {
     "pref:lang":["en","par","grc"], "pref:greek":["0","1"], "pref:theme":["auto","light","dark"],
-    "pref:gkEd":["rp","pt"], "pref:txt":["kjv","nkjv"], "pref:reviewQuotes":["0","1"]
+    "pref:gkEd":["rp","pt"], "pref:txt":["kjv","nkjv"], "pref:reviewQuotes":["0","1"],
+    "pref:autoOpen":["0","1"], "pref:prayersFirst":["0","1"], "pref:weekMeals":["0","1"]
   };
   // Every storage key a restore may change (and the undo snapshot keeps)
   var BK_KEYS = ["pref:lang","pref:greek","pref:theme","pref:scale","pref:gkEd","pref:txt","pref:todayHide","pref:reviewQuotes",
                  "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes",
-                 "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem"];
+                 "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem",
+                 "user:meals","pref:todayOrder","pref:autoOpen","pref:prayersFirst","pref:weekMeals"];
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   function isInt(n, lo, hi){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n && n>=lo && n<=hi; }
   function okVerse(x){ return !!x && typeof x==="object" && isInt(x.b,40,66) && isInt(x.c,1,ntInfo(x.b)[2]) && isInt(x.v,1,200); }
@@ -86,21 +89,29 @@
     var settings={};
     Object.keys(BK_CHOICES).concat(["pref:scale"]).forEach(function(k){ var v=store.getItem(k); if(v!=null) settings[k]=v; });
     var th=jget("pref:todayHide", null); if(Array.isArray(th)) settings["pref:todayHide"]=th;
+    var tor=jget("pref:todayOrder", null); if(Array.isArray(tor)) settings["pref:todayOrder"]=tor;
     var rp=jget("reader:pos", null), fl=jget("user:fastlog", {}), fn=jget("user:fastnotes", {}), fq=jget("user:favQuotes", []);
     return {
       settings: settings,
       reader: okVerse(rp) ? {b:rp.b, c:rp.c, v:rp.v||1} : null,
       bookmarks: savedList("user:bookmarks"), highlights: savedList("user:highlights"),
       fastlog: isMap(fl) ? fl : {}, fastnotes: isMap(fn) ? fn : {}, savedSayings: Array.isArray(fq) ? fq : [],
-      prayer: devicePrayer(), commemorations: cmLists()
+      prayer: devicePrayer(), commemorations: cmLists(), meals: readMeals(mealsAll()).out
     };
+  }
+  // Meal plans by civil date; each field is text, cut to its length (55-meals.js)
+  function readMeals(m){
+    var out={}, bad=0;
+    if(!isMap(m)) return {out:out, bad:1};
+    Object.keys(m).forEach(function(k){ var c=ISO_DAY.test(k) ? cleanMeal(m[k]) : null; if(c) out[k]=c; else bad++; });
+    return {out:out, bad:bad};
   }
   function namesIn(d){ return d.commemorations ? d.commemorations.living.length + d.commemorations.departed.length : 0; }
   function countsText(d){
     var parts=[plural(d.bookmarks.length,"bookmark"), plural(d.highlights.length,"highlight"),
                plural(Object.keys(d.fastlog).length,"fasting note"), plural(Object.keys(d.fastnotes).length,"written note"),
                plural(d.savedSayings.length,"saved saying"), plural((d.prayer||emptyPrayer()).favourites.length,"favourite prayer"),
-               plural(namesIn(d),"name")+" in the commemoration lists"];
+               plural(namesIn(d),"name")+" in the commemoration lists", plural(Object.keys(d.meals||{}).length,"day")+" of meal plans"];
     return parts.join(" · ");
   }
 
@@ -111,7 +122,7 @@
     if(obj.version>BK_VERSION) return {error:"This backup was made by a newer version of Daily Readings. Update the app, then try again."};
     var d=obj.data; if(!isMap(d)) return {error:"This backup file is damaged: it holds no data."};
     var out={settings:{}, reader:null, bookmarks:[], highlights:[], fastlog:{}, fastnotes:{}, savedSayings:[],
-             prayer:emptyPrayer(), commemorations:{living:[], departed:[]}}, bad=0;
+             prayer:emptyPrayer(), commemorations:{living:[], departed:[]}, meals:{}}, bad=0;
     if(d.settings!=null){
       if(isMap(d.settings)) Object.keys(d.settings).forEach(function(k){
         var v=d.settings[k];
@@ -119,6 +130,9 @@
         else if(k==="pref:scale"){ var n=parseInt(v,10); if(SCALES.indexOf(n)>-1) out.settings[k]=String(n); else bad++; }
         else if(k==="pref:todayHide"){
           if(Array.isArray(v)) out.settings[k]=v.filter(function(x){ return TODAY_SECTIONS.some(function(t){ return t.id===x; }); });
+          else bad++;
+        } else if(k==="pref:todayOrder"){
+          if(Array.isArray(v)) out.settings[k]=v.filter(function(x, i){ return SUPP_IDS.indexOf(x)>-1 && v.indexOf(x)===i; });
           else bad++;
         } else bad++;
       }); else bad++;
@@ -150,6 +164,7 @@
     }
     if(d.prayer!=null) bad+=readPrayer(d.prayer, out.prayer);
     if(d.commemorations!=null){ var rc=readCommem(d.commemorations); out.commemorations=rc.out; bad+=rc.bad; }
+    if(d.meals!=null){ var rm=readMeals(d.meals); out.meals=rm.out; bad+=rm.bad; }
     var made = (typeof obj.created==="string" && !isNaN(Date.parse(obj.created))) ? new Date(obj.created) : null;
     return {data:out, bad:bad, created:made, app:(typeof obj.app==="string" ? obj.app.slice(0,12) : "")};
   }
@@ -159,6 +174,7 @@
       if(d.settings[k]!=null) store.setItem(k, d.settings[k]); else store.removeItem(k);
     });
     if(Array.isArray(d.settings["pref:todayHide"])) jset("pref:todayHide", d.settings["pref:todayHide"]); else store.removeItem("pref:todayHide");
+    if(Array.isArray(d.settings["pref:todayOrder"])) jset("pref:todayOrder", d.settings["pref:todayOrder"]); else store.removeItem("pref:todayOrder");
     if(d.reader) jset("reader:pos", d.reader); else store.removeItem("reader:pos");
     jset("user:bookmarks", d.bookmarks); jset("user:highlights", d.highlights);
     jset("user:fastlog", d.fastlog); jset("user:fastnotes", d.fastnotes); jset("user:favQuotes", d.savedSayings);
@@ -167,12 +183,14 @@
     if(p.reader) jset("pref:prReader", p.reader); else store.removeItem("pref:prReader");
     jset("pref:prShortcuts", p.shortcuts);
     jset("user:commem", d.commemorations || {living:[], departed:[]});
+    jset("user:meals", d.meals || {});
   }
   // Merge: the backup fills in what this device lacks. Where both hold something for the same verse or day,
   // this device's entry is kept. Settings and reading position on this device stay as they are. Prayer book:
   // favourites are joined; places in prayers and recently opened are filled in where this device has none;
   // reader settings and shortcuts stay as they are here; names in the backup's commemoration lists that are
-  // not already in this device's lists are added at the end, in the backup's order.
+  // not already in this device's lists are added at the end, in the backup's order. Meal plans: the backup's plan for a
+  // day is added only where this device has none for that day.
   function mergeData(dev, bk){
     function verses(a, b){
       var seen={}, out=[];
@@ -186,7 +204,8 @@
       fastlog: fill(dev.fastlog, bk.fastlog), fastnotes: fill(dev.fastnotes, bk.fastnotes),
       savedSayings: dev.savedSayings.concat(bk.savedSayings.filter(function(x){ return dev.savedSayings.indexOf(x)<0; })),
       prayer: mergePrayer(dev.prayer||emptyPrayer(), bk.prayer||emptyPrayer()),
-      commemorations: mergeCommem(dev.commemorations||{living:[],departed:[]}, bk.commemorations||{living:[],departed:[]})
+      commemorations: mergeCommem(dev.commemorations||{living:[],departed:[]}, bk.commemorations||{living:[],departed:[]}),
+      meals: fill(dev.meals||{}, bk.meals||{})
     };
   }
   function mergePrayer(a, b){
@@ -226,7 +245,7 @@
   function backupText(){
     return JSON.stringify({
       format: BK_FORMAT, version: BK_VERSION, created: new Date().toISOString(), app: APP_VERSION,
-      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, saved sayings, favourite prayers, "+
+      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, meal plans, saved sayings, favourite prayers, "+
              "the names in the commemoration lists, reading places and settings. "+
              "Restore it in Settings → Backup and restore. The format is described in docs/BACKUP-FORMAT.md in the app's source.",
       data: deviceData()
@@ -254,7 +273,7 @@
     var d=deviceData();
     body.appendChild(mk("p","bkcount", countsText(d)+" · your reading position and settings"));
     var nm=namesIn(d);
-    body.appendChild(mk("p","warn","This file holds your private fasting notes, bookmarks and highlights"+
+    body.appendChild(mk("p","warn","This file holds your private fasting notes, meal plans, bookmarks and highlights"+
       (nm ? ", and the "+plural(nm,"name")+" in your commemoration lists" : "")+". Anyone who has the file can read them. "+
       "Daily Readings does not send it anywhere — you choose where it goes."));
     var dl=mk("button","btn","Download the file"); dl.id="bkDownload";
@@ -293,9 +312,9 @@
       });
       opts.appendChild(b);
     }
-    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes, saved sayings, favourite prayers "+
+    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes, meal plans, saved sayings, favourite prayers "+
       "and commemoration names to what is here. Where both hold something for the same verse or day, this device’s is kept. Settings here stay as they are.");
-    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, commemoration lists, reading places and settings. "+
+    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, meal plans, commemoration lists, reading places and settings. "+
       "Anything here that is not in the backup is removed.");
     body.appendChild(opts);
     var go=mk("button","btn","Restore"); go.id="bkRestoreGo"; body.appendChild(go);

@@ -1,5 +1,76 @@
 # Daily Readings — changelog
 
+## Version 38 — the core experience and the fasting planner (development version, for review; not live)
+
+Built on version 37. Everything in version 37 is kept, including the prayer book, which is not expanded in this
+version. No fasting rule, reading or commemoration has been changed: the fast is still worked out by the one ROCOR
+engine (`fastRule` in `src/js/20-engines.js`); version 38 changes how it is shown, and nothing else uses its own
+calculation.
+
+### Today
+- **New order:** the civil and Old Style dates → the season and the feast → the fast → the Epistle → the Gospel →
+  other readings (closed until tapped) → Saints of the Day → Wisdom of the Fathers → prayers, hymns and resources.
+- **A compact date card** (about 410 px tall on a phone, was 538). With the reading tools in one row, the headings of
+  the Epistle and the Gospel are on the first screen of a 390×844 phone (Gospel heading ends at 691, tab bar at 781)
+  and of the Galaxy Fold cover screen, 344×882 (759; tab bar 819), on the longest fasting line of the year.
+- **Morning and Evening Prayers, the prayer shortcuts, the troparia and "More for this day"** now come after the
+  day's own content, under "Prayers and resources".
+- **Customise Today**, grouped: the other readings, saints, Wisdom and the next-feast countdown can each be turned
+  off; prayers and resources can also be turned off **and moved up or down**; "Prayers above the readings" puts the
+  prayers back at the top for those who prefer it; "Open the Epistle and Gospel automatically" shows their text as
+  soon as a day opens. Choices made in earlier versions are kept; nothing new is written until a choice is changed.
+- Language, text size and Open all are kept, in one row above the readings.
+
+### The fast in plain words
+- Each day's fast is given as one of: **Strict fast — no meat, dairy, eggs, fish, wine or oil** · **Wine permitted,
+  without oil** · **Wine and oil permitted** · **Caviar, wine and oil permitted** · **Fish, wine and oil permitted** ·
+  **Cheesefare — no meat; dairy, eggs and fish permitted** · **No fast**, or **Fast-free** in the fast-free weeks.
+- Beneath it, what is not permitted and **why the allowance applies**, from the engine's own reason: "for St
+  Nicholas the Wonderworker", "for the Kazan Icon of the Mother of God (ROCOR: kept with a vigil)", "eased at the
+  weekend", "eased on Tuesdays and Thursdays", "Great Saturday", "kept as a fast day".
+- Each level has one colour and a short code (S, W, WO, C, F, D), the same on Today, in the month and week, in the
+  day panel, in the legend, and in shared and printed copies, so nothing depends on colour alone.
+- A discreet note on Today: "The Church’s general rule (Typikon, as kept in ROCOR). For your own rule, follow your
+  spiritual father." Shared and printed copies carry the same distinction. No calorie targets, fasting hours,
+  weight advice or scores.
+
+### Calendar: the week planner and the month
+- **Week:** Monday to Sunday, each day with its civil and Old Style dates, the fast in words, the code, a great
+  feast, the reason for an allowance, your fasting note and your meal plan (which can be hidden). Above it, a
+  summary: how many days of each kind, and the week's feasts and exceptions.
+- **Month:** the colour and code of every day, a full legend, a cross for great feasts, today marked, a meal-plan
+  mark; below it, **the fasting periods ahead** with their first and last days ("Nativity Fast — Sat 28 Nov 2026 –
+  Wed 6 Jan 2027 · 40 days · Now · day 19 of 40"), including the single fast days.
+- The day panel gives the fast in words with its reason, and the meal plan.
+- From Today's fasting box, "This week ›" opens the week planner.
+
+### Meal plans (in the Calendar; no new tab)
+- Breakfast, lunch, dinner and a note for today or any day ahead; closed until opened. A past day keeps its plan to
+  look at, copy or clear, but not to edit. The record of a fast already kept ("My fasting note") stays separate.
+- **Copy to another day** or **Repeat on other days**: a small calendar shows each day's rule (colour and code), the
+  chosen days are listed with their rule in words, and a day with a stricter rule than the plan's own day is
+  pointed out. Where a chosen day already has a plan, the reader chooses to replace it or leave it.
+- Clear (asks a second time). The week view shows the week's meals.
+- The app **never says whether a meal keeps the fast**: it shows the day's general rule beside the plan and says
+  that it does not check what is planned. No recipes, AI suggestions or nutrition tracking. Plans stay on the device.
+
+### Share and print a week or a month
+- As an image, as text, or printed (a plain black-and-white table with the codes and a key). Each copy names the
+  calendar (ROCOR · Traditional Julian (Old) Calendar), gives civil and Old Style dates and each day's rule, and
+  says it is the Church's general rule, not a personal one. **Meal plans are left out unless chosen** for that copy.
+
+### Backup and restore
+- Meal plans are in the backup (new `meals` field, format version 1 — files from versions 35–37 restore as before),
+  with the three new Today settings. Merge keeps this device's plan for a day; Replace and Undo cover them. See
+  docs/BACKUP-FORMAT.md.
+
+### Fixes
+- **The occasional failure of the download test in version 37** was a real, small fault in the app, not only a test
+  timing issue: when a package was tapped, its row changed only after a repaint that first reads the offline store,
+  so for a moment it still said "Not saved" and its button could be tapped again. The row now changes at the tap.
+  The downloads themselves were never affected. A new test taps two packages and reads both rows in the same step.
+  No timeout was changed. The muddled wording "Waiting for the download before it to finish" is corrected.
+
 ## Version 37 — the prayer book, Phase 2A (development version, for review; not live)
 
 Built on version 36. Everything in version 36 is kept: the ROCOR calendar alignment, fasting, colours, design,

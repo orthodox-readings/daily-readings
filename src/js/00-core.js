@@ -97,6 +97,11 @@
     theme: initialTheme(),
     scale: parseInt(store.getItem("pref:scale")||"100",10) || 100,
     todayHide: (function(){ var a=jget("pref:todayHide", []); return Array.isArray(a) ? a : []; })(),
+    // Version 38: the order of prayers and resources on Today, whether the prayers come before the readings, and whether
+    // the Epistle and Gospel open by themselves. Nothing is written until the reader changes one of them.
+    todayOrder: (function(){ var a=jget("pref:todayOrder", null); return Array.isArray(a) ? a : null; })(),
+    prayersFirst: store.getItem("pref:prayersFirst")==="1",
+    autoOpen: store.getItem("pref:autoOpen")==="1",
     reviewQuotes: store.getItem("pref:reviewQuotes")==="1",
     date: startOfToday(),
     tab: "today",

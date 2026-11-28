@@ -1,0 +1,65 @@
+  /* ---------- Meal plans (version 38): in the Calendar's day panel, closed until opened ---------- */
+  .meal{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .mhead{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 14px;min-height:56px}
+  .mhead .i{color:var(--accent)}
+  .mtl{flex:1;min-width:0}
+  .mtl b{display:block;font-size:.93rem}
+  .mtl small{display:block;color:var(--muted2);font-size:.8rem;margin-top:1px}
+  .meal.open .mhead .chev{transform:rotate(180deg)}
+  .mbody{padding:0 14px 14px;border-top:1px solid var(--line)}
+  .mrule{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;padding:9px 10px;border-radius:10px;background:var(--fb,var(--tint))}
+  .mrule.lv-free{background:var(--tint)}
+  .mrt{flex:1;min-width:0}
+  .mrt b{display:block;font-size:.88rem;line-height:1.35}
+  .mrt small{display:block;font-size:.78rem;line-height:1.4;color:var(--ink);opacity:.8;margin-top:2px}
+  .mrt .mrg{opacity:.65}
+  .mlab{display:block;font:600 .7rem/1.3 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted2);margin:10px 0 4px}
+  .minp{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+  .minp:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+  textarea.minp{resize:vertical;min-height:58px;line-height:1.45}
+  .minp:disabled{opacity:.8;background:var(--tint)}
+  .macts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .macts .btn{flex:1 1 auto;min-height:42px;font-size:.84rem;padding:8px 12px}
+  .macts .btn .i{width:18px;height:18px}
+  .macts .btn:disabled{opacity:.45;cursor:default}
+  .mbody .note{margin:10px 0 0}
+  /* choosing days to copy a plan to */
+  .mpgrid{margin-top:2px}
+  .mpgrid .cd{min-height:34px}
+  .mpgrid .cd.blank{visibility:hidden}
+  .mpgrid .cd.picked{box-shadow:inset 0 0 0 2.5px var(--accent)}
+  .mpgrid .cd.picked::before{content:"✓";position:absolute;top:2px;right:4px;font-size:.66rem;font-weight:700;color:var(--accent)}
+  .mpgrid .cd:disabled{cursor:default}
+  .mphead{margin-top:0}
+  .mpsel{margin:12px 0 0;font-size:.86rem}
+  .mpsel .note{margin:0}
+  .mps{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
+  .mps:first-child{border-top:0}
+  .mpt{flex:1;min-width:0}
+  .mpt b{display:block;font-weight:600;line-height:1.35}
+  .mpt small{display:block;color:var(--accent);font-size:.8rem;margin-top:2px}
+  #mpConflict{margin-top:10px}
+  #mpGo{width:100%;margin-top:14px}
+  #mpGo:disabled{opacity:.45;cursor:default}
+
+  /* ---------- printing a week or a month: only the print area, in black and white ---------- */
+  .printarea{display:none}
+  @media print{
+    @page{margin:14mm}
+    html,body{background:#fff!important;color:#000!important}
+    body{padding:0!important}
+    body > *:not(#printArea){display:none!important}
+    #printArea{display:block!important;font:10.5pt/1.4 Georgia,"Times New Roman",serif;color:#000}
+    #printArea h1{font-size:16pt;font-weight:700;margin:0 0 2pt}
+    #printArea .ptrad{margin:0 0 10pt;font-size:10pt}
+    #printArea .ptable{width:100%;border-collapse:collapse;font-size:9.5pt}
+    #printArea th{text-align:left;border-bottom:1.5pt solid #000;padding:4pt 5pt;font:700 8.5pt/1.3 Arial,Helvetica,sans-serif}
+    #printArea td{border-bottom:.5pt solid #888;padding:4pt 5pt;vertical-align:top}
+    #printArea tr{break-inside:avoid;page-break-inside:avoid}
+    #printArea .pd{white-space:nowrap;font-weight:700}
+    #printArea .pos{white-space:nowrap}
+    #printArea .pcode{display:inline-block;min-width:20pt;padding:0 2pt;border:1pt solid #000;border-radius:3pt;text-align:center;font:700 8pt/13pt Arial,Helvetica,sans-serif}
+    #printArea .pm div{margin:0 0 1pt}
+    #printArea .pkey,#printArea .pnote,#printArea .pfoot{font-size:9pt;margin:8pt 0 0}
+    #printArea .pnote{font-weight:700}
+  }

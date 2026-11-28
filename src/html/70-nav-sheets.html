@@ -57,7 +57,7 @@
 <div class="scrim hidden" id="customiseSheet"><div class="sheet" role="dialog" aria-label="Customise Today">
   <div class="grab"></div>
   <div class="shead"><h3>Customise Today</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
-  <p class="note" style="margin:0 0 6px">The date, season, fast and the Epistle and Gospel always appear. Choose the rest.</p>
+  <p class="note" style="margin:0 0 6px">The dates, the season and feast, the fast and the Epistle and Gospel always come first. Choose the rest.</p>
   <div id="custList"></div>
   <div id="custShortcuts"></div>
   <p class="note" style="margin:10px 0 0">Shortcuts open the prayer book. Nothing is counted or scored.</p>
@@ -133,4 +133,40 @@
   <p class="note" style="margin-top:8px">Tap the text to hide or show the controls. The text never scrolls by itself.</p>
 </div></div>
 
+<!-- Meal plans (version 38): copy a day's plan to another day, or repeat it on several. Each day shows its general rule. -->
+<div class="scrim hidden" id="mealPickSheet"><div class="sheet" role="dialog" aria-labelledby="mpTitle">
+  <div class="grab"></div>
+  <div class="shead"><h3 id="mpTitle">Copy this plan</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="note" id="mpIntro" style="margin:0 0 8px"></p>
+  <div class="calhead mphead">
+    <button id="mpPrev" class="hbtn" aria-label="Previous month">‹</button>
+    <span class="mid"><span class="caltitle" id="mpMonth">Month</span></span>
+    <button id="mpNext" class="hbtn" aria-label="Next month">›</button>
+  </div>
+  <div class="calgrid mpgrid" id="mpGrid"></div>
+  <div class="mpsel" id="mpSel"></div>
+  <div class="bkopts hidden" id="mpConflict">
+    <button class="opt active" data-mode="replace"><span class="rd"></span><span><b>Replace the plans already there</b><small>Those days get this plan instead.</small></span></button>
+    <button class="opt" data-mode="keep"><span class="rd"></span><span><b>Leave those days as they are</b><small>Only days with no plan get this one.</small></span></button>
+  </div>
+  <button class="btn" id="mpGo" disabled>Copy</button>
+</div></div>
+
+<!-- Sharing or printing a week or a month of the fasting calendar (version 38) -->
+<div class="scrim hidden" id="calShareSheet"><div class="sheet" role="dialog" aria-labelledby="csTitle">
+  <div class="grab"></div>
+  <div class="shead"><h3 id="csTitle">Share this week</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <p class="note" id="csAbout" style="margin:0 0 4px">Civil and Old Style dates, with the Church’s general fasting rule (Typikon, as kept in ROCOR) for each day. It says so on the copy: general guidance, not a personal rule.</p>
+  <div class="srow" id="csMealsRow">
+    <span class="sl">Include my meal plans<small id="csMealsSub">Your plans are private. They are left out unless you turn this on.</small></span>
+    <button class="switch" id="csMeals" role="switch" aria-checked="false" aria-label="Include my meal plans"><span></span></button>
+  </div>
+  <button class="arow first" id="csImage"><svg class="i"><use href="#i-img"/></svg><span>As an image<small>A picture of the calendar, to send or keep</small></span></button>
+  <button class="arow" id="csText"><svg class="i"><use href="#i-text"/></svg><span>As text<small>One line for each day</small></span></button>
+  <button class="arow" id="csPrint"><svg class="i"><use href="#i-print"/></svg><span>Print<small>A plain page in black and white, with the key</small></span></button>
+</div></div>
+
 <div class="toast hidden" id="toast" role="status"></div>
+
+<!-- Filled only while printing a week or month (see 62-schedule.js); hidden on screen -->
+<div class="printarea" id="printArea" aria-hidden="true"></div>

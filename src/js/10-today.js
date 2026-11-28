@@ -3,7 +3,6 @@
   // Liturgical colours (ROCOR Liturgical Handbook): names and the dots that show them
   var LIT_NAME = { gold:"Gold", red:"Red", white:"White", blue:"Blue", green:"Green", purple:"Purple", black:"Black" };
   var LIT_DOT  = { burgundy:"#641E28", gold:"#C5A46D", red:"#A3262A", white:"#F3EEDF", blue:"#2F4F86", green:"#2F6B3F", purple:"#5B3A86", black:"#26211E" };
-  var CAT_SHORT = { free:"No fast", fast:"Fast", strict:"Strict fast", fish:"Fish allowed", wine:"Wine & oil" };
 
   // The appointed Epistle and Gospel of the Liturgy are shown first and in full; other readings of the day
   // (Matins Gospel, Vespers readings, the Hours) are listed below them.
@@ -14,7 +13,8 @@
     var adj = rocorAdjust(data, state.date);            // ROCOR corrections to the day's data (see 40-day-links.js)
     data = adj.data;
     var dkey = keyOf(state.cal, state.date), keepOpen = [], livesOpen = [], othersOpen = false;
-    if(lastRender && lastRender.key===dkey){          // same day again (fresh data, or a reading setting changed)
+    var again = !!(lastRender && lastRender.key===dkey);
+    if(again){                                         // same day again (fresh data, or a reading setting changed)
       each("#readings .reading, #otherReadings .reading", function(r,i){ if(r.classList.contains("open")) keepOpen.push(i); });
       each("#livesList .life", function(d,i){ if(d.open) livesOpen.push(i); });
       othersOpen = el("otherCard").classList.contains("open");
@@ -34,30 +34,28 @@
     var season = liturgicalSeason(t0);
     el("tdSeason").textContent = season.name;
     el("tdSeasonSub").textContent = season.detail || "";
-    show(el("tdSeasonSub"), !!season.detail);
 
     // Without the day's data the app shows only what it can work out exactly — the dates, the tone, the
     // season, a great feast and the fasting rule. Readings and saints are never guessed.
-    var rule = dayRule(t0);
+    var rule = dayRule(t0), fi = fastInfo(t0);
     el("summary").textContent = data ? ((data.summary_title || (data.titles && data.titles[0])) || "") : (rule.feast || "");
 
-    // Fast — the ROCOR rule (Typikon), worked out on the device. The day's source calendar follows the OCA; where it
-    // gives a different allowance, that is shown beneath, so nothing from another tradition is passed off as ROCOR's.
+    // Fast — the ROCOR rule (Typikon), worked out on the device, in plain words (fastInfo in 20-engines.js), with the
+    // reason for any allowance. The day's source calendar follows the OCA; where it gives a different allowance, that is
+    // shown beneath, so nothing from another tradition is passed off as ROCOR's.
     var fdesc = (data && (data.fast_level_desc || data.fast_level_description)) || "";
-    var cat = rule.cat;
-    el("fastWrap").classList.remove("hidden","strict");
+    var fw = el("fastWrap");
+    fw.className = "fastbox lv-"+fi.lv;
+    fw.setAttribute("data-lv", fi.lv); fw.setAttribute("data-cat", rule.cat);
+    var fb = el("fastDot"); fb.className = "fbadge lv-"+fi.lv; fb.textContent = fi.code;
     el("fastDay").textContent = "";
     el("fastKey").textContent = "Fasting";
-    el("fastText").textContent = rule.name;
-    el("fastExc").textContent = rule.lv==="free" ? (rule.r.season==="free" ? " · fast-free" : "")
-      : " · " + LV_WORDS[rule.lv] + (rule.why ? " — " + rule.why : "");
-    if(cat==="strict") el("fastWrap").classList.add("strict");
+    el("fastText").textContent = fi.label;
+    el("fastExc").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
+    el("fastNote").textContent = FAST_GENERAL_SHORT;
     var srcF = sourceFast(data), fsEl = el("fastSrc");
     if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "orthocal.info, which follows the OCA’s calendar, gives: " + srcF.text; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
-    el("fastWrap").setAttribute("data-cat", cat);
-    el("fastDot").style.background = "var(--k-"+cat+")";
-    el("tdSeasonDot").style.background = season.fast ? "var(--k-fast)" : "var(--gold)";
 
     // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline
     var summary = el("summary").textContent;
@@ -125,7 +123,10 @@
     var idx = 0;
     main.concat(rest).forEach(function(r){
       var i = idx++;
-      var card=mk("div","reading"+(keepOpen.indexOf(i)>-1 ? " open" : "")+(i<main.length ? " primary" : ""));
+      // Open if it was open a moment ago; on a day's first showing, the Epistle and Gospel open by themselves when the reader
+      // has chosen that (Customise Today)
+      var isOpen = keepOpen.indexOf(i)>-1 || (!again && state.autoOpen && i<main.length);
+      var card=mk("div","reading"+(isOpen ? " open" : "")+(i<main.length ? " primary" : ""));
       var head=mk("div","head"), h=mk("div","h");
       // Full lectionary label: e.g. "Vespers", "6th Matins Gospel", "Epistle — Apostles"
       var qual = String(r.desc || r.description || r.commemorated || "").trim();
@@ -142,7 +143,7 @@
       ref.appendChild(badge); h.appendChild(ref); head.appendChild(h);
       head.appendChild(mk("span","chev","▼"));
       head.setAttribute("role","button"); head.setAttribute("tabindex","0");
-      head.setAttribute("aria-expanded", keepOpen.indexOf(i)>-1 ? "true" : "false");
+      head.setAttribute("aria-expanded", isOpen ? "true" : "false");
       function toggle(){ card.classList.toggle("open"); head.setAttribute("aria-expanded", card.classList.contains("open") ? "true":"false"); syncOpenAll(); }
       head.addEventListener("click", toggle);
       head.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); toggle(); } });
@@ -211,45 +212,111 @@
     el("openAllBtn").textContent = anyClosed ? "Open all" : "Close all";
   }
 
-  // ---------- Customise Today: which supplementary sections appear ----------
-  // The date, season, fast and the Epistle and Gospel always show. A section with nothing to show for the day
-  // (no service notes, say) stays hidden whatever the choice.
+  // ---------- Customise Today: what appears, and in what order ----------
+  // The dates, season, fast and the Epistle and Gospel always come first. The other readings, the saints and the saying
+  // of the Fathers follow in that order and can each be turned off. Prayers, hymns and resources come last, in the order
+  // the reader chooses (pref:todayOrder); the prayers can be placed above the readings instead (pref:prayersFirst).
+  // A section with nothing to show for the day (no service notes, say) stays hidden whatever the choice.
   var TODAY_SECTIONS = [
-    {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
-    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others"},
+    {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others — closed until tapped"},
     {id:"saints",  name:"Saints of the Day", sub:"Commemorations and Lives of the Saints"},
-    {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
     {id:"wisdom",  name:"Wisdom of the Fathers", sub:"A saying for the day"},
-    {id:"tracker", name:"Next feast and Pascha", sub:"Countdown in the date card"},
+    {id:"tracker", name:"Next feast and Pascha", sub:"A countdown in the date card"},
+    {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
+    {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
     {id:"notes",   name:"Service notes", sub:"When the calendar gives them"},
     {id:"more",    name:"More for this day", sub:"St Theophan, the Prologue, service texts"}
   ];
+  var SUPP_IDS = ["prayers","shortcuts","hymns","notes","more"];
+  function sectionInfo(id){
+    if(id==="shortcuts") return {id:id, name:"Prayer book shortcuts", sub:"The prayers you choose below"};
+    return TODAY_SECTIONS.filter(function(t){ return t.id===id; })[0];
+  }
+  function suppOrder(){
+    var a=(state.todayOrder||[]).filter(function(x,i,arr){ return SUPP_IDS.indexOf(x)>-1 && arr.indexOf(x)===i; });
+    SUPP_IDS.forEach(function(x){ if(a.indexOf(x)<0) a.push(x); });
+    return a;
+  }
   function sectionOn(id){ return state.todayHide.indexOf(id)<0; }
+  function placeSupp(){
+    var box=el("tdSupp"), content=el("content"), head=el("scriptureHead");
+    suppOrder().forEach(function(id){
+      var g=content.querySelector('.sgrp[data-grp="'+id+'"]'); if(!g) return;
+      if(state.prayersFirst && (id==="prayers" || id==="shortcuts")) content.insertBefore(g, head);
+      else box.appendChild(g);
+    });
+  }
   function applyTodayLayout(){
+    placeSupp();
     each("#view-today [data-sec]", function(n){
       var id=n.getAttribute("data-sec"), on=sectionOn(id);
       if(n.hasAttribute("data-has") && !n.getAttribute("data-has")) on=false;
       if(id==="wisdom" && !currentQuote) on=false;
       show(n, on);
     });
+    // The heading over prayers and resources shows only when something is under it
+    var any=Array.prototype.some.call(document.querySelectorAll("#tdSupp .sgrp > *"), function(n){ return !n.classList.contains("hidden"); });
+    show(el("suppHead"), any);
+  }
+  function custSwitch(label, sub, on, attrs, onChange){
+    var row=mk("div","srow"), lab=mk("span","sl",label); if(sub) lab.appendChild(mk("small","",sub));
+    var sw=mk("button","switch"); sw.setAttribute("role","switch"); sw.setAttribute("aria-label", label);
+    sw.setAttribute("aria-checked", on ? "true" : "false");
+    Object.keys(attrs||{}).forEach(function(k){ sw.setAttribute(k, attrs[k]); });
+    sw.appendChild(mk("span"));
+    sw.addEventListener("click", function(){
+      var v = sw.getAttribute("aria-checked")!=="true";
+      sw.setAttribute("aria-checked", v ? "true" : "false");
+      onChange(v);
+    });
+    row.appendChild(lab); row.appendChild(sw);
+    return {row:row, sw:sw, lab:lab};
+  }
+  function sectionSwitch(s){
+    return custSwitch(s.name, s.sub, sectionOn(s.id), {"data-sec-id":s.id}, function(on){
+      state.todayHide = state.todayHide.filter(function(x){ return x!==s.id; });
+      if(!on) state.todayHide.push(s.id);
+      jset("pref:todayHide", state.todayHide);
+      applyTodayLayout();
+    });
+  }
+  function moveSupp(id, dir){
+    var a=suppOrder(), i=a.indexOf(id), j=i+dir;
+    if(i<0 || j<0 || j>=a.length) return;
+    a.splice(i,1); a.splice(j,0,id);
+    state.todayOrder=a; jset("pref:todayOrder", a);
+    applyTodayLayout(); renderCustomise();
+    var b=document.querySelector('#custList .ordbtn[data-grp="'+id+'"][data-move="'+(dir<0 ? "up" : "down")+'"]');
+    if(b && !b.disabled) b.focus(); else { b=document.querySelector('#custList .ordbtn[data-grp="'+id+'"]:not([disabled])'); if(b) b.focus(); }
   }
   function renderCustomise(){
     var box=el("custList"); box.innerHTML="";
-    TODAY_SECTIONS.forEach(function(s){
-      var row=mk("div","srow"), lab=mk("span","sl",s.name); lab.appendChild(mk("small","",s.sub));
-      var sw=mk("button","switch"); sw.setAttribute("role","switch"); sw.setAttribute("aria-label", s.name);
-      sw.setAttribute("aria-checked", sectionOn(s.id) ? "true" : "false"); sw.setAttribute("data-sec-id", s.id);
-      sw.appendChild(mk("span"));
-      sw.addEventListener("click", function(){
-        var on = sw.getAttribute("aria-checked")!=="true";
-        sw.setAttribute("aria-checked", on ? "true" : "false");
-        state.todayHide = state.todayHide.filter(function(x){ return x!==s.id; });
-        if(!on) state.todayHide.push(s.id);
-        jset("pref:todayHide", state.todayHide);
-        applyTodayLayout();
+    function head(t, note){ box.appendChild(mk("p","eyebrow custh",t)); if(note) box.appendChild(mk("p","note custn",note)); }
+    head("Readings");
+    box.appendChild(custSwitch("Open the Epistle and Gospel automatically", "Their full text shows as soon as a day opens", state.autoOpen,
+      {"data-pref":"autoOpen"}, function(on){ state.autoOpen=on; store.setItem("pref:autoOpen", on ? "1" : "0"); }).row);
+    head("After the Epistle and Gospel");
+    ["others","saints","wisdom","tracker"].forEach(function(id){ box.appendChild(sectionSwitch(sectionInfo(id)).row); });
+    head("Prayers and resources", "Shown after the day’s readings, in this order. The arrows move them.");
+    var order=suppOrder();
+    order.forEach(function(id, i){
+      var s=sectionInfo(id), row;
+      if(id==="shortcuts"){ row=mk("div","srow"); var lab=mk("span","sl",s.name); lab.appendChild(mk("small","",s.sub)); row.appendChild(lab); }
+      else row=sectionSwitch(s).row;
+      row.classList.add("ordrow");
+      var mv=mk("span","ordbtns");
+      [["up","↑",-1],["down","↓",1]].forEach(function(m){
+        var b=mk("button","ordbtn",m[1]); b.setAttribute("data-grp", id); b.setAttribute("data-move", m[0]);
+        b.setAttribute("aria-label", "Move "+s.name+(m[2]<0 ? " up" : " down"));
+        if((m[2]<0 && i===0) || (m[2]>0 && i===order.length-1)) b.disabled=true;
+        b.addEventListener("click", function(){ moveSupp(id, m[2]); });
+        mv.appendChild(b);
       });
-      row.appendChild(lab); row.appendChild(sw); box.appendChild(row);
+      row.insertBefore(mv, row.firstChild);
+      box.appendChild(row);
     });
+    box.appendChild(custSwitch("Prayers above the readings", "Morning and evening prayers and your shortcuts come first instead", state.prayersFirst,
+      {"data-pref":"prayersFirst"}, function(on){ state.prayersFirst=on; store.setItem("pref:prayersFirst", on ? "1" : "0"); applyTodayLayout(); }).row);
     prCustomise(el("custShortcuts"));     // shortcuts to the prayer book (75-prayer-book.js)
   }
   function openCustomise(){ renderCustomise(); openSheet("customiseSheet"); }

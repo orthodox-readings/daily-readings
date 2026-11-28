@@ -4,7 +4,9 @@
 // service worker, the update from version 34 and the review copy, laid out as on GitHub Pages; 14 tests the ROCOR
 // alignment (fasting, colours, feasts, readings and the local date) against the reference dates in the ROCOR report;
 // 15 tests the prayer book (v37): its data and texts, library, entries, reader, search, commemoration lists, Today
-// links, offline texts, backup, and the review copy's separate storage.
+// links, offline texts, backup, and the review copy's separate storage. 16 tests version 38: the compact Today screen
+// on small screens, the fast in plain words from the one engine in every view, meal plans (planning, copying,
+// repeating, clearing, backup and restore), sharing and printing a week or month, Customise Today, and v37 data kept.
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -205,13 +207,17 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('Julian (Old Style) date with the tone of the week', day.alt.replace(/ /g,' ')===osExp+(day.tone? ' · Tone '+day.tone : ''));
   check('previous, next and return-to-today live in the day card; return hidden on today', day.ctlInCard && day.todayHidden);
   check('feast / day headline shown', /Cyrus|Sergius/.test(day.summary));
-  const fast = await page.evaluate(()=>{ const r=window.__dayRule(new Date());
-    return { cat:document.getElementById('fastWrap').getAttribute('data-cat'), txt:document.getElementById('fastText').textContent,
+  const fast = await page.evaluate(()=>{ const r=window.__dayRule(new Date()), fi=window.__fastInfo(new Date());
+    return { cat:document.getElementById('fastWrap').getAttribute('data-cat'), lv:document.getElementById('fastWrap').getAttribute('data-lv'), txt:document.getElementById('fastText').textContent,
       exc:document.getElementById('fastExc').textContent, key:document.getElementById('fastKey').textContent, r:{name:r.name, cat:r.cat, lv:r.lv},
+      fi:{label:fi.label, code:fi.code, excl:fi.excl, ctx:window.__fastContext(fi)}, badge:document.getElementById('fastDot').textContent, note:document.getElementById('fastNote').textContent,
       src:document.getElementById('fastSrc').textContent, srcShown:!document.getElementById('fastSrc').classList.contains('hidden') }; });
-  check('fasting: the ROCOR rule for today with its colour category; the source calendar’s allowance shown beneath only where it differs',
-    fast.key==='Fasting' && fast.txt===fast.r.name && fast.cat===fast.r.cat &&
+  check('fasting (v38): today’s ROCOR rule in plain words with its code and colour, the reason beneath; the source calendar’s allowance shown only where it differs',
+    fast.key==='Fasting' && fast.txt===fast.fi.label && fast.badge===fast.fi.code && fast.lv===fast.r.lv && fast.cat===fast.r.cat &&
+    fast.exc===[fast.fi.excl, fast.fi.ctx].filter(Boolean).join(' · ') &&
     (fast.r.lv==='oil' ? !fast.srcShown : (fast.srcShown && /orthocal\.info, which follows the OCA’s calendar, gives: Apostles Fast — wine and oil allowed/.test(fast.src))));
+  check('fasting (v38): a discreet note that this is the Church’s general rule, and that one’s own rule follows one’s spiritual father',
+    /general rule \(Typikon, as kept in ROCOR\)/.test(fast.note) && /spiritual father/.test(fast.note));
   const seasonDom = await page.evaluate(()=>{ const s=window.__liturgicalSeason(new Date());
     return { name:document.getElementById('tdSeason').textContent, sub:document.getElementById('tdSeasonSub').textContent, exp:s,
       inCard: !!document.querySelector('#dayCard #seasonRow #tdSeason') }; });
@@ -254,13 +260,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const expPd = Math.round((nextP - t0.getTime())/86400000);
   check('tracker: Pascha countdown ('+expPd+' days), next feast, no fast names', chips.some(c=>c==='Pascha in '+expPd+' days') && chips.some(c=>/^Next feast:/.test(c)) && !chips.some(c=>/Fast|Lent/.test(c)));
 
-  // --- order of the Today screen (brief §3: A date & season · B daily reading · C Wisdom · D chosen extras) ---
+  // --- order of the Today screen (v38: dates, season and feast, fast · Epistle, Gospel · other readings · saints · Wisdom · prayers and resources) ---
   const order = await page.evaluate(()=>{
-    const seq=['#dayCard','#tdMorning','#readings','#otherCard','#commemCard','#tdHymns','#tdEvening','#quoteCard','#toPrayer','#customiseBtn'];
+    const seq=['#dayCard','#readings','#otherCard','#commemCard','#quoteCard','#tdMorning','#tdEvening','#tdHymns','#toPrayer','#customiseBtn'];
     const before=(a,b)=>!!(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
     return seq.every((s,i)=>i===0 || before(seq[i-1], s)) && !!document.querySelector('#commemCard #livesCard');
   });
-  check('Today order: date & season → Morning Prayers → Epistle & Gospel → other readings → Saints (with Lives) → hymns → Evening Prayers → Wisdom → more', order===true);
+  check('Today order (v38): date card → Epistle & Gospel → other readings → Saints (with Lives) → Wisdom → Morning & Evening Prayers → hymns → more', order===true);
   const links = await page.evaluate(()=>({ m:document.getElementById('tdMorning').getAttribute('data-pr'), e:document.getElementById('tdEvening').getAttribute('data-pr'),
     tag:document.getElementById('tdMorning').tagName, ms:document.getElementById('tdMorningSub').textContent,
     h:document.getElementById('tdHymns').getAttribute('href'), tgt:document.getElementById('tdHymns').getAttribute('target') }));
@@ -483,9 +489,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   // --- D. Customise Today ---
   await page.click('#customiseBtn');
   const cust = await page.evaluate(()=>({ open:!document.getElementById('customiseSheet').classList.contains('hidden'),
-    ids:[...document.querySelectorAll('#custList .switch')].map(s=>s.getAttribute('data-sec-id')+(s.getAttribute('aria-checked')==='true'?'+':'-')).join(',') }));
-  check('Customise Today: a simple list of switches, everything on by default; the date, fast and Epistle & Gospel always stay',
-    cust.open && cust.ids==='prayers+,others+,saints+,hymns+,wisdom+,tracker+,notes+,more+');
+    ids:[...document.querySelectorAll('#custList .switch[data-sec-id]')].map(s=>s.getAttribute('data-sec-id')+(s.getAttribute('aria-checked')==='true'?'+':'-')).join(','),
+    prefs:[...document.querySelectorAll('#custList .switch[data-pref]')].map(s=>s.getAttribute('data-pref')+(s.getAttribute('aria-checked')==='true'?'+':'-')).join(','),
+    order:[...document.querySelectorAll('#custList .ordrow')].map(r=>r.querySelector('.ordbtn').getAttribute('data-grp')).join(',') }));
+  check('Customise Today (v38): sections on by default, prayers and resources in their own reorderable group; the date, fast and Epistle & Gospel always stay',
+    cust.open && cust.ids==='others+,saints+,wisdom+,tracker+,prayers+,hymns+,notes+,more+' && cust.order==='prayers,shortcuts,hymns,notes,more' && cust.prefs==='autoOpen-,prayersFirst-');
   await page.click('#custList .switch[data-sec-id="wisdom"]'); await page.click('#custList .switch[data-sec-id="prayers"]');
   const hid = await page.evaluate(()=>({ q:document.getElementById('quoteCard').classList.contains('hidden'), m:document.getElementById('tdMorning').classList.contains('hidden'),
     e:document.getElementById('tdEvening').classList.contains('hidden'), store:localStorage.getItem('pref:todayHide') }));
@@ -505,7 +513,8 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('tapping the date opens the Calendar tab on the current month', calOpen.view==='calendar' && calOpen.month===MONTHS[t0.getMonth()] && calOpen.year===String(t0.getFullYear()));
   const grid = await page.evaluate(()=>({ cells:document.querySelectorAll('#calGrid .cd').length, wd:document.querySelectorAll('#calGrid .cwd').length,
     tod:document.querySelectorAll('#calGrid .cd.tod').length, legend:document.getElementById('calLegend').textContent }));
-  check('month grid: 42 days + 7 weekday heads, today marked, colour legend', grid.cells===42 && grid.wd===7 && grid.tod===1 && /Strict fast/.test(grid.legend) && /Fish allowed/.test(grid.legend) && /Wine & oil/.test(grid.legend));
+  check('month grid: 42 days + 7 weekday heads, today marked, a legend of every fasting level with its code', grid.cells===42 && grid.wd===7 && grid.tod===1 &&
+    ['SStrict fast','WWine, no oil','WOWine & oil','CCaviar, wine & oil','FFish, wine & oil','DCheesefare (no meat)','No fast','Great feast','Meal plan','Today'].every(t=>grid.legend.indexOf(t)>-1));
   await page.goBack(); await page.waitForTimeout(300);
   check('Back from the Calendar returns to Today and stays in the app', (await visibleView(page))==='today' && /8099/.test(page.url()));
   await tab(page,'calendar');
@@ -515,13 +524,14 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await page.click((y*12+MONTHS.indexOf(m)) > 2026*12+7 ? '#calPrev' : '#calNext');
   }
   const aug19 = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='19');
-    return { cls:c.className, mk:(c.querySelector('.mk')||{}).textContent||'', title:c.title, aria:c.getAttribute('aria-label') }; });
-  check('19 Aug 2026 cell: fish-allowed colour, feast cross, named in its label', /cat-fish/.test(aug19.cls) && /f2/.test(aug19.cls) && aug19.mk==='✚' && /Transfiguration/.test(aug19.title) && /fish/.test(aug19.aria));
+    return { cls:c.className, mk:(c.querySelector('.mk')||{}).textContent||'', fc:(c.querySelector('.fc')||{}).textContent||'', title:c.title, aria:c.getAttribute('aria-label') }; });
+  check('19 Aug 2026 cell: fish-allowed colour and code, feast cross, named in its label', /lv-fish/.test(aug19.cls) && /cat-fish/.test(aug19.cls) && /f2/.test(aug19.cls) && aug19.mk==='✚' && aug19.fc==='F' && /Transfiguration/.test(aug19.title) && /Fish, wine and oil permitted/.test(aug19.aria));
   await page.evaluate(()=>[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='19').click());
   const panel = await page.evaluate(()=>({ view:['today','calendar'].find(t=>!document.getElementById('view-'+t).hidden), date:document.getElementById('dpDate').textContent,
     sub:document.getElementById('dpSub').textContent, pill:document.getElementById('dpPill').textContent, pillCat:document.getElementById('dpPill').className,
-    feast:document.getElementById('dpFeast').textContent, sel:document.querySelectorAll('#calGrid .cd.sel').length }));
-  check('first tap selects the day and shows its panel (date, Old Style, rule, feast)', panel.view==='calendar' && /19 August 2026/.test(panel.date) && /^6 August, Old Style/.test(panel.sub) && /fish/.test(panel.pill) && /cat-fish/.test(panel.pillCat) && /Transfiguration/.test(panel.feast) && panel.sel===1);
+    feast:document.getElementById('dpFeast').textContent, why:document.getElementById('dpWhy').textContent, sel:document.querySelectorAll('#calGrid .cd.sel').length }));
+  check('first tap selects the day and shows its panel (date, Old Style, rule in words, reason, feast)', panel.view==='calendar' && /19 August 2026/.test(panel.date) && /^6 August, Old Style/.test(panel.sub) &&
+    panel.pill==='Fish, wine and oil permitted' && /lv-fish/.test(panel.pillCat) && /cat-fish/.test(panel.pillCat) && /Transfiguration/.test(panel.feast) && panel.why==='No meat, dairy or eggs · Dormition Fast, for the Transfiguration' && panel.sel===1);
   await page.evaluate(()=>[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='19').click());
   await page.waitForFunction(()=>/19 August 2026/.test(document.getElementById('date').textContent),{timeout:5000});
   const jumped = { view: await visibleView(page), todayBtn: await page.$eval('#today', e=>!e.classList.contains('hidden')),
@@ -895,8 +905,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
     await setDate(page, iso); await page.waitForFunction(d=>document.getElementById('date').textContent.indexOf(d)>-1, iso==='2027-07-21' ? '21 July 2027' : '28 July 2026', {timeout:5000});
     const f = await page.evaluate(()=>({ txt:document.getElementById('fastText').textContent, exc:document.getElementById('fastExc').textContent, cat:document.getElementById('fastWrap').getAttribute('data-cat'),
-      src:!document.getElementById('fastSrc').classList.contains('hidden') }));
-    if(name==='strict') check('a plain Wednesday (21 Jul 2027): “Fast day · no wine or oil”, fast colour, the source agrees so no second line', f.txt==='Fast day' && f.exc===' · no wine or oil' && f.cat==='fast' && !f.src);
+      lv:document.getElementById('fastWrap').getAttribute('data-lv'), code:document.getElementById('fastDot').textContent, src:!document.getElementById('fastSrc').classList.contains('hidden') }));
+    if(name==='strict') check('a plain Wednesday (21 Jul 2027): “Strict fast — no meat, dairy, eggs, fish, wine or oil · Wednesday fast”, code S, the source agrees so no second line',
+      f.txt==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && f.exc==='Wednesday fast' && f.cat==='fast' && f.lv==='strict' && f.code==='S' && !f.src);
     else check('No-Fast day: no allowance shown and no second line (St Vladimir on a Tuesday, 28 Jul 2026)', f.txt==='No fast' && f.exc.trim()==='' && f.cat==='free' && !f.src);
     await ctx.close();
   }
@@ -908,7 +919,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     key:document.getElementById('fastKey').textContent, txt:document.getElementById('fastText').textContent, alt:document.getElementById('altdate').textContent,
     season:document.getElementById('tdSeason').textContent, card:!!document.getElementById('offlineDay'), content:!document.getElementById('content').classList.contains('hidden'),
     readings:document.querySelectorAll('.reading').length, saints:document.getElementById('commemCard').classList.contains('hidden'), quote:!document.getElementById('quoteCard').classList.contains('hidden') }));
-  const expRule = await page.evaluate(()=>window.__dayRule(new Date()).name);
+  const expRule = await page.evaluate(()=>window.__fastInfo(new Date()).label);
   check('nothing reachable: a plain notice naming the day; readings and saints are not invented; the fasting rule is worked out on the device',
     err.banner && err.btxt.indexOf(fmtLong(t0))>-1 && /not shown/.test(err.btxt) && err.readings===0 && err.saints && err.txt===expRule && err.card);
   check('…while the day card still shows what can be worked out exactly: the dates, tone and season', err.content && /Old\sStyle/.test(err.alt) && err.season.length>3 && err.quote);
@@ -1020,13 +1031,22 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     return { n:ks.length, allJSON:ok.every(Boolean), rec:JSON.parse(localStorage.getItem('pkg:orthodox-readings-nt-kjv')||'null'), btnHidden:document.querySelector('#pkg-nt-kjv .pkbtn').classList.contains('hidden') }; });
   const kjvPkg = PKGS.find(p=>p.id==='nt-kjv');
   check('Retry fetches what is missing; then all 27 books are stored, each readable, and only then is it marked saved', retried && state2.n===27 && state2.allJSON && state2.rec && state2.rec.v===kjvPkg.version && state2.rec.n===27 && state2.btnHidden);
-  // two packages at once: the second waits its turn; each reports its own result
-  await page.click('#pkg-nt-pt .pkbtn'); await page.click('#pkg-nt-rp .pkbtn');
-  const queued = await page.$eval('#pkg-nt-rp .pkstat', e=>e.textContent);
+  // two packages at once: the second waits its turn; each reports its own result.
+  // Version 38: both taps and the reading of the rows happen in one step, with no pause for the page to repaint, so this
+  // proves the row changes at the tap itself. (Until v37 it changed only after a repaint that first reads the offline
+  // store, so a check made straight after the tap could still find “Not saved” — the cause of the occasional failure.)
+  const instant = await page.evaluate(()=>{
+    document.querySelector('#pkg-nt-pt .pkbtn').click(); document.querySelector('#pkg-nt-rp .pkbtn').click();
+    const st=id=>document.querySelector('#pkg-'+id+' .pkstat').textContent, bt=id=>document.querySelector('#pkg-'+id+' .pkbtn');
+    return { pt:st('nt-pt'), rp:st('nt-rp'), ptOff:bt('nt-pt').disabled, rpOff:bt('nt-rp').disabled, rpBtn:bt('nt-rp').textContent }; });
+  check('v38: a tapped package shows its state at once — the first “Saving…”, the second “Waiting”, both buttons disabled',
+    /^Saving… 0 of 27 books$/.test(instant.pt) && instant.rp==='Waiting — it starts when the download before it has finished' && instant.ptOff && instant.rpOff && instant.rpBtn==='Waiting…' || console.log('instant:', JSON.stringify(instant)));
+  const queued = instant.rp;
   const both = (await waitPkg(page,'nt-pt',/^Saved on this device/,60000)) && (await waitPkg(page,'nt-rp',/^Saved on this device/,90000));
   const counts2 = await page.evaluate(async()=>({ pt:(await (await caches.open('orthodox-readings-texts-1')).keys()).filter(r=>/greek-pt\//.test(r.url)).length,
     rp:(await (await caches.open('orthodox-readings-greek-1')).keys()).length }));
-  check('two packages chosen together: the second waits, then each is checked and saved in full (27 books, 260 chapters)', /^Waiting|^Saving/.test(queued) && both && counts2.pt===27 && counts2.rp===260);
+  check('two packages chosen together: the second waits, then each is checked and saved in full (27 books, 260 chapters)', /^Waiting|^Saving/.test(queued) && both && counts2.pt===27 && counts2.rp===260 ||
+    console.log('two packages:', JSON.stringify({queued, both, counts2, pt:await pkgStat(page,'nt-pt'), rp:await pkgStat(page,'nt-rp')})));
   await page.click('#pkg-nt-kjv .pkrm');
   const confirmShown = await page.$eval('#pkg-nt-kjv .pkconfirm', e=>!e.classList.contains('hidden') && /Remove “New Testament — English — King James Version” from this device\?/.test(e.textContent));
   await page.click('#pkg-nt-kjv .pkconfirm .btn.soft');
@@ -1241,7 +1261,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const kz = await page.evaluate(()=>({ main:[...document.querySelectorAll('#readings .reading .ref')].map(e=>e.firstChild.textContent),
     other:[...document.querySelectorAll('#otherReadings .reading')].map(e=>e.querySelector('.src').textContent+' | '+e.querySelector('.ref').firstChild.textContent),
     text:(document.querySelector('#readings .reading .txt')||{}).textContent||'', note:document.getElementById('rocorNote').textContent, noteShown:!document.getElementById('rocorNote').classList.contains('hidden'),
-    supp:[...document.querySelectorAll('#commemList li.supp')].map(e=>e.textContent), fast:document.getElementById('fastText').textContent+document.getElementById('fastExc').textContent,
+    supp:[...document.querySelectorAll('#commemList li.supp')].map(e=>e.textContent), fast:document.getElementById('fastText').textContent+' · '+document.getElementById('fastExc').textContent,
     src:document.getElementById('fastSrc').textContent, srcShown:!document.getElementById('fastSrc').classList.contains('hidden'), lit:document.getElementById('litText').textContent,
     rsrc:(document.querySelector('#readings .reading .rsrc')||{}).textContent||'', summary:document.getElementById('summary').textContent }));
   check('Kazan Icon (4 Nov 2026): the feast’s Epistle and Gospel first, in the King James text, marked as from the ROCOR diocesan calendar',
@@ -1249,8 +1269,8 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('Kazan Icon: the weekday’s readings and the feast’s Matins Gospel are under Other readings, labelled; a note says why',
     kz.other.some(x=>/^Epistle — of the weekday \| 1 Thessalonians 2\.1-8/.test(x)) && kz.other.some(x=>/^Gospel — of the weekday \| Luke 9\.44-50/.test(x)) && kz.other.some(x=>/Matins Gospel — Kazan Icon \| Luke 1:39-49, 56/.test(x)) &&
     kz.noteShown && /ROCOR keeps the Kazan Icon with a vigil/.test(kz.note));
-  check('Kazan Icon: heads the day, listed among the saints (ROCOR calendar), fish allowed on this Wednesday, the source calendar’s stricter line shown beneath; colour blue',
-    kz.supp.some(x=>/^Kazan Icon of the Mother of God — ROCOR calendar/.test(x)) && /^Fast day · fish, wine and oil allowed — the Kazan Icon/.test(kz.fast) &&
+  check('Kazan Icon: heads the day, listed among the saints (ROCOR calendar), fish allowed on this Wednesday and why, the source calendar’s stricter line shown beneath; colour blue',
+    kz.supp.some(x=>/^Kazan Icon of the Mother of God — ROCOR calendar/.test(x)) && /^Fish, wine and oil permitted · No meat, dairy or eggs · Wednesday fast, for the Kazan Icon of the Mother of God \(ROCOR: kept with a vigil\)$/.test(kz.fast) &&
     kz.srcShown && /orthocal\.info, which follows the OCA’s calendar, gives: Fast — no wine or oil/.test(kz.src) && kz.lit==='Blue' && kz.summary==='Kazan Icon of the Mother of God');
   // St John of Kronstadt (1 Nov 2026, a Sunday)
   await setDate(page, '2026-11-01'); await page.waitForFunction(()=>/1 November 2026/.test(document.getElementById('date').textContent),{timeout:5000}); await sleep(400);
@@ -1267,15 +1287,15 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   // Apostle Philip (27 Nov 2026): a memorial that is not a saint's commemoration is not listed
   await setDate(page, '2026-11-27'); await page.waitForFunction(()=>/27 November 2026/.test(document.getElementById('date').textContent),{timeout:5000}); await sleep(300);
   const ph = await page.evaluate(()=>({ li:[...document.querySelectorAll('#commemList li')].map(e=>e.textContent), hid:document.getElementById('commemHidden').textContent,
-    hidShown:!document.getElementById('commemHidden').classList.contains('hidden'), fast:document.getElementById('fastText').textContent+document.getElementById('fastExc').textContent,
+    hidShown:!document.getElementById('commemHidden').classList.contains('hidden'), fast:document.getElementById('fastText').textContent+' · '+document.getElementById('fastExc').textContent,
     srcShown:!document.getElementById('fastSrc').classList.contains('hidden') }));
   check('27 Nov 2026: “Repose of Archimandrite Lazarus (Moore)” is not listed among the saints, and a line says one entry was left out',
     !ph.li.some(x=>/Lazarus \(Moore\)/.test(x)) && ph.li.some(x=>/Gregory Palamas/.test(x)) && ph.hidShown && /Not listed: 1 entry/.test(ph.hid));
-  check('27 Nov 2026: “Fast day · wine and oil allowed — the Apostle Philip”, the same as the source, so no second line', /^Fast day · wine and oil allowed — the Apostle Philip/.test(ph.fast) && !ph.srcShown);
+  check('27 Nov 2026: “Wine and oil permitted — Friday fast, for the Apostle Philip”, the same as the source, so no second line', ph.fast==='Wine and oil permitted · No meat, dairy, eggs or fish · Friday fast, for the Apostle Philip' && !ph.srcShown);
   // The Kursk Root Icon (10 Dec 2026)
   await setDate(page, '2026-12-10'); await page.waitForFunction(()=>/10 December 2026/.test(document.getElementById('date').textContent),{timeout:5000}); await sleep(300);
-  const ku = await page.evaluate(()=>({ supp:[...document.querySelectorAll('#commemList li.supp')].map(e=>e.textContent), fast:document.getElementById('fastText').textContent+document.getElementById('fastExc').textContent, lit:document.getElementById('litText').textContent, summary:document.getElementById('summary').textContent }));
-  check('Kursk Root Icon (10 Dec 2026): heads the day, in the saints (ROCOR calendar), fish allowed, colour blue', ku.supp.some(x=>/Kursk Root Icon/.test(x)) && /^Kursk Root Icon/.test(ku.summary) && /^Nativity Fast · fish, wine and oil allowed — the Kursk Root Icon/.test(ku.fast) && ku.lit==='Blue');
+  const ku = await page.evaluate(()=>({ supp:[...document.querySelectorAll('#commemList li.supp')].map(e=>e.textContent), fast:document.getElementById('fastText').textContent+' · '+document.getElementById('fastExc').textContent, lit:document.getElementById('litText').textContent, summary:document.getElementById('summary').textContent }));
+  check('Kursk Root Icon (10 Dec 2026): heads the day, in the saints (ROCOR calendar), fish allowed and why, colour blue', ku.supp.some(x=>/Kursk Root Icon/.test(x)) && /^Kursk Root Icon/.test(ku.summary) && ku.fast==='Fish, wine and oil permitted · No meat, dairy or eggs · Nativity Fast, for the Kursk Root Icon of the Mother of God (ROCOR)' && ku.lit==='Blue');
   // Settings: tradition and calendar; the pastoral note
   await tab(page,'settings');
   const stR = await page.evaluate(()=>({ trad:document.getElementById('tradVal').textContent, cal:document.getElementById('calVal').textContent,
@@ -1614,17 +1634,353 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.click('#prCats1 .lrow[data-cat="commem"]'); await page.click('#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
   const pvFirst = await page.$$eval('#cmList .cmname', n=>n.map(x=>x.textContent).join('|'));
   await page.fill('#cmName','Preview Testname'); await page.click('#cmAddBtn'); await page.waitForTimeout(100);
-  await page.waitForTimeout(5300);                       // housekeeping runs 5 seconds after opening
+  await page.click('.tab[data-tab="calendar"]');         // version 38: a meal plan made in the review copy
+  await page.evaluate(()=>{ const t=new Date(); window.__selectDay(new Date(t.getFullYear(), t.getMonth(), t.getDate()+2)); });
+  await page.click('#mealHead'); await page.fill('#mealD','Preview supper'); await page.click('#dpDate'); await page.waitForTimeout(500);
+  await page.waitForTimeout(4800);                       // housekeeping runs 5 seconds after opening
   const pv = await page.evaluate(k=>{ const all={}; for(let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); all[key]=localStorage.getItem(key); } return { all, old:all[k] }; }, dayKey(addDays(t0,-40)));
   const liveKeysSame = Object.keys(liveSeed).every(k=>pv.all[k]===liveSeed[k]);
   const pvOwn = Object.keys(pv.all).filter(k=>!(k in liveSeed));
   check('review copy: starts with a copy of the live app’s records, then keeps everything under its own “dr-preview:” keys', /Live Testname/.test(pvFirst) &&
     JSON.parse(pv.all['dr-preview:user:commem']).living.map(x=>x.name).join('|')==='Live Testname|Preview Testname' && pvOwn.every(k=>k.indexOf('dr-preview:')===0) || console.log(pvOwn));
   check('review copy: never changes or clears the live app’s data (settings, records, names, saved days)', liveKeysSame && JSON.parse(pv.all['user:commem']).living.length===1 && pv.old===liveSeed[dayKey(addDays(t0,-40))]);
+  check('v38 review copy: a meal plan made there is kept under its own “dr-preview:” key; the live app has none', /Preview supper/.test(pv.all['dr-preview:user:meals']||'') && !('user:meals' in pv.all));
   await page.goto(pvBase,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
   const live2 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), names:JSON.parse(localStorage.getItem('user:commem')).living.length }));
   check('the live app afterwards: its own theme and its own one name, untouched by the review copy', live2.theme==='light' && live2.names===1);
   await ctx.close(); await new Promise(r=>pvServer.close(r)); fs.rmSync(PV,{recursive:true,force:true});
+
+  // ================= 16. VERSION 38 — the core experience and the fasting planner =================
+  // Fixed dates are set with the browser clock, so the layout and the plans are tested on known days.
+  const D38 = (y,m,d,h) => new Date(y, m, d, h||9, 0, 0);
+  const iso = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  async function open38(opts, seed, when){
+    ctx = await browser.newContext(Object.assign({ viewport:{width:390,height:844}, deviceScaleFactor:1, serviceWorkers:'block' }, opts||{}));
+    page = await ctx.newPage();
+    page.on('pageerror', e=>pageErrors.push('v38: '+e.message));
+    await page.clock.setFixedTime(when || D38(2026,11,16));        // Wednesday 16 Dec 2026: a strict day in the Nativity Fast
+    if(seed) await page.addInitScript(s=>{ if(!localStorage.getItem('__seeded')){ for(const k in s) localStorage.setItem(k, s[k]); localStorage.setItem('__seeded','1'); } }, seed);
+    await page.addInitScript(()=>{ navigator.share = (o)=>{ window.__shared=o; return Promise.resolve(); };
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:v=>{window.__copied=v;return Promise.resolve();}},configurable:true}); });
+    await mockApi(page, MOCK);
+    await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  }
+
+  // 16a. Today, compact: the Epistle and Gospel on the first screen of a standard phone and the Galaxy Fold cover screen
+  const reach = [];
+  for(const [w,h,label,scheme] of [[390,844,'standard phone','light'],[344,882,'Galaxy Fold cover screen','dark'],[360,780,'smaller Android phone','light']]){
+    await open38({ viewport:{width:w,height:h}, colorScheme:scheme });
+    const pos = await page.evaluate(()=>{ const hs=[...document.querySelectorAll('#readings .reading .head')], tb=document.getElementById('tabs').getBoundingClientRect().top;
+      return { ep:Math.round(hs[0].getBoundingClientRect().bottom), go:Math.round(hs[1].getBoundingClientRect().bottom), tabs:Math.round(tb),
+        card:Math.round(document.getElementById('dayCard').getBoundingClientRect().height), over:document.documentElement.scrollWidth-window.innerWidth,
+        src:hs.map(x=>x.querySelector('.src').textContent).join('|'), txt:document.getElementById('fastText').textContent }; });
+    reach.push(label+': card '+pos.card+'px, Epistle heading ends '+pos.ep+', Gospel '+pos.go+', tab bar '+pos.tabs);
+    if(w!==360) check(`v38 Today on a ${label} ${w}×${h}${scheme==='dark'?' (dark)':''}: the Epistle’s and the Gospel’s headings are on the first screen, above the tab bar, with no sideways scrolling`,
+      pos.ep<pos.tabs && pos.go<pos.tabs && pos.over<=0 && pos.src==='Epistle|Gospel — Apostles' || console.log(pos));
+    else check(`v38 Today on a ${label} ${w}×${h}: the Epistle’s heading is on the first screen and the Gospel’s starts on it (the longest fasting line, the source calendar’s second line, a two-line feast)`,
+      pos.ep<pos.tabs && pos.go-68<pos.tabs && pos.over<=0 || console.log(pos));
+    if(w===390){
+      const card = await page.evaluate(()=>{ const q=s=>document.querySelector(s), r=s=>q(s).getBoundingClientRect().top;
+        return { order: r('#date')<r('#tdSeason') && r('#tdSeason')<r('#summary') && r('#summary')<r('#fastWrap') && r('#fastWrap')<r('#readings'),
+          wd:q('#date .wd').textContent, os:q('#altdate').textContent, season:q('#tdSeason').textContent, lit:q('#litText').textContent,
+          code:q('#fastDot').textContent, txt:q('#fastText').textContent, exc:q('#fastExc').textContent, note:q('#fastNote').textContent,
+          week:!!q('#fastWrap #fastWeek'), cal:!!q('#dayCard #calBtn'), share:!!q('#dayCard #shareBtn'), ret:q('#today').classList.contains('hidden') }; });
+      check('v38 date card, in order: the civil and Old Style dates, then the season and feast, then the fast (code S, in words, the season, and the note on the general rule)',
+        card.order && card.wd==='Wednesday' && /^3 December, Old Style/.test(card.os.replace(/ /g,' ')) && /^Nativity Fast — Day 19 of 40$/.test(card.season) && card.lit==='Red' &&
+        card.code==='S' && card.txt==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && card.exc==='Nativity Fast' && /spiritual father/.test(card.note) &&
+        card.week && card.cal && card.share && card.ret || console.log(card));
+    }
+    await ctx.close();
+  }
+  console.log('  v38 first screen — '+reach.join(' · '));
+
+  // 16b. Fasting in plain English, from the one engine, for every day of 2026 and 2027
+  await open38();
+  const eng = await page.evaluate(()=>{
+    const out={ bad:[], labels:{}, perYear:{} }, FC=window.__FAST_CAT;
+    for(let d=new Date(2026,0,1); d<=new Date(2027,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+      const r=window.__fastRule(d), fi=window.__fastInfo(d);
+      if(fi.lv!==r.lv || !FC[fi.lv] || fi.code!==FC[fi.lv].code || !fi.label) out.bad.push(d.toDateString());
+      out.labels[fi.label]=(out.labels[fi.label]||0)+1;
+      const y=d.getFullYear(); out.perYear[y]=out.perYear[y]||{}; out.perYear[y][fi.lv]=(out.perYear[y][fi.lv]||0)+1;
+    }
+    const L=(y,m,dd)=>{ const fi=window.__fastInfo(new Date(y,m,dd)); return fi.code+' | '+window.__fastLine(fi); };
+    out.samples={ nicholas:L(2026,11,19), tue:L(2026,11,15), kazan:L(2026,10,4), gsat:L(2026,3,11), lazarus:L(2026,3,4), cheese:L(2026,1,18), bright:L(2026,3,15),
+      paschal:L(2026,4,13), plain:L(2026,6,28), beheading:L(2026,8,11), eve:L(2027,0,6), late:L(2027,0,2), lentSun:L(2026,2,22) };
+    return out; });
+  const LBL = ['Strict fast — no meat, dairy, eggs, fish, wine or oil','Wine permitted, without oil','Wine and oil permitted','Caviar, wine and oil permitted',
+               'Fish, wine and oil permitted','Cheesefare — no meat; dairy, eggs and fish permitted','No fast','Fast-free'];
+  check('v38 fasting words: every day of 2026–2027 takes its level, code and words from the one ROCOR engine, in the eight plain-English forms only',
+    eng.bad.length===0 && Object.keys(eng.labels).every(l=>LBL.includes(l)) && LBL.every(l=>eng.labels[l]>0) || console.log(eng.bad.slice(0,5), eng.labels));
+  check('v38 fasting words keep the engine’s distinctions: caviar only on Lazarus Saturday and wine without oil only on Great Saturday, once a year; Cheesefare seven days',
+    [2026,2027].every(y=>eng.perYear[y].caviar===1 && eng.perYear[y].wine===1 && eng.perYear[y].meat===7));
+  const S38 = eng.samples;
+  check('v38 the reason for an allowance is given: St Nicholas, the Kazan Icon (vigil), Tuesday in the Nativity Fast, the weekend in Lent',
+    S38.nicholas==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast, for St Nicholas the Wonderworker' &&
+    S38.kazan==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast, for the Kazan Icon of the Mother of God (ROCOR: kept with a vigil)' &&
+    S38.tue==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, eased on Tuesdays and Thursdays' &&
+    S38.lentSun==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Great Lent, eased at the weekend' || console.log(S38));
+  check('v38 the appointed days in words: Great Saturday (wine, no oil), Lazarus Saturday (caviar), Cheesefare, a fast-free Wednesday, a Paschal Wednesday',
+    S38.gsat==='W | Wine permitted, without oil (no meat, dairy, eggs, fish or oil) — Holy Week, Great Saturday' &&
+    S38.lazarus==='C | Caviar, wine and oil permitted (no meat, dairy, eggs or fish) — Lazarus Saturday' &&
+    S38.cheese==='D | Cheesefare — no meat; dairy, eggs and fish permitted — Cheesefare Week' &&
+    S38.bright===' | Fast-free — Bright Week, no fast, even on a Wednesday' &&
+    S38.paschal==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast, eased in the Paschal season' || console.log(S38));
+  check('v38 single fast days and the end of the Nativity Fast in words: the Beheading, the Eve of the Nativity, no fish after 20 December (Old Style)',
+    S38.beheading==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Beheading of St John the Baptist, kept as a fast day' &&
+    S38.eve==='S | Strict fast — no meat, dairy, eggs, fish, wine or oil — Eve of the Nativity of Christ' &&
+    S38.late==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, for St Ignatius the God-bearer · St John of Kronstadt' && S38.plain===' | No fast' || console.log(S38));
+
+  // 16c. The same fast everywhere: Today, the month, the week, the day panel and the shared text
+  await tab(page,'calendar');
+  const views = await page.evaluate(()=>{
+    const bad=[];
+    for(let m=0;m<24;m++){
+      const first=new Date(2026, m, 1); window.__selectDay(first);
+      document.querySelectorAll('#calGrid .cd:not(.om)').forEach(c=>{
+        const d=new Date(first.getFullYear(), first.getMonth(), +c.querySelector('.n').textContent), fi=window.__fastInfo(d);
+        const lv=(c.className.match(/lv-(\w+)/)||[])[1], code=(c.querySelector('.fc')||{}).textContent||'';
+        if(lv!==fi.lv || code!==fi.code || c.getAttribute('aria-label').indexOf(fi.label)<0) bad.push('month '+d.toDateString());
+      });
+    }
+    document.querySelector('#calSeg button[data-pane="week"]').click();
+    for(let w=0;w<105;w++){
+      const mon=new Date(2026, 0, 5+7*w); window.__selectDay(mon);
+      document.querySelectorAll('#wkRows .wrow').forEach((r,i)=>{
+        const d=new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+i), fi=window.__fastInfo(d);
+        const lv=(r.className.match(/lv-(\w+)/)||[])[1], code=r.querySelector('.sw').textContent, wl=r.querySelector('.wl').textContent;
+        if(lv!==fi.lv || code!==fi.code || wl!==(fi.lv==='free' ? fi.label : fi.short) || r.getAttribute('aria-label').indexOf(window.__fastLine(fi))<0) bad.push('week '+d.toDateString());
+      });
+    }
+    const sel=new Date(2026,11,19); window.__selectDay(sel);
+    const fi=window.__fastInfo(sel), panel={ pill:document.getElementById('dpPill').textContent, code:document.getElementById('dpCode').textContent, why:document.getElementById('dpWhy').textContent };
+    const txt=window.__schedText('week');
+    const lines=[0,1,2,3,4,5,6].map(i=>{ const d=new Date(2026,11,14+i); return window.__fastLine(window.__fastInfo(d)); });
+    return { bad, panel, fi:{label:fi.label, code:fi.code, why:[fi.excl, window.__fastContext(fi)].filter(Boolean).join(' · ')}, txtOK:lines.every(l=>txt.indexOf(l)>-1) };
+  });
+  check('v38 the month (24 months) and the week (105 weeks) show each day’s fast exactly as the engine gives it: colour, code and words',
+    views.bad.length===0 || console.log(views.bad.slice(0,6)));
+  check('v38 the day panel and the shared text of a week say the same as the engine (19 Dec 2026, St Nicholas)',
+    views.panel.pill===views.fi.label && views.panel.code===views.fi.code && views.panel.why===views.fi.why && views.txtOK || console.log(views));
+  const todaySame = [];
+  await tab(page,'today');
+  for(const day of ['2026-12-19','2026-04-11','2026-04-04','2026-02-18','2026-04-15','2026-07-28','2026-11-04']){
+    await setDate(page, day);
+    await page.waitForFunction(dd=>{ const p=dd.split('-'); return document.querySelector('#date .dmy').textContent===new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}); }, day, {timeout:5000}).catch(()=>{});
+    const t = await page.evaluate(dd=>{ const p=dd.split('-'), d=new Date(+p[0],+p[1]-1,+p[2]), fi=window.__fastInfo(d);
+      return { ok: document.getElementById('fastText').textContent===fi.label && document.getElementById('fastDot').textContent===fi.code &&
+        document.getElementById('fastWrap').getAttribute('data-lv')===fi.lv && document.getElementById('fastExc').textContent===[fi.excl, window.__fastContext(fi)].filter(Boolean).join(' · '),
+        date:document.querySelector('#date .dmy').textContent }; }, day);
+    todaySame.push(t.ok);
+  }
+  check('v38 Today says the same as the calendar on seven test days (a saint’s allowance, Great and Lazarus Saturday, Cheesefare, Bright Week, an ordinary day, the Kazan Icon)', todaySame.every(Boolean) || console.log(todaySame));
+  await ctx.close();
+
+  // 16d. Planning meals ahead (Calendar): closed until opened, for today and the days ahead, kept apart from the fasting notes
+  await open38(null, { 'user:fastlog':JSON.stringify({'2026-12-11':'k'}), 'user:fastnotes':JSON.stringify({'2026-12-11':'A quiet day'}),
+                       'user:meals':JSON.stringify({'2026-12-12':{b:'Bread and olives',d:'Lentils'}}) });
+  await tab(page,'calendar');
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,18)));
+  const m0 = await page.evaluate(()=>({ box:!document.getElementById('mealBox').classList.contains('hidden'), body:!document.getElementById('mealBody').classList.contains('hidden'),
+    stat:document.getElementById('mealStat').textContent, journal:!document.getElementById('dpJournal').classList.contains('hidden') }));
+  check('v38 meal plan: shown for a day ahead, closed until opened, “Nothing planned”; the fasting note (for days already lived) is not offered for that day',
+    m0.box && !m0.body && m0.stat==='Nothing planned' && !m0.journal);
+  await page.click('#mealHead');
+  const m1 = await page.evaluate(()=>({ body:!document.getElementById('mealBody').classList.contains('hidden'), rule:document.getElementById('mealRule').textContent,
+    labels:[...document.querySelectorAll('#mealBody .mlab')].map(l=>l.textContent).join(','), priv:document.getElementById('mealPriv').textContent }));
+  check('v38 meal plan opened: Breakfast, Lunch, Dinner and Notes, with the day’s general rule beside them (Fri 18 Dec: wine and oil, for St Sabbas)',
+    m1.body && m1.labels==='Breakfast,Lunch,Dinner,Notes' && /^WOWine and oil permittedNo meat, dairy, eggs or fish · Nativity Fast, for St Sabbas the Sanctified/.test(m1.rule) || console.log(m1));
+  check('v38 meal plan never judges a meal: it says the app does not check what is planned, and nothing is marked as keeping or breaking the fast',
+    /does not check what you plan to eat/.test(m1.priv) && !/compl|suitable|allowed meal|breaks the fast|keeps the fast/i.test(await page.textContent('#mealBox')));
+  await page.fill('#mealB','Oats with water'); await page.fill('#mealL','Bean soup'); await page.fill('#mealD','Stuffed peppers'); await page.fill('#mealN','Guests at six');
+  await page.click('#dpDate'); await page.waitForTimeout(500);
+  const m2 = await page.evaluate(()=>({ meals:JSON.parse(localStorage.getItem('user:meals')), log:localStorage.getItem('user:fastlog'), notes:localStorage.getItem('user:fastnotes'),
+    stat:document.getElementById('mealStat').textContent,
+    cell:(()=>{ const c=[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='18'); return { icon:!!c.querySelector('.mlk'), aria:c.getAttribute('aria-label') }; })() }));
+  check('v38 a plan is saved as typed, on this device only, and marked in the month (icon and label); the fasting notes are untouched',
+    JSON.stringify(m2.meals['2026-12-18'])===JSON.stringify({b:'Oats with water',l:'Bean soup',d:'Stuffed peppers',n:'Guests at six'}) && m2.meals['2026-12-12'].b==='Bread and olives' &&
+    m2.log==='{"2026-12-11":"k"}' && m2.notes==='{"2026-12-11":"A quiet day"}' && m2.stat==='Breakfast · Lunch · Dinner · Notes' && m2.cell.icon && /meal plan/.test(m2.cell.aria) || console.log(m2));
+  await page.click('#calSeg button[data-pane="week"]');
+  const wk38 = await page.evaluate(()=>{ const rows=[...document.querySelectorAll('#wkRows .wrow')];
+    return { n:rows.length, meal:rows[4].querySelector('.wmeal') ? rows[4].querySelector('.wmeal').textContent : '', sum:document.getElementById('wkSum').textContent,
+      first:rows[0].querySelector('.wd small').textContent+' '+rows[0].querySelector('.wd b').textContent, os:rows[0].querySelector('.wx small').textContent }; });
+  check('v38 week planner (14–20 Dec): Monday to Sunday with civil and Old Style dates, the fast in words, a summary with the feasts and exceptions, and the week’s meal plans',
+    wk38.n===7 && wk38.first==='Mon 14' && /^1 December OS · Nativity Fast$/.test(wk38.os) && wk38.meal==='Breakfast: Oats with waterLunch: Bean soupDinner: Stuffed peppersNotes: Guests at six' &&
+    /^This week · Nativity FastSStrict fast — 2 daysWOWine & oil — 2 daysFFish, wine & oil — 3 daysFeasts and exceptions/.test(wk38.sum) &&
+    /Thu, 17 Dec: Fish, wine & oil — for the Great Martyr Barbara/.test(wk38.sum) && /Sat, 19 Dec: Fish, wine & oil — for St Nicholas the Wonderworker/.test(wk38.sum) || console.log(wk38));
+  await page.click('#wkMealsSw');
+  const wkOff = await page.evaluate(()=>({ meals:document.querySelectorAll('#wkRows .wmeal').length, made:[...document.querySelectorAll('#wkRows .wnote')].map(x=>x.textContent).join('|'), pref:localStorage.getItem('pref:weekMeals') }));
+  await page.click('#wkMealsSw');
+  check('v38 the week’s meal plans can be hidden (each planned day then says only “Meal plan made”), and the choice is remembered', wkOff.meals===0 && /Meal plan made/.test(wkOff.made) && wkOff.pref==='0');
+  // a past day: its plan can be seen, copied or cleared, not edited; a past day without a plan offers none
+  await page.click('#calSeg button[data-pane="month"]');
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,12)));
+  const past = await page.evaluate(()=>({ box:!document.getElementById('mealBox').classList.contains('hidden'), stat:document.getElementById('mealStat').textContent,
+    dis:[...document.querySelectorAll('#mealBody .minp')].every(i=>i.disabled), val:document.getElementById('mealB').value, copy:!document.getElementById('mealCopy').disabled, journal:!document.getElementById('dpJournal').classList.contains('hidden') }));
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,10)));
+  const pastNone = await page.evaluate(()=>!document.getElementById('mealBox').classList.contains('hidden'));
+  check('v38 a past day: its plan shows (“Planned: …”), cannot be edited, can be copied; the fasting note is offered there; a past day with no plan offers no planner',
+    past.box && past.stat==='Planned: Breakfast · Dinner' && past.dis && past.val==='Bread and olives' && past.copy && past.journal && !pastNone || console.log(past, pastNone));
+
+  // 16e. Copying a plan to another day, and repeating it on several, with each day's rule shown
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,18)));
+  await page.click('#mealCopy'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
+  const pk0 = await page.evaluate(()=>{ const c=k=>document.querySelector('#mpGrid .cd[data-day="'+k+'"]');
+    return { src:c('2026-12-18').disabled, past:c('2026-12-15').disabled, today:c('2026-12-16').disabled, code:c('2026-12-23').querySelector('.fc').textContent, go:document.getElementById('mpGo').disabled }; });
+  await page.click('#mpGrid .cd[data-day="2026-12-23"]');
+  const pk1 = await page.evaluate(()=>({ sel:document.getElementById('mpSel').textContent, go:document.getElementById('mpGo').textContent, conflict:!document.getElementById('mpConflict').classList.contains('hidden') }));
+  check('v38 copy: the plan’s own day and past days cannot be chosen; each day shows its code; the chosen day’s rule is given in words, with a note that it is stricter than the plan’s day',
+    pk0.src && pk0.past && !pk0.today && pk0.code==='S' && pk0.go && pk1.sel==='SWed, 23 Dec — Strict fast — no meat, dairy, eggs, fish, wine or oilA stricter rule than Fri, 18 Dec (wine & oil)' &&
+    pk1.go==='Copy to Wed, 23 Dec' && !pk1.conflict || console.log(pk0, pk1));
+  await page.click('#mpGo'); await page.waitForTimeout(300);
+  const cp = await page.evaluate(()=>({ m:JSON.parse(localStorage.getItem('user:meals')), toast:document.getElementById('toast').textContent, sheet:!document.getElementById('mealPickSheet').classList.contains('hidden') }));
+  check('v38 copy: the plan is copied exactly to that day, and nothing else changes', JSON.stringify(cp.m['2026-12-23'])===JSON.stringify(cp.m['2026-12-18']) && Object.keys(cp.m).length===3 && cp.toast==='Plan copied to 1 day' && !cp.sheet || console.log(cp));
+  // a different plan on 23 Dec, then repeat 18 Dec's on 20, 23 and 25 Dec, keeping the plans already there
+  await page.evaluate(()=>{ const m=JSON.parse(localStorage.getItem('user:meals')); m['2026-12-23']={d:'Soup only'}; localStorage.setItem('user:meals', JSON.stringify(m)); window.__selectDay(new Date(2026,11,18)); });
+  await page.click('#mealRepeat'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
+  for(const k of ['2026-12-20','2026-12-23','2026-12-25']) await page.click(`#mpGrid .cd[data-day="${k}"]`);
+  const rp0 = await page.evaluate(()=>({ n:document.querySelectorAll('#mpSel .mps').length, conflict:!document.getElementById('mpConflict').classList.contains('hidden'), go:document.getElementById('mpGo').textContent,
+    has:document.getElementById('mpSel').textContent }));
+  await page.click('#mpConflict .opt[data-mode="keep"]'); await page.click('#mpGo'); await page.waitForTimeout(300);
+  const rp1 = await page.evaluate(()=>({ m:JSON.parse(localStorage.getItem('user:meals')), toast:document.getElementById('toast').textContent }));
+  check('v38 repeat: several days chosen; a day that already has a plan is pointed out and the reader chooses to keep it or replace it',
+    rp0.n===3 && rp0.conflict && rp0.go==='Repeat on 3 days' && /Already has a plan/.test(rp0.has) || console.log(rp0));
+  check('v38 repeat, keeping existing plans: 20 and 25 Dec get the plan, 23 Dec keeps its own', JSON.stringify(rp1.m['2026-12-20'])===JSON.stringify(rp1.m['2026-12-18']) &&
+    JSON.stringify(rp1.m['2026-12-25'])===JSON.stringify(rp1.m['2026-12-18']) && rp1.m['2026-12-23'].d==='Soup only' && rp1.toast==='Plan copied to 2 days · 1 kept their own' || console.log(rp1));
+  await page.click('#mealRepeat'); await page.click('#mpGrid .cd[data-day="2026-12-23"]'); await page.click('#mpGo'); await page.waitForTimeout(200);
+  check('v38 repeat, replacing: 23 Dec now has the plan (replace is the default)', JSON.stringify((await page.evaluate(()=>JSON.parse(localStorage.getItem('user:meals'))))['2026-12-23'])===JSON.stringify(rp1.m['2026-12-18']));
+  // clearing asks a second time
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,25)));
+  await page.click('#mealClear');
+  const cl0 = await page.evaluate(()=>({ txt:document.getElementById('mealClear').textContent, still:!!JSON.parse(localStorage.getItem('user:meals'))['2026-12-25'] }));
+  await page.click('#mealClear'); await page.waitForTimeout(150);
+  const cl1 = await page.evaluate(()=>({ gone:!JSON.parse(localStorage.getItem('user:meals'))['2026-12-25'], stat:document.getElementById('mealStat').textContent, others:Object.keys(JSON.parse(localStorage.getItem('user:meals'))).length }));
+  check('v38 clear: the first tap asks again (“Tap again to clear”), the second clears that day only', cl0.txt==='Tap again to clear' && cl0.still && cl1.gone && cl1.stat==='Nothing planned' && cl1.others===4 || console.log(cl0, cl1));
+
+  // 16f. Sharing and printing a week or a month
+  await page.evaluate(()=>window.__selectDay(new Date(2026,11,16)));
+  await page.click('#calSeg button[data-pane="week"]');
+  await page.click('#weekShare'); await page.waitForSelector('#calShareSheet:not(.hidden)');
+  const sh0 = await page.evaluate(()=>({ meals:document.getElementById('csMeals').getAttribute('aria-checked'), sub:document.getElementById('csMealsSub').textContent }));
+  await page.click('#csText'); await page.waitForTimeout(200);
+  const txtNo = await page.evaluate(()=>(window.__shared||{}).text||'');
+  await page.click('#weekShare'); await page.click('#csMeals'); await page.click('#csText'); await page.waitForTimeout(200);
+  const txtYes = await page.evaluate(()=>(window.__shared||{}).text||'');
+  await page.click('#weekShare');
+  const sh1 = await page.evaluate(()=>document.getElementById('csMeals').getAttribute('aria-checked'));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(150);
+  check('v38 sharing a week: meal plans are left out unless chosen, every time the sheet opens', sh0.meals==='false' && /Your plans for 2 days are private/.test(sh0.sub) && sh1==='false' || console.log(sh0, sh1));
+  check('v38 shared text: the calendar it follows, civil and Old Style dates, each day’s rule in words, and that it is the general rule — not a personal one',
+    /^☦ Fasting calendar — Week of 14 December – 20 December 2026\nROCOR · Traditional Julian \(Old\) Calendar\n/.test(txtNo) && /Wed, 16 Dec \(3 December OS\) — Strict fast — no meat, dairy, eggs, fish, wine or oil — Nativity Fast/.test(txtNo) &&
+    /The Church’s general rule \(Typikon\), as kept in ROCOR — not a personal rule\. Follow your spiritual father’s guidance\./.test(txtNo) && !/Breakfast|Oats/.test(txtNo) || console.log(txtNo));
+  check('v38 shared text with meal plans chosen: the plans appear under their days', /Fri, 18 Dec \(5 December OS\)[^\n]*\n   Breakfast: Oats with water\n   Lunch: Bean soup\n   Dinner: Stuffed peppers\n   Notes: Guests at six/.test(txtYes) || console.log(txtYes));
+  const imgs = await page.evaluate(()=>{ const a=window.__schedImage('week',false), b=window.__schedImage('month',true); return { a:[a.width,a.height], b:[b.width,b.height] }; });
+  check('v38 the week and the month as images (1080 wide, as tall as their content)', imgs.a[0]===1080 && imgs.a[1]>1400 && imgs.b[0]===1080 && imgs.b[1]>1600 || console.log(imgs));
+  await page.evaluate(()=>{ window.print=()=>{ window.__printed=(window.__printed||0)+1; }; });
+  await page.click('#weekShare'); await page.click('#csPrint'); await page.waitForTimeout(600);
+  const pr0 = await page.evaluate(()=>({ n:window.__printed, rows:document.querySelectorAll('#printArea tbody tr').length, th:[...document.querySelectorAll('#printArea th')].map(t=>t.textContent).join('|'),
+    codes:[...document.querySelectorAll('#printArea .pcode')].map(c=>c.textContent).join(''), text:document.getElementById('printArea').textContent, screen:getComputedStyle(document.getElementById('printArea')).display }));
+  await page.emulateMedia({media:'print'});
+  const prM = await page.evaluate(()=>({ area:getComputedStyle(document.getElementById('printArea')).display, shell:getComputedStyle(document.querySelector('.shell')).display, tabs:getComputedStyle(document.getElementById('tabs')).display }));
+  await page.emulateMedia({media:'screen'});
+  check('v38 print: a plain table of the week (date, Old Style, the rule with its code, the reason), the key and the general-rule note; meal plans left out',
+    pr0.n===1 && pr0.rows===7 && pr0.th==='Date|Old Style|Fasting — the general rule|Feast or reason' && pr0.codes==='SWOSFWOFF' && /Key: S strict fast/.test(pr0.text) && /not a personal rule/.test(pr0.text) && !/Oats/.test(pr0.text) || console.log(pr0));
+  check('v38 print layout: only the printed page is printed (the app, its tabs and sheets are hidden), and it is invisible on screen', prM.area==='block' && prM.shell==='none' && prM.tabs==='none' && pr0.screen==='none' || console.log(prM, pr0.screen));
+  await page.click('#calSeg button[data-pane="month"]');
+  await page.click('#monthShare'); await page.click('#csMeals'); await page.click('#csPrint'); await page.waitForTimeout(600);
+  const pr1 = await page.evaluate(()=>({ rows:document.querySelectorAll('#printArea tbody tr').length, th:[...document.querySelectorAll('#printArea th')].map(t=>t.textContent).pop(), h:document.querySelector('#printArea h1').textContent, text:document.getElementById('printArea').textContent }));
+  check('v38 print a month with meal plans chosen: all 31 days of December 2026, with a meal-plan column', pr1.rows===31 && pr1.th==='Meal plan' && pr1.h==='Fasting calendar — December 2026' && /Breakfast: Oats with water/.test(pr1.text) || console.log(pr1));
+  // the month: legend, today, fasting periods ahead
+  const mon = await page.evaluate(()=>({ tod:document.querySelectorAll('#calGrid .cd.tod').length, todN:(document.querySelector('#calGrid .cd.tod .n')||{}).textContent,
+    fp:[...document.querySelectorAll('#fpList .fprow')].map(r=>r.querySelector('b').textContent+' | '+[...r.querySelectorAll('small')].map(s=>s.textContent).join(' | ')),
+    fpShown:!document.getElementById('fastPeriods').classList.contains('hidden') }));
+  check('v38 month: today highlighted; the fasting periods ahead with their first and last days (Nativity Fast now, then the Eve of Theophany, Great Lent, the Apostles’ Fast)',
+    mon.tod===1 && mon.todN==='16' && mon.fpShown && mon.fp[0]==='Nativity Fast | Sat, 28 Nov 2026 – Wed, 6 Jan 2027 · 40 days | Now · day 19 of 40' &&
+    mon.fp[1]==='Eve of Theophany | Mon, 18 Jan 2027 · Strict fast | Begins in 33 days' && mon.fp[2]==='Great Lent & Holy Week | Mon, 15 Mar 2027 – Sat, 1 May 2027 · 48 days | Begins in 89 days' &&
+    /^Apostles’ Fast \| Mon, 28 June 2027 – Sun, 11 July 2027 · 14 days/.test(mon.fp[3]) || console.log(mon));
+  await ctx.close();
+
+  // 16g. Customise Today: existing choices are kept; prayers and resources can be moved; the prayers can come first; the readings can open by themselves
+  await open38(null, { 'pref:todayHide':'["notes"]', 'pref:prShortcuts':'["small-compline"]', 'pref:theme':'light' });
+  await page.waitForTimeout(400);
+  const keep = await page.evaluate(()=>({ hide:localStorage.getItem('pref:todayHide'), sc:localStorage.getItem('pref:prShortcuts'), order:localStorage.getItem('pref:todayOrder'),
+    auto:localStorage.getItem('pref:autoOpen'), first:localStorage.getItem('pref:prayersFirst'), open:document.querySelectorAll('#readings .reading.open').length,
+    short:document.querySelectorAll('#tdShortcuts .prshort').length, shortAfter:!!(document.getElementById('readings').compareDocumentPosition(document.getElementById('tdShortcuts')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
+  check('v38 keeps a v37 reader’s choices as they were (hidden sections, prayer shortcuts) and writes no new setting until one is changed; the readings start closed',
+    keep.hide==='["notes"]' && keep.sc==='["small-compline"]' && keep.order===null && keep.auto===null && keep.first===null && keep.open===0 && keep.short===1 && keep.shortAfter || console.log(keep));
+  await page.click('#customiseBtn');
+  await page.click('#custList .ordbtn[data-grp="hymns"][data-move="up"]'); await page.click('#custList .ordbtn[data-grp="hymns"][data-move="up"]');
+  const mv = await page.evaluate(()=>{ const f=(a,b)=>!!(document.getElementById(a).compareDocumentPosition(document.getElementById(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return { pref:localStorage.getItem('pref:todayOrder'), dom:f('tdHymns','tdMorning') && f('quoteCard','tdHymns'), rows:[...document.querySelectorAll('#custList .ordrow')].map(r=>r.querySelector('.ordbtn').getAttribute('data-grp')).join(','),
+      upOff:document.querySelector('#custList .ordbtn[data-grp="hymns"][data-move="up"]').disabled, focus:(document.activeElement||{}).getAttribute && document.activeElement.getAttribute('data-grp') }; });
+  check('v38 Customise: troparia moved to the top of prayers and resources — on Today they now come first, still after the day’s readings, saints and Wisdom; the order is remembered',
+    mv.pref==='["hymns","prayers","shortcuts","notes","more"]' && mv.dom && mv.rows==='hymns,prayers,shortcuts,notes,more' && mv.upOff && mv.focus==='hymns' || console.log(mv));
+  await page.click('#custList .switch[data-pref="prayersFirst"]');
+  const pf = await page.evaluate(()=>{ const f=(a,b)=>!!(document.getElementById(a).compareDocumentPosition(document.getElementById(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return { pref:localStorage.getItem('pref:prayersFirst'), before:f('tdMorning','readings') && f('tdShortcuts','readings') && f('dayCard','tdMorning'), hymnsAfter:f('quoteCard','tdHymns') }; });
+  await page.click('#custList .switch[data-pref="prayersFirst"]');
+  const pf2 = await page.evaluate(()=>({ pref:localStorage.getItem('pref:prayersFirst'), after:!!(document.getElementById('readings').compareDocumentPosition(document.getElementById('tdMorning')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
+  check('v38 Customise: “Prayers above the readings” puts Morning and Evening Prayers and the shortcuts straight after the date card; turned off, they return below',
+    pf.pref==='1' && pf.before && pf.hymnsAfter && pf2.pref==='0' && pf2.after || console.log(pf, pf2));
+  await page.click('#custList .switch[data-pref="autoOpen"]');
+  await page.goBack(); await page.waitForTimeout(150);
+  await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  const ao = await page.evaluate(()=>({ open:[...document.querySelectorAll('#readings .reading')].map(r=>r.classList.contains('open')).join(','), others:document.getElementById('otherCard').classList.contains('open'),
+    pref:localStorage.getItem('pref:autoOpen'), txt:document.querySelectorAll('#readings .reading.open .body .v').length }));
+  check('v38 “Open the Epistle and Gospel automatically”: after reopening, both show their text at once; the other readings stay closed', ao.pref==='1' && ao.open==='true,true' && !ao.others && ao.txt===14 || console.log(ao));
+  await page.click('#readings .reading .head');
+  await page.click('#langSeg button[data-lang="par"]'); await page.waitForTimeout(300);
+  const ao2 = await page.evaluate(()=>[...document.querySelectorAll('#readings .reading')].map(r=>r.classList.contains('open')).join(','));
+  await page.click('#langSeg button[data-lang="en"]');
+  check('v38 with that choice on, a reading the reader closes stays closed when the language changes', ao2==='false,true' || console.log(ao2));
+  await ctx.close();
+
+  // 16h. Meal plans in a backup: saved, read, merged, replaced and undone
+  await open38(null, { 'user:meals':JSON.stringify({'2026-12-18':{b:'Oats'}, '2026-12-19':{d:'Fish'}}), 'user:bookmarks':JSON.stringify([{b:43,c:3,v:16,s:'For God',t:1}]) });
+  const bk38 = await page.evaluate(()=>{
+    const file=JSON.parse(window.__backupText());
+    const long='x'.repeat(260);
+    const res=window.__readBackup({format:'daily-readings-backup', version:1, data:{ meals:{ '2026-12-19':{b:'Toast',d:'Soup'}, '2026-12-24':{b:long, n:'Eve'}, 'tomorrow':{b:'x'}, '2026-12-27':{b:'   '} },
+      settings:{'pref:todayOrder':['more','hymns','bogus','more'], 'pref:autoOpen':'1', 'pref:prayersFirst':'maybe'} }});
+    const dev=window.__deviceData(), merged=window.__mergeData(dev, res.data);
+    const v37=window.__readBackup({format:'daily-readings-backup', version:1, app:'37', data:{ bookmarks:[{b:40,c:5,v:9,s:'Blessed',t:2}] }});
+    return { fileMeals:file.data.meals, about:file.about, res:{ meals:res.data.meals, bad:res.bad, order:res.data.settings['pref:todayOrder'], auto:res.data.settings['pref:autoOpen'] },
+      merged:merged.meals, v37:{ ok:!v37.error, meals:v37.data.meals, merged:window.__mergeData(dev, v37.data).meals } }; });
+  check('v38 backup: the meal plans are in the file, and the file says so', JSON.stringify(bk38.fileMeals)==='{"2026-12-18":{"b":"Oats"},"2026-12-19":{"d":"Fish"}}' && /meal plans/.test(bk38.about));
+  check('v38 restore reads meal plans with the same care as other records: bad dates and empty plans are left out and counted, long entries cut; the new Today settings are checked',
+    JSON.stringify(Object.keys(bk38.res.meals))==='["2026-12-19","2026-12-24"]' && bk38.res.meals['2026-12-24'].b.length===200 && bk38.res.bad===3 &&
+    JSON.stringify(bk38.res.order)==='["more","hymns"]' && bk38.res.auto==='1' || console.log(bk38.res));
+  check('v38 merge: this device’s plan for a day is kept; the backup’s other days are added', Object.keys(bk38.merged).length===3 && JSON.stringify(bk38.merged['2026-12-19'])==='{"d":"Fish"}' &&
+    JSON.stringify(bk38.merged['2026-12-18'])==='{"b":"Oats"}' && bk38.merged['2026-12-24'].n==='Eve' && bk38.merged['2026-12-24'].b.length===200 || console.log(bk38.merged));
+  check('v38 a backup made by version 37 (no meal plans) still restores, and merging it keeps this device’s plans', bk38.v37.ok && JSON.stringify(bk38.v37.meals)==='{}' && Object.keys(bk38.v37.merged).length===2);
+  // the whole path in the interface: replace, then undo
+  const bfile = path.join(os.tmpdir(), 'dr38-backup.json');
+  fs.writeFileSync(bfile, JSON.stringify({format:'daily-readings-backup', version:1, created:'2026-12-01T10:00:00.000Z', app:'38', data:{ meals:{'2027-01-05':{l:'Kutia'}}, bookmarks:[] }}));
+  await tab(page,'settings'); await page.setInputFiles('#restoreFile', bfile); await page.waitForSelector('#restoreSheet:not(.hidden)');
+  const rsTxt = await page.textContent('#restoreBody');
+  await page.click('#restoreBody .opt[data-mode="replace"]'); await page.click('#bkRestoreGo'); await page.click('#bkReplaceYes');
+  await page.waitForFunction(()=>!!localStorage.getItem('backup:undo'),{timeout:5000}).catch(()=>{}); await page.waitForTimeout(1200); await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});
+  const afterRs = await page.evaluate(()=>({ meals:localStorage.getItem('user:meals'), undo:!!localStorage.getItem('backup:undo') }));
+  await tab(page,'settings'); await page.click('#undoBtn'); await page.waitForTimeout(1200); await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});
+  const afterUndo = await page.evaluate(()=>({ meals:localStorage.getItem('user:meals'), bm:JSON.parse(localStorage.getItem('user:bookmarks')||'[]').length }));
+  check('v38 restore (replace) puts the backup’s meal plans in place of this device’s, after saying how many it holds; undo brings the device’s plans back',
+    /1 day of meal plans/.test(rsTxt) && afterRs.meals==='{"2027-01-05":{"l":"Kutia"}}' && afterRs.undo && afterUndo.meals==='{"2026-12-18":{"b":"Oats"},"2026-12-19":{"d":"Fish"}}' && afterUndo.bm===1 || console.log(rsTxt, afterRs, afterUndo));
+  fs.rmSync(bfile, {force:true});
+  await ctx.close();
+
+  // 16i. Everything a version 37 reader saved is still there, unchanged, after version 38 has opened and tidied up
+  const v37seed = { 'pref:lang':'par', 'pref:theme':'dark', 'pref:scale':'120', 'pref:gkEd':'pt', 'pref:todayHide':'["hymns"]', 'pref:reviewQuotes':'1',
+    'reader:pos':'{"b":43,"c":3,"v":16}', 'user:bookmarks':'[{"b":43,"c":3,"v":16,"s":"For God so loved","t":1}]', 'user:highlights':'[{"b":45,"c":8,"v":28,"s":"And we know","t":2}]',
+    'user:fastlog':'{"2026-12-01":"k","2026-12-02":"p"}', 'user:fastnotes':'{"2026-12-01":"Kept it"}', 'user:favQuotes':'["q001"]', 'user:prFav':'["psalm-50"]',
+    'user:prRecent':'[{"id":"psalm-50","t":5}]', 'reader:prPos':'{"psalm-50":{"k":"0.3","t":5}}', 'pref:prReader':'{"size":3,"lead":"relaxed"}', 'pref:prShortcuts':'["small-compline"]',
+    'user:commem':'{"living":[{"name":"Maria","note":""}],"departed":[{"name":"Ioann","note":"father"}]}' };
+  await open38(null, v37seed);
+  await page.waitForTimeout(5400);                                     // housekeeping runs five seconds after opening
+  const kept38 = await page.evaluate(s=>Object.keys(s).filter(k=>localStorage.getItem(k)!==s[k]), v37seed);
+  check('v38 every record and setting a v37 reader saved survives the update unchanged (settings, reading places, bookmarks, highlights, fasting notes, favourites, shortcuts, commemoration lists)',
+    kept38.length===0 || console.log('changed:', kept38));
+  await ctx.close();
+  check('v38: no script errors in any of the version 38 sessions', pageErrors.filter(e=>/^v38:/.test(e)).length===0 || console.log(pageErrors.filter(e=>/^v38:/.test(e))));
 
   await browser.close();
   await new Promise(r=>server.close(r));
@@ -1676,6 +2032,18 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const offRd = await page.evaluate(()=>({ en:document.querySelectorAll('#rdBody .vs .v').length, gk:document.querySelectorAll('#rdBody .vs .gk').length }));
   check('with no connection: the app opens, today’s saved readings show with an “offline” notice, the New Testament reads in both languages',
     offApp.tabs && offApp.reading===3 && offApp.banner && /^You’re offline\. Showing the copy of /.test(offApp.btxt) && offApp.chip && offRd.en===48 && offRd.gk===48);
+  // version 38: the calendar, the week planner and meal plans need no connection, and a plan made offline is kept
+  await page.click('.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
+  const offCal = await page.evaluate(()=>{ const t=new Date(), d=new Date(t.getFullYear(), t.getMonth(), t.getDate()+3); window.__selectDay(d);
+    return { cells:document.querySelectorAll('#calGrid .cd').length, lv:document.querySelectorAll('#calGrid .cd[class*="lv-"]').length, legend:document.querySelectorAll('#calLegend .lgi').length,
+      meal:!document.getElementById('mealBox').classList.contains('hidden'), k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }; });
+  await page.click('#mealHead'); await page.fill('#mealB','Porridge (planned offline)'); await page.click('#dpDate'); await page.waitForTimeout(500);
+  await page.reload({waitUntil:'domcontentloaded'}); await page.waitForSelector('.tabs',{timeout:8000}).catch(()=>{});
+  await page.click('.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
+  const offMeal = await page.evaluate(k=>{ const p=k.split('-'); window.__selectDay(new Date(+p[0],+p[1]-1,+p[2])); document.querySelector('#calSeg button[data-pane="week"]').click();
+    return { saved:(JSON.parse(localStorage.getItem('user:meals')||'{}')[k]||{}).b, week:[...document.querySelectorAll('#wkRows .wmeal')].map(x=>x.textContent).join('|'), rows:document.querySelectorAll('#wkRows .wrow').length }; }, offCal.k);
+  check('v38 with no connection: the month and the week work out every day’s fast on the device, and a meal plan made offline is kept after reopening',
+    offCal.cells===42 && offCal.lv===42 && offCal.legend===10 && offCal.meal && offMeal.saved==='Porridge (planned offline)' && /Porridge \(planned offline\)/.test(offMeal.week) && offMeal.rows===7 || console.log(offCal, offMeal));
   await ctx.close();
 
   if(haveV34){

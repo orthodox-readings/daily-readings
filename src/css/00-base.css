@@ -14,6 +14,11 @@
     --hl:#F6E9C4; --scrim:rgba(38,30,24,.42);
     --c-fast:#F4E6E6; --c-strict:#E2BEC4; --c-fish:#DCE7F1; --c-wine:#F1E4C6; --gk:#4E3A2E;
     --k-fast:#B07A80; --k-strict:#641E28; --k-fish:#3D6A8E; --k-wine:#A88536; --k-free:#5C8A63;
+    /* Fasting levels (version 38): a background for calendar cells and the Today box, and a strong colour for the
+       code badge (S, W, WO, C, F, D). The same pair is used for a level everywhere. */
+    --f-strict-bg:#E9CBCF; --f-strict:#641E28; --f-wine-bg:#EAD8E1; --f-wine:#74385A; --f-oil-bg:#F2E5C7; --f-oil:#7A5C1F;
+    --f-caviar-bg:#E7E8CF; --f-caviar:#5B5A20; --f-fish-bg:#DAE6F1; --f-fish:#2D5677; --f-meat-bg:#DEEBDA; --f-meat:#3E6946;
+    --f-free-bg:#F4EFE3; --f-free:#8C857A; --on-f:#FFFDF8;
     --shadow:0 1px 2px rgba(48,43,37,.04), 0 6px 20px rgba(48,43,37,.05);
     --serif:"Literata","Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"Times New Roman",serif;
     --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
@@ -28,6 +33,9 @@
       --hl:#4A3D1E; --scrim:rgba(0,0,0,.6);
       --c-fast:#36231F; --c-strict:#4D2129; --c-fish:#1E3140; --c-wine:#3A2F1A; --gk:#D9CCB6;
       --k-fast:#C99097; --k-strict:#E0A1A9; --k-fish:#8DB6D6; --k-wine:#D9B66B; --k-free:#8FBF97;
+      --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
+      --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
+      --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
       --shadow:0 1px 2px rgba(0,0,0,.3);
       color-scheme:dark;
     }
@@ -39,6 +47,9 @@
     --hl:#4A3D1E; --scrim:rgba(0,0,0,.6);
     --c-fast:#36231F; --c-strict:#4D2129; --c-fish:#1E3140; --c-wine:#3A2F1A; --gk:#D9CCB6;
     --k-fast:#C99097; --k-strict:#E0A1A9; --k-fish:#8DB6D6; --k-wine:#D9B66B; --k-free:#8FBF97;
+    --f-strict-bg:#52242C; --f-strict:#F2BCC3; --f-wine-bg:#47293C; --f-wine:#E8B9D3; --f-oil-bg:#3F321A; --f-oil:#E8C780;
+    --f-caviar-bg:#37381E; --f-caviar:#D8D78F; --f-fish-bg:#1F3445; --f-fish:#A6CAE8; --f-meat-bg:#243624; --f-meat:#A7D3AE;
+    --f-free-bg:#29221E; --f-free:#8E857A; --on-f:#1A1513;
     --shadow:0 1px 2px rgba(0,0,0,.3);
     color-scheme:dark;
   }
@@ -59,3 +70,15 @@
   .shell{max-width:680px;margin:0 auto;
     padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 
+
+  /* ---------- fasting levels: one colour and one code per level, everywhere (version 38) ---------- */
+  .lv-strict{--fb:var(--f-strict-bg);--fk:var(--f-strict)} .lv-wine{--fb:var(--f-wine-bg);--fk:var(--f-wine)}
+  .lv-oil{--fb:var(--f-oil-bg);--fk:var(--f-oil)} .lv-caviar{--fb:var(--f-caviar-bg);--fk:var(--f-caviar)}
+  .lv-fish{--fb:var(--f-fish-bg);--fk:var(--f-fish)} .lv-meat{--fb:var(--f-meat-bg);--fk:var(--f-meat)}
+  .lv-free{--fb:var(--f-free-bg);--fk:var(--f-free)}
+  .fbadge{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:22px;padding:0 6px;border-radius:7px;
+    font:700 .7rem/1 var(--sans);letter-spacing:.02em;color:var(--on-f);background:var(--fk,var(--f-free));flex:none;font-variant-numeric:tabular-nums}
+  .fbadge.lv-free{background:transparent;color:var(--muted2);box-shadow:inset 0 0 0 1.5px var(--line)}
+  /* a day with no fast has no code: its badge is left out where it would look like an empty box */
+  .fastbox .fbadge.lv-free,.dpfast .fbadge.lv-free,.mrule .fbadge.lv-free,.mps .fbadge.lv-free{display:none}
+  .wrow .sw.lv-free{visibility:hidden}

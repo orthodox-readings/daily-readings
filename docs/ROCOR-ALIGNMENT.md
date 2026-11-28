@@ -1,7 +1,8 @@
-# ROCOR alignment — what the app follows, and why (version 36; unchanged in version 37)
+# ROCOR alignment — what the app follows, and why (version 36; unchanged in versions 37 and 38)
 
 The full discrepancy report (sources, every difference found, open questions) was delivered with version 36.
-Version 37 (the prayer book) changes none of these rules. The day's readings and saints still come from
+Version 37 (the prayer book) and version 38 (the fast in plain words, the week planner and meal plans) change none
+of these rules. The day's readings and saints still come from
 orthocal.info, whose Slavic data follows the OCA's calendar: that dependency remains, corrected only where listed
 below.
 This file is the maintainer's summary. Rules live in `src/js/20-engines.js` (fasting, colours, seasons) and
@@ -55,3 +56,23 @@ This file is the maintainer's summary. Rules live in `src/js/20-engines.js` (fas
    instruction, followed) or fish (orthocal).
 5. Liturgical colours: the ANZ diocese has published no colour guide; the GB handbook is followed.
 6. The six earlier parish-supplement commemorations remain to be confirmed.
+
+## Version 38: the fast in words
+
+`fastInfo()` (in `src/js/20-engines.js`) describes the result of `fastRule()`; it decides nothing. Every screen,
+shared copy and print uses it, so a day reads the same everywhere.
+
+| Engine level | Words | Code | Notes |
+|---|---|---|---|
+| `strict` | Strict fast — no meat, dairy, eggs, fish, wine or oil | S | The engine does not tell dry eating (xerophagy) from cooked food without oil; neither does the wording |
+| `wine` | Wine permitted, without oil | W | Great Saturday |
+| `oil` | Wine and oil permitted | WO | |
+| `caviar` | Caviar, wine and oil permitted | C | Lazarus Saturday |
+| `fish` | Fish, wine and oil permitted | F | |
+| `meat` | Cheesefare — no meat; dairy, eggs and fish permitted | D | Cheesefare week |
+| `free` | No fast · Fast-free (in the fast-free weeks and feasts) | — | |
+
+The reason line is built only from the engine's own `why`: a feast or saint ("for St Nicholas the Wonderworker"),
+the weekend or Tuesday and Thursday ("eased at the weekend"), an appointed day ("Great Saturday"), or a single fast
+day ("kept as a fast day"). The week's "Feasts and exceptions" lists great feasts, allowances given for a feast or
+saint or an appointed day, single fast days, and fast-free Wednesdays and Fridays.

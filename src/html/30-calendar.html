@@ -1,4 +1,6 @@
     <!-- ======================= CALENDAR ======================= -->
+    <!-- Version 38: month and week views show the Church's general fasting rule from the one ROCOR engine (fastInfo), in
+         words, colour and a short code; the week view is a planner with optional meal plans kept on this device. -->
     <section class="view" id="view-calendar" hidden>
       <h2 class="vtitle">Calendar</h2>
       <div class="seg wide" id="calSeg" role="group" aria-label="Calendar view">
@@ -12,13 +14,13 @@
           <button id="calNext" class="hbtn" aria-label="Next month">›</button>
         </div>
         <div class="calgrid" id="calGrid"></div>
-        <div class="callegend" id="calLegend">
-          <span><i class="lg cat-fast"></i>Fast</span>
-          <span><i class="lg cat-strict"></i>Strict fast</span>
-          <span><i class="lg cat-fish"></i>Fish allowed</span>
-          <span><i class="lg cat-wine"></i>Wine &amp; oil</span>
-          <span>✚ Great feast</span>
-        </div>
+        <div class="callegend" id="calLegend"></div>
+        <div class="pacts"><button class="btn ghost" id="monthShare"><svg class="i"><use href="#i-share"/></svg>Share or print this month</button></div>
+      </section>
+
+      <section class="card" id="fastPeriods">
+        <p class="eyebrow">Fasting periods ahead</p>
+        <div id="fpList"></div>
       </section>
 
       <section class="card hidden" id="calWeekPane">
@@ -27,7 +29,12 @@
           <span class="mid"><span class="caltitle" id="wkTitle">Week</span></span>
           <button id="wkNext" class="hbtn" aria-label="Next week">›</button>
         </div>
+        <div class="wksum" id="wkSum"></div>
         <div id="wkRows"></div>
+        <div class="wkfoot">
+          <div class="srow" id="wkMealsRow"><span class="sl">Show my meal plans<small>Breakfast, lunch and dinner under each day</small></span><button class="switch" id="wkMealsSw" role="switch" aria-checked="true" aria-label="Show my meal plans in the week"><span></span></button></div>
+          <div class="pacts"><button class="btn ghost" id="weekShare"><svg class="i"><use href="#i-share"/></svg>Share or print this week</button></div>
+        </div>
       </section>
 
       <section class="card hidden" id="calYearPane">
@@ -43,12 +50,35 @@
       <section class="card dp" id="dayPanel">
         <h3 id="dpDate">—</h3>
         <p class="sub" id="dpSub"></p>
-        <p class="eyebrow k2">Fasting · the Church’s rule (ROCOR)</p>
-        <span class="pill" id="dpPill">—</span>
+        <p class="eyebrow k2">Fasting · the Church’s general rule (ROCOR)</p>
+        <div class="dpfast"><span class="fbadge lv-free" id="dpCode" aria-hidden="true"></span><span class="dpl"><b id="dpPill">—</b><small id="dpWhy"></small></span></div>
         <p class="feast hidden" id="dpFeast"></p>
         <div class="acts"><button class="btn" id="dpOpen">Open this day’s readings</button></div>
+
+        <!-- Meal plan: planning ahead, for today and the days to come (not the record below) -->
+        <div class="meal" id="mealBox">
+          <button class="mhead" id="mealHead" aria-expanded="false" aria-controls="mealBody">
+            <svg class="i"><use href="#i-meal"/></svg><span class="mtl"><b>Meal plan</b><small id="mealStat">Nothing planned</small></span><span class="chev">▼</span>
+          </button>
+          <div class="mbody hidden" id="mealBody">
+            <p class="mrule" id="mealRule"></p>
+            <label class="mlab" for="mealB">Breakfast</label><input class="minp" id="mealB" data-f="b" maxlength="200" autocomplete="off" enterkeyhint="next">
+            <label class="mlab" for="mealL">Lunch</label><input class="minp" id="mealL" data-f="l" maxlength="200" autocomplete="off" enterkeyhint="next">
+            <label class="mlab" for="mealD">Dinner</label><input class="minp" id="mealD" data-f="d" maxlength="200" autocomplete="off" enterkeyhint="next">
+            <label class="mlab" for="mealN">Notes</label><textarea class="minp" id="mealN" data-f="n" maxlength="500" rows="2"></textarea>
+            <div class="macts">
+              <button class="btn soft" id="mealCopy"><svg class="i"><use href="#i-copy"/></svg>Copy to another day</button>
+              <button class="btn soft" id="mealRepeat"><svg class="i"><use href="#i-cal"/></svg>Repeat on other days</button>
+              <button class="btn ghost" id="mealClear">Clear this plan</button>
+            </div>
+            <p class="note" id="mealPriv">Your plan stays on this device. The app shows the day’s general rule beside it but does not check what you plan to eat.</p>
+          </div>
+        </div>
+
+        <!-- The record of a fast that has been kept: on the day or afterwards -->
         <div class="journal hidden" id="dpJournal">
           <p class="eyebrow">My fasting note</p>
+          <p class="note" style="margin:4px 0 0">A private record of the day itself, kept on this device.</p>
           <div class="seg" id="logSeg" role="group" aria-label="My fasting note for this day">
             <button data-log="k">Kept</button><button data-log="p">In part</button><button data-log="">No note</button>
           </div>
@@ -64,7 +94,6 @@
           <div class="prog" role="img" id="seasonProg" aria-label="How far through the fasting season"><i id="seasonBar" style="width:0%"></i></div>
         </div>
         <p class="fsum" id="logSum"></p>
-        <p class="note" style="margin:12px 0 0">The colours show the Church’s fasting rule as set by the Typikon and kept in ROCOR, with the allowances for great feasts and ranked saints. It is the general norm: it does not apply in the same way to everyone, and a parish may keep a feast with greater solemnity. Personal fasting should be guided by your spiritual father, taking account of health and circumstances. Your notes stay on this device and are seen by no one else.</p>
+        <p class="note" style="margin:12px 0 0">The colours and codes show the Church’s fasting rule as set by the Typikon and kept in ROCOR, with the allowances for great feasts and ranked saints. A strict fast may mean food without oil or dry food (xerophagy), as the day and your parish require; the app does not tell these apart. It is the general norm: it does not apply in the same way to everyone, and a parish may keep a feast with greater solemnity. Personal fasting should be guided by your spiritual father, taking account of health and circumstances. Your notes and meal plans stay on this device and are seen by no one else.</p>
       </section>
     </section>
-

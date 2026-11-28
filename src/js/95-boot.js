@@ -76,6 +76,14 @@
   window.__isMemorialOnly = isMemorialOnly;
   window.__fastRule = fastRule;
   window.__dayRule = dayRule;
+  window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine
+  window.__fastContext = fastContext;
+  window.__fastLine = fastLine;
+  window.__FAST_CAT = FAST_CAT;
+  window.__fastPeriods = fastPeriods;
+  window.__schedText = function(kind, meals){ return schedText(kind, !!meals); };
+  window.__schedImage = function(kind, meals){ return schedImage(kind, !!meals); };
+  window.__mealsAll = mealsAll;
   window.__seasonOf = seasonOf;
   window.__azbykaURL = azbykaURL;
   window.__prologueURL = prologueURL;

@@ -1,5 +1,6 @@
     <!-- ======================= TODAY ======================= -->
-    <!-- Order (brief §3): A date & season · B daily reading · C Wisdom of the Fathers · D what the reader chose to add -->
+    <!-- Order (version 38): dates · season and feast · fasting · Epistle · Gospel · other readings · saints · Wisdom of the
+         Fathers · prayers, hymns and resources -->
     <section class="view" id="view-today">
       <div class="install hidden" id="installBanner">
         <span class="itxt" id="installTxt">Keep Daily Readings with you — add it to your home screen.</span>
@@ -7,7 +8,8 @@
         <button class="ix" id="installNo" aria-label="Dismiss">✕</button>
       </div>
 
-      <!-- A. Liturgical date and season -->
+      <!-- 1–3. The dates, the season and feast, and the fast: one compact card, so that the Epistle and Gospel follow
+           within the first screen on a phone (version 38) -->
       <section class="card day" id="dayCard">
         <div class="dayNav">
           <button id="prev" class="hbtn" aria-label="Previous day">‹</button>
@@ -17,27 +19,26 @@
           </div>
           <button id="next" class="hbtn" aria-label="Next day">›</button>
         </div>
+        <div class="dseason" id="seasonRow">
+          <span id="tdSeason">—</span><span class="dsub"><span id="tdSeasonSub"></span><span class="litwrap hidden" id="litRow"><span class="litsep" aria-hidden="true"> · </span><span class="litdot" id="litDot" aria-hidden="true"></span><span class="vh">Liturgical colour: </span><span id="litText"></span></span></span>
+        </div>
         <p class="summary" id="summary"></p>
-        <div class="dayMeta">
-          <div class="mrow" id="seasonRow">
-            <span class="dot seasondot" id="tdSeasonDot"></span>
-            <span class="x"><span class="k">Season</span><span id="tdSeason">—</span><small class="sub" id="tdSeasonSub"></small></span>
-          </div>
-          <div class="mrow faststrip hidden" id="fastWrap">
-            <span class="dot" id="fastDot"></span>
-            <span class="x"><span class="k" id="fastKey">Fasting</span><span id="fastText">—</span><span id="fastDay"></span><span id="fastExc"></span><small class="sub hidden" id="fastSrc"></small></span>
-          </div>
-          <div class="mrow hidden" id="litRow">
-            <span class="dot litdot" id="litDot"></span>
-            <span class="x"><span class="k">Liturgical colour</span><span id="litText"></span></span>
-          </div>
-          <div class="mrow" id="trackerRow" data-sec="tracker"><span class="x tracker" id="tracker"></span></div>
+        <div class="fastbox lv-free hidden" id="fastWrap" data-lv="free" data-cat="free">
+          <span class="fbadge lv-free" id="fastDot" aria-hidden="true"></span>
+          <span class="x">
+            <span class="fhead"><span class="k" id="fastKey">Fasting</span><button class="fweek" id="fastWeek">This week ›</button></span>
+            <span id="fastText">—</span><span id="fastDay"></span>
+            <small class="fsub" id="fastExc"></small>
+            <small class="fsub hidden" id="fastSrc"></small>
+          </span>
         </div>
-        <div class="dayActs">
-          <button id="today" class="btn hidden">Return to today</button>
-          <button id="calBtn" class="btn ghost"><svg class="i"><use href="#i-cal"/></svg>Calendar</button>
-          <button id="shareBtn" class="btn ghost"><svg class="i"><use href="#i-share"/></svg>Share</button>
+        <p class="fgen" id="fastNote"></p>
+        <div class="dfoot">
+          <div class="tracker" id="trackerRow" data-sec="tracker"><span id="tracker"></span></div>
+          <button id="calBtn" class="ibtn" aria-label="Open the calendar" title="Calendar"><svg class="i"><use href="#i-cal"/></svg></button>
+          <button id="shareBtn" class="ibtn" aria-label="Share this day" title="Share"><svg class="i"><use href="#i-share"/></svg></button>
         </div>
+        <button id="today" class="btn soft todaybtn hidden">Return to today</button>
       </section>
       <input type="date" id="datePick" class="vh" tabindex="-1" aria-hidden="true">
 
@@ -46,20 +47,17 @@
       <div id="loading" class="loading"><div class="spin"></div>Loading the day’s readings…</div>
 
       <div id="content" class="hidden">
-        <!-- B. Daily reading: morning prayers → Epistle → Gospel → saints → hymns → evening prayers -->
-        <div class="sechead" id="scriptureHead"><p class="eyebrow">Daily Reading</p><button class="linkbtn hidden" id="openAllBtn">Open all</button>
-          <span class="seg sm" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
-        </div>
-
-        <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
-          <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-          <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
-        </button>
-
-        <div class="rctl hidden" id="readingsCtl">
-          <span class="seg" id="langSeg" role="group" aria-label="Language">
-            <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
+        <!-- 4–5. The Epistle and Gospel of the Liturgy, then 6. the other readings (closed), 7. saints, 8. a saying of the Fathers,
+             9. prayers, hymns and resources — in the order the reader chooses (Customise Today). -->
+        <div class="rhead" id="scriptureHead">
+          <h2 class="vh">Daily reading</h2>
+          <span class="rctl hidden" id="readingsCtl">
+            <span class="seg" id="langSeg" role="group" aria-label="Language">
+              <button data-lang="en">English</button><button data-lang="par">Parallel</button><button data-lang="grc">Greek</button>
+            </span>
           </span>
+          <span class="seg sm" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+          <button class="linkbtn hidden" id="openAllBtn">Open all</button>
         </div>
         <div id="readings"></div>
         <p class="note rocornote hidden" id="rocorNote"></p>
@@ -89,22 +87,6 @@
           </div>
         </section>
 
-        <a class="card erow" id="tdHymns" data-sec="hymns" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
-          <span class="licon"><svg class="i"><use href="#i-note"/></svg></span>
-          <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar — the one Jordanville shows on its website · opens for this date</small></span><span class="larr">›</span>
-        </a>
-
-        <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
-          <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
-          <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
-        </button>
-        <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
-          <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-          <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
-        </button>
-        <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
-
-        <!-- C. Wisdom of the Fathers -->
         <section class="card quote hidden" id="quoteCard" data-sec="wisdom">
           <div class="qhead">
             <p class="eyebrow">Wisdom of the Fathers</p>
@@ -118,16 +100,46 @@
           <p class="qstatus hidden" id="quoteStatus">Source awaiting review</p>
         </section>
 
-        <!-- D. Further sections the reader can show or hide (Customise Today) -->
-        <section class="card hidden" id="notesCard" data-sec="notes">
-          <p class="eyebrow">Service Notes</p>
-          <div id="notesText"></div>
-        </section>
-
-        <button class="card lrow first" id="toPrayer" data-sec="more" style="padding:14px 18px">
-          <span class="licon"><svg class="i"><use href="#i-book"/></svg></span>
-          <span class="ltxt">More for this day<small>St Theophan, the Prologue of Ohrid, service texts</small></span><span class="larr">›</span>
-        </button>
+        <!-- 9. Prayers, hymns and resources. Each group can be turned off or moved (Customise Today); the prayers can be
+             placed above the readings instead. -->
+        <div class="sechead supphead" id="suppHead"><p class="eyebrow">Prayers and resources</p></div>
+        <div class="tdsupp" id="tdSupp">
+          <div class="sgrp" data-grp="prayers">
+            <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
+              <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+              <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
+            </button>
+            <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
+              <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
+              <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
+            </button>
+            <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
+              <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+              <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
+            </button>
+          </div>
+          <div class="sgrp" data-grp="shortcuts">
+            <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
+          </div>
+          <div class="sgrp" data-grp="hymns">
+            <a class="card erow" id="tdHymns" data-sec="hymns" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+              <span class="licon"><svg class="i"><use href="#i-note"/></svg></span>
+              <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar — the one Jordanville shows on its website · opens for this date</small></span><span class="larr">›</span>
+            </a>
+          </div>
+          <div class="sgrp" data-grp="notes">
+            <section class="card hidden" id="notesCard" data-sec="notes">
+              <p class="eyebrow">Service Notes</p>
+              <div id="notesText"></div>
+            </section>
+          </div>
+          <div class="sgrp" data-grp="more">
+            <button class="card lrow first" id="toPrayer" data-sec="more" style="padding:14px 18px">
+              <span class="licon"><svg class="i"><use href="#i-book"/></svg></span>
+              <span class="ltxt">More for this day<small>St Theophan, the Prologue of Ohrid, service texts</small></span><span class="larr">›</span>
+            </button>
+          </div>
+        </div>
         <div class="custrow"><button class="linkbtn" id="customiseBtn">Customise Today</button></div>
       </div>
     </section>

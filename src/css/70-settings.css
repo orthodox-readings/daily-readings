@@ -60,3 +60,12 @@
   .srow .sval{font:600 .9rem/1.3 var(--sans);color:var(--gold-ink);text-align:right;max-width:46%}
   @media (max-width:420px){ .srow .sval{max-width:none;text-align:left;flex-basis:100%} }
   .about .srcitem .sline a{overflow-wrap:anywhere}
+  /* Customise Today (version 38): grouped switches; prayers and resources can be moved up and down */
+  .custh{margin:16px 0 2px} #custList .custh:first-child{margin-top:4px}
+  .custn{margin:0 0 4px}
+  .custh + .srow,.custn + .srow{border-top:0}
+  .ordrow{flex-wrap:nowrap}
+  .ordrow .sl{min-width:0}
+  .ordbtns{display:flex;gap:4px;flex:none}
+  .ordbtn{width:34px;height:34px;border-radius:10px;background:var(--tint);color:var(--ink);font-size:1rem;line-height:1}
+  .ordbtn:disabled{opacity:.35;cursor:default}

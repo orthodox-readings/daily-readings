@@ -34,9 +34,9 @@ def sub_once(text, old, new, what):
 
 html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
 html = sub_once(html, "<title>Daily Readings</title>", "<title>Daily Readings (Preview)</title>", "title")
-html = sub_once(html, '<p class="s">Your daily spiritual companion.</p>\n    </div>',
-                '<p class="s">Your daily spiritual companion.</p>\n    </div><span class="preview" title="Development version for review">Preview</span>',
-                "header subtitle")
+html = sub_once(html, '<p class="t">Daily Readings</p>\n    </div>',
+                '<p class="t">Daily Readings</p>\n    </div><span class="preview" title="Development version for review">Preview</span>',
+                "header title")
 html = sub_once(html, 'var CACHE_PREFIX = "orthodox-readings-";', 'var CACHE_PREFIX = "dr-preview-";', "page cache prefix")
 html = sub_once(html, 'var STORE_NS = "";', 'var STORE_NS = "dr-preview:";', "page storage prefix")
 REPAIR = r'''<script>

@@ -82,3 +82,5 @@
   .about .limits{margin:0 0 10px;padding-left:18px;font-size:.84rem;line-height:1.5;color:var(--muted2)}
   .about .limits li{margin:0 0 4px}
   .about .ver{font-size:.78rem;color:var(--muted2);margin:12px 0 0}
+  .about p a,.about #reportLink{overflow-wrap:anywhere}
+  .about .ver span{display:block;overflow-wrap:anywhere}

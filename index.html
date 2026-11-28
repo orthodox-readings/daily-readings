@@ -627,6 +627,8 @@
   .about .limits{margin:0 0 10px;padding-left:18px;font-size:.84rem;line-height:1.5;color:var(--muted2)}
   .about .limits li{margin:0 0 4px}
   .about .ver{font-size:.78rem;color:var(--muted2);margin:12px 0 0}
+  .about p a,.about #reportLink{overflow-wrap:anywhere}
+  .about .ver span{display:block;overflow-wrap:anywhere}
   /* ---------- Prayer book: the library ---------- */
   .prhome,.prpagebox{display:flex;flex-direction:column;gap:14px}
   .prcont{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;width:100%}
@@ -1040,9 +1042,9 @@
                 <span class="ltxt">Other resources for this day<small>St Theophan, the Prologue of Ohrid, service texts</small></span><span class="larr">›</span>
               </button>
             </div>
-            <div class="custrow"><button class="linkbtn" id="customiseBtn">Customise Today</button></div>
           </div>
         </section>
+        <div class="custrow"><button class="linkbtn" id="customiseBtn">Customise Today</button></div>
       </div>
     </section>
 
@@ -1547,7 +1549,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "571095ff21", APP_EDITION = "public";
+  var APP_VERSION = "39", APP_BUILD = "a1beaa958e", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -3404,7 +3406,7 @@
   // ----- copying a plan to another day, or repeating it on several -----
   // Each day in the picker shows its general fasting rule (colour, code and, once chosen, in words), so the reader can
   // see where a plan may not suit the day. The plan itself is copied exactly as it is.
-  var MP={mode:"copy", src:"", month:null, sel:[], conflict:"replace"};
+  var MP={mode:"copy", src:"", month:null, sel:[], conflict:"keep"};
   function openMealPick(mode){
     saveMealNow();
     var k=isoKey(calSel); if(!mealOf(k)) return;
@@ -4547,7 +4549,7 @@
     var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href", PR_ICON[name]||"#i-book"); s.appendChild(u); return s; }
   function prLicon(name){ var s=mk("span","licon"); s.appendChild(prIconUse(name)); return s; }
   function prStatusText(e){
-    if(e.status==="included") return PR.present[e.id] ? "In the app · saved for offline use" : "In the app";
+    if(e.status==="included") return PR.present[e.id] ? "In the app · saved on this device" : "In the app";
     if(e.status==="external") return "Online · "+(e.links && e.links[0] ? e.links[0].by : "another website");
     if(e.status==="tool"){ var n=cmCount(); return n ? plural(n,"name")+" · on this phone only" : "Kept on this phone only"; }
     return "Awaiting permission";

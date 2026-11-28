@@ -93,7 +93,7 @@
   // ----- copying a plan to another day, or repeating it on several -----
   // Each day in the picker shows its general fasting rule (colour, code and, once chosen, in words), so the reader can
   // see where a plan may not suit the day. The plan itself is copied exactly as it is.
-  var MP={mode:"copy", src:"", month:null, sel:[], conflict:"replace"};
+  var MP={mode:"copy", src:"", month:null, sel:[], conflict:"keep"};
   function openMealPick(mode){
     saveMealNow();
     var k=isoKey(calSel); if(!mealOf(k)) return;

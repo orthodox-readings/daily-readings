@@ -149,7 +149,7 @@
     var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href", PR_ICON[name]||"#i-book"); s.appendChild(u); return s; }
   function prLicon(name){ var s=mk("span","licon"); s.appendChild(prIconUse(name)); return s; }
   function prStatusText(e){
-    if(e.status==="included") return PR.present[e.id] ? "In the app · saved for offline use" : "In the app";
+    if(e.status==="included") return PR.present[e.id] ? "In the app · saved on this device" : "In the app";
     if(e.status==="external") return "Online · "+(e.links && e.links[0] ? e.links[0].by : "another website");
     if(e.status==="tool"){ var n=cmCount(); return n ? plural(n,"name")+" · on this phone only" : "Kept on this phone only"; }
     return "Awaiting permission";

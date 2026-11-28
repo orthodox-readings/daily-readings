@@ -86,7 +86,33 @@ async function mockApi(target, data){
 const results = [];
 function check(name, cond){ results.push((cond?'PASS':'FAIL')+' — '+name); }
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
-async function tab(page, name){ await page.click(`.tab[data-tab="${name}"]`); await page.waitForTimeout(150); }
+// Version 39 keeps secondary controls closed until wanted (More for today, reading options, the fast's details, the
+// reader's menu, Settings groups). Before a click, whatever holds the target is opened as a reader would open it.
+async function reveal(page, sel){
+  if(typeof sel!=='string') return;
+  await page.evaluate(sel=>{
+    let e=null; try{ e=document.querySelector(sel); }catch(x){ return; }
+    if(!e) return;
+    const isHidden=n=>n.classList && n.classList.contains('hidden');
+    for(let n=e; n && n!==document.body; n=n.parentElement){
+      if(n.tagName==='DETAILS' && !n.open && !(n.contains(e) && e.tagName==='SUMMARY' && e.parentElement===n)) n.open=true;
+      if(n.id==='tdSupp' && isHidden(n)) document.getElementById('tdMoreHead').click();
+      if(n.id==='readOpts' && isHidden(n)) document.getElementById('readOptBtn').click();
+      if(n.id==='fastMore' && isHidden(n)) document.getElementById('fastInfoBtn').click();
+      if(n.id==='rdMenu' && isHidden(n)) document.getElementById('rdMenuBtn').click();
+    }
+  }, sel).catch(()=>{});
+}
+// Settings groups are closed until opened. A test that goes to Settings first records how the groups were found
+// (checked in section 4), then opens them all, as a reader opens the one they need.
+const openSetGroups = page => page.evaluate(()=>{ const g=[...document.querySelectorAll('#view-settings details.setgrp')];
+  if(!window.__setgrpAtOpen) window.__setgrpAtOpen = g.map(d=>d.id+(d.open?'+':'-')).join(','); g.forEach(d=>d.open=true); }).catch(()=>{});
+async function clk(page, sel, opts){
+  await reveal(page, sel); const r = await page.click(sel, opts);
+  if(sel==='#setBtn' || sel==='.tab[data-tab="settings"]') await openSetGroups(page);
+  return r;
+}
+async function tab(page, name){ await clk(page, `.tab[data-tab="${name}"]`); await page.waitForTimeout(150); }
 async function visibleView(page){ return page.evaluate(()=>['today','calendar','scripture','prayer','settings'].find(t=>!document.getElementById('view-'+t).hidden)); }
 async function setDate(page, iso){
   // jump the Today view to a date (as the calendar's "Open this day" does)
@@ -141,7 +167,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       card: cs(document.querySelector('.card')).backgroundColor,
       ink: cs(document.body).color,
       tokens: ['--burg','--gold','--bg','--card','--ink','--line'].map(t=>root.getPropertyValue(t).trim().toUpperCase()).join(','),
-      title: document.querySelector('.brand .t').textContent, sub: document.querySelector('.brand .s').textContent,
+      title: document.querySelector('.brand .t').textContent, sub: !!document.querySelector('.brand .s'), topH: document.querySelector('.top').getBoundingClientRect().height,
       cross: !!document.querySelector('.top .cross svg use[href="#i-cross"]'),
       serif: cs(document.querySelector('.qtext')).fontFamily, sans: cs(document.querySelector('.tab')).fontFamily,
       radius: cs(document.querySelector('.card')).borderTopLeftRadius
@@ -149,7 +175,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   });
   check('palette: warm ivory ground, white cards, primary text #302B25', design.bg==='rgb(250, 247, 239)' && design.card==='rgb(255, 255, 255)' && design.ink==='rgb(48, 43, 37)');
   check('palette tokens as briefed (burgundy, gold, ivory, card, text, borders)', design.tokens==='#641E28,#C5A46D,#FAF7EF,#FFFFFF,#302B25,#E5DFD4');
-  check('header: cross, "Daily Readings", "Your daily spiritual companion."', design.cross && design.title==='Daily Readings' && design.sub==='Your daily spiritual companion.');
+  check('v39 header: compact — the cross and "Daily Readings", no subtitle, no taller than 60 px', design.cross && design.title==='Daily Readings' && !design.sub && design.topH<=60 || console.log(design));
   check('serif for Scripture and sayings, sans-serif for the interface', /Literata/.test(design.serif) && !/Literata/.test(design.sans));
   check('softly rounded cards (16px)', design.radius==='16px');
   const crossDraw = await page.evaluate(()=>document.querySelector('#i-cross path').getAttribute('d'));
@@ -194,7 +220,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.waitForFunction(()=>/19 August 2026/.test(document.getElementById('date').textContent),{timeout:5000});
   const litRow = await page.evaluate(()=>({ shown:!document.getElementById('litRow').classList.contains('hidden'), text:document.getElementById('litText').textContent }));
   check('Transfiguration shows the liturgical colour indicator: White', litRow.shown && litRow.text==='White');
-  await page.click('#today'); await page.waitForTimeout(300);
+  await clk(page, '#today'); await page.waitForTimeout(300);
 
   // --- A. the day card: dates, season, fast ---
   const osExp = jd.getDate()+' '+MONTHS[jd.getMonth()]+', Old Style';
@@ -215,7 +241,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('fasting (v38): today’s ROCOR rule in plain words with its code and colour, the reason beneath; the source calendar’s allowance shown only where it differs',
     fast.key==='Fasting' && fast.txt===fast.fi.label && fast.badge===fast.fi.code && fast.lv===fast.r.lv && fast.cat===fast.r.cat &&
     fast.exc===[fast.fi.excl, fast.fi.ctx].filter(Boolean).join(' · ') &&
-    (fast.r.lv==='oil' ? !fast.srcShown : (fast.srcShown && /orthocal\.info, which follows the OCA’s calendar, gives: Apostles Fast — wine and oil allowed/.test(fast.src))));
+    (fast.r.lv==='oil' ? !fast.srcShown : (fast.srcShown && /orthocal\.info, which follows the OCA’s calendar\) gives: Apostles Fast — wine and oil allowed/.test(fast.src))));
   check('fasting (v38): a discreet note that this is the Church’s general rule, and that one’s own rule follows one’s spiritual father',
     /general rule \(Typikon, as kept in ROCOR\)/.test(fast.note) && /spiritual father/.test(fast.note));
   const seasonDom = await page.evaluate(()=>{ const s=window.__liturgicalSeason(new Date());
@@ -262,11 +288,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
 
   // --- order of the Today screen (v38: dates, season and feast, fast · Epistle, Gospel · other readings · saints · Wisdom · prayers and resources) ---
   const order = await page.evaluate(()=>{
-    const seq=['#dayCard','#readings','#otherCard','#commemCard','#quoteCard','#tdMorning','#tdEvening','#tdHymns','#toPrayer','#customiseBtn'];
+    const seq=['#dayCard','#readings','#commemCard','#quoteCard','#tdMore','#otherCard','#tdMorning','#tdEvening','#tdHymns','#toPrayer','#customiseBtn'];
     const before=(a,b)=>!!(document.querySelector(a).compareDocumentPosition(document.querySelector(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
     return seq.every((s,i)=>i===0 || before(seq[i-1], s)) && !!document.querySelector('#commemCard #livesCard');
   });
-  check('Today order (v38): date card → Epistle & Gospel → other readings → Saints (with Lives) → Wisdom → Morning & Evening Prayers → hymns → more', order===true);
+  check('v39 Today order: date card → Epistle & Gospel → Saints (with Lives) → Wisdom → More for today (other readings, Morning & Evening Prayers, hymns, resources)', order===true);
   const links = await page.evaluate(()=>({ m:document.getElementById('tdMorning').getAttribute('data-pr'), e:document.getElementById('tdEvening').getAttribute('data-pr'),
     tag:document.getElementById('tdMorning').tagName, ms:document.getElementById('tdMorningSub').textContent,
     h:document.getElementById('tdHymns').getAttribute('href'), tgt:document.getElementById('tdHymns').getAttribute('target') }));
@@ -306,14 +332,14 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   });
   check('long saying folds with read-more; short saying never folds', clampProbe.clamped1 && clampProbe.expanded && clampProbe.short1);
   check('an unverified saying is never shown by default (the card hides rather than show one)', clampProbe.hiddenWhenOnlyReview);
-  await page.click('#quoteFav'); await page.waitForTimeout(100);
+  await clk(page, '#quoteFav'); await page.waitForTimeout(100);
   const fav1 = await page.evaluate(()=>({ store:JSON.parse(localStorage.getItem('user:favQuotes')||'[]'), pressed:document.getElementById('quoteFav').getAttribute('aria-pressed') }));
   check('heart saves the saying to your favourites, on this device', fav1.store.length===1 && fav1.store[0]===expQ.id && fav1.pressed==='true');
   await tab(page,'prayer');
   const favSub = await page.textContent('#savedQuotesSub');
-  await page.click('#savedQuotesLink');
+  await clk(page, '#savedQuotesLink');
   const favRows = await page.$$eval('#savedQuotesBody .sqrow', n=>n.map(x=>x.textContent));
-  await page.click('#savedQuotesBody .sqrow .linkbtn:nth-child(3)');     // Remove
+  await clk(page, '#savedQuotesBody .sqrow .linkbtn:nth-child(3)');     // Remove
   const favAfter = await page.evaluate(()=>({ rows:document.querySelectorAll('#savedQuotesBody .sqrow').length, store:JSON.parse(localStorage.getItem('user:favQuotes')||'[]').length }));
   await page.goBack(); await page.waitForTimeout(200); await page.goBack(); await page.waitForTimeout(200);
   check('saved sayings listed in the Prayer tab with their sources; removing one works', /1 saying saved/.test(favSub) && favRows.length===1 && favRows[0].indexOf(expQ.q.slice(0,30))>-1 && favRows[0].indexOf(expQ.work)>-1 && favAfter.rows===0 && favAfter.store===0);
@@ -335,30 +361,30 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     otherShown:!document.getElementById('otherCard').classList.contains('hidden'), otherOpen:document.getElementById('otherCard').classList.contains('open'),
     count:document.getElementById('otherCount').textContent }));
   check('the Liturgy Epistle and Gospel stand first; the other readings are folded below them', split.main.join('|')==='Epistle|Gospel — Apostles' && split.prim===2 && split.other===1 && split.otherShown && !split.otherOpen && split.count==='1');
-  await page.click('#otherHead');
+  await clk(page, '#otherHead');
   const otherOpen = await page.evaluate(()=>getComputedStyle(document.getElementById('otherReadings')).display!=='none' && document.getElementById('otherHead').getAttribute('aria-expanded')==='true');
-  await page.click('#otherHead');
+  await clk(page, '#otherHead');
   check('“Other readings today” opens on a tap', otherOpen);
   const readingsClosed = await page.$$eval('#readings .reading .body', ns=>ns.every(n=>getComputedStyle(n).display==='none'));
-  await page.click('#readings .reading .head');
+  await clk(page, '#readings .reading .head');
   const firstOpen = await page.$eval('#readings .reading .body', n=>getComputedStyle(n).display!=='none');
   check('readings fold; a tap opens one (expandable cards)', readingsClosed && firstOpen);
-  await page.click('#langSeg button[data-lang="par"]');
+  await clk(page, '#langSeg button[data-lang="par"]');
   await page.waitForFunction(()=>document.querySelectorAll('.reading .body .gk').length===32,{timeout:5000}).catch(()=>{});
   const stillOpen = await page.evaluate(()=>document.querySelectorAll('.reading.open').length===1 && document.querySelector('#readings .reading').classList.contains('open'));
   check('changing language keeps the open reading open', stillOpen===true);
-  await page.click('#langSeg button[data-lang="en"]'); await page.waitForTimeout(200);
-  await page.click('#openAllBtn');
+  await clk(page, '#langSeg button[data-lang="en"]'); await page.waitForTimeout(200);
+  await clk(page, '#openAllBtn');
   const allOpen = await page.$$eval('#readings .reading', ns=>ns.every(n=>n.classList.contains('open')));
   const lblClose = await page.textContent('#openAllBtn');
-  await page.click('#openAllBtn');
+  await clk(page, '#openAllBtn');
   const allClosed = await page.$$eval('.reading', ns=>ns.every(n=>!n.classList.contains('open')));
   check('open-all opens the Epistle and Gospel and toggles back', allOpen && /Close all/.test(lblClose) && allClosed);
 
   // --- Saints of the Day ---
   const peek = await page.textContent('#commemPeek');
   const commClosed = await page.$eval('#commemList', e=>getComputedStyle(e).display==='none' || getComputedStyle(e.parentElement).display==='none');
-  await page.click('#commemHead');
+  await clk(page, '#commemHead');
   const commems = await page.$$eval('#commemList li', n=>n.map(x=>x.textContent));
   const commemHref = await page.getAttribute('#commemLink','href');
   const commCount = await page.textContent('#commemCount');
@@ -366,11 +392,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('doubled feed entry collapsed (Righteous Anna case)', commems.includes('Righteous Anna (Hannah), mother of the prophet Samuel') && !commems.some(t=>/Samuel Righteous/.test(t)));
   check('complete-list link → exact OrthoChristian day page', commemHref===expectedOCUrl);
   const lifeTitle = await page.textContent('#livesList details summary');
-  await page.click('#livesList details summary');
+  await clk(page, '#livesList details summary');
   const lifeParas = await page.$$eval('#livesList details .ltext p', n=>n.length);
-  await page.click('#livesList details summary');
+  await clk(page, '#livesList details summary');
   const livesAttr = await page.$eval('#livesCard .tattr', e=>e.textContent);
-  await page.click('#commemHead');
+  await clk(page, '#commemHead');
   check('Lives of the Saints inside Saints of the Day: expandable entries, Abbamoses attribution', /Sergius/.test(lifeTitle) && lifeParas===2 && /Abbamoses/.test(livesAttr) && /John Brady/.test(livesAttr));
 
   // --- the supplement: ROCOR commemorations and the parish supplement ---
@@ -383,13 +409,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     suppUnit.gabriel.length===1 && /Urgebadze/.test(suppUnit.gabriel[0].t) && suppUnit.plain.length===0);
   await setDate(page, '2026-11-24');
   await page.waitForFunction(()=>/24 November 2026/.test(document.getElementById('date').textContent),{timeout:5000});
-  await page.click('#commemHead');
+  await clk(page, '#commemHead');
   const supp = await page.evaluate(()=>({ li:[...document.querySelectorAll('#commemList li.supp')].map(x=>x.textContent),
     note:!document.getElementById('commemSuppNote').classList.contains('hidden'),
     glyph:getComputedStyle(document.querySelector('#commemList li.supp'),'::after').content }));
-  await page.click('#commemHead');
+  await clk(page, '#commemHead');
   check('24 Nov: Montreal Iveron rendered with ✦ and its attribution', supp.li.length===1 && /Montreal/.test(supp.li[0]) && supp.note && /✦/.test(supp.glyph));
-  await page.click('#today'); await page.waitForTimeout(400);
+  await clk(page, '#today'); await page.waitForTimeout(400);
 
   // --- St Theophan / Gospel selection (unchanged) ---
   const gsel = await page.evaluate(()=>[window.__gospelRef([
@@ -448,10 +474,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('season engine: 4 Dec 2026 is day 7 of 40 of the Nativity Fast', season==='Nativity Fast|7|40');
 
   // --- share sheet and images ---
-  await page.click('#shareBtn');
+  await clk(page, '#shareBtn');
   const shareDay = await page.evaluate(()=>({ open:!document.getElementById('shareMenu').classList.contains('hidden'), title:document.getElementById('shareTitle').textContent,
     rows:[...document.querySelectorAll('#shareMenu .arow')].filter(r=>!r.classList.contains('hidden')).map(r=>r.id).join(',') }));
-  await page.click('#shareTextBtn');
+  await clk(page, '#shareTextBtn');
   const shared = await page.evaluate(()=>window.__shared);
   const menuClosed = await page.$eval('#shareMenu', e=>e.classList.contains('hidden'));
   check('day share sheet: text and image options; choosing one closes it', shareDay.open && shareDay.title==='Share this day' && shareDay.rows==='shareTextBtn,shareDayBtn' && menuClosed);
@@ -463,10 +489,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   });
   check('wisdom image: 1080px square on ivory', tiles.w.w===1080 && tiles.w.h===1080 && tiles.w.drawn && tiles.w.corner.join(',')==='250,247,239');
   check('feast-day image: 1080px square on burgundy', tiles.d.w===1080 && tiles.d.drawn && tiles.d.corner.join(',')==='100,30,40');
-  await page.click('#quoteShare');
+  await clk(page, '#quoteShare');
   const shareQ = await page.evaluate(()=>({ title:document.getElementById('shareTitle').textContent,
     rows:[...document.querySelectorAll('#shareMenu .arow')].filter(r=>!r.classList.contains('hidden')).map(r=>r.id).join(',') }));
-  await page.click('#copyQuoteBtn'); await page.waitForTimeout(150);
+  await clk(page, '#copyQuoteBtn'); await page.waitForTimeout(150);
   const copiedQ = await page.evaluate(()=>window.__copied);
   check('saying share sheet: image, text, copy; copy carries the saint and the source', shareQ.title==='Share the saying' && shareQ.rows==='shareWisdomBtn,shareQuoteTextBtn,copyQuoteBtn' && copiedQ && copiedQ.indexOf(expQ.by)>-1 && copiedQ.indexOf(expQ.work)>-1);
   const tileShare = await page.evaluate(()=>new Promise(res=>{
@@ -478,23 +504,23 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
 
   // --- reading size (Scripture, sayings and lives; the interface keeps its size) ---
   const tabFont0 = await page.$eval('.tab', e=>getComputedStyle(e).fontSize);
-  await page.click('#sizeSeg button[data-sz="+"]');
+  await clk(page, '#sizeSeg button[data-sz="+"]');
   const rs1 = await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--rs').trim());
   const tabFont1 = await page.$eval('.tab', e=>getComputedStyle(e).fontSize);
   await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
   const rs2 = await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue('--rs').trim());
-  await page.click('#sizeSeg button[data-sz="-"]');
+  await clk(page, '#sizeSeg button[data-sz="-"]');
   check('A+ enlarges reading text (1.1) and is remembered; navigation text unchanged', rs1==='1.1' && rs2==='1.1' && tabFont0===tabFont1);
 
   // --- D. Customise Today ---
-  await page.click('#customiseBtn');
+  await clk(page, '#customiseBtn');
   const cust = await page.evaluate(()=>({ open:!document.getElementById('customiseSheet').classList.contains('hidden'),
     ids:[...document.querySelectorAll('#custList .switch[data-sec-id]')].map(s=>s.getAttribute('data-sec-id')+(s.getAttribute('aria-checked')==='true'?'+':'-')).join(','),
     prefs:[...document.querySelectorAll('#custList .switch[data-pref]')].map(s=>s.getAttribute('data-pref')+(s.getAttribute('aria-checked')==='true'?'+':'-')).join(','),
     order:[...document.querySelectorAll('#custList .ordrow')].map(r=>r.querySelector('.ordbtn').getAttribute('data-grp')).join(',') }));
   check('Customise Today (v38): sections on by default, prayers and resources in their own reorderable group; the date, fast and Epistle & Gospel always stay',
-    cust.open && cust.ids==='others+,saints+,wisdom+,tracker+,prayers+,hymns+,notes+,more+' && cust.order==='prayers,shortcuts,hymns,notes,more' && cust.prefs==='autoOpen-,prayersFirst-');
-  await page.click('#custList .switch[data-sec-id="wisdom"]'); await page.click('#custList .switch[data-sec-id="prayers"]');
+    cust.open && cust.ids==='saints+,wisdom+,tracker+,others+,prayers+,hymns+,notes+,more+' && cust.order==='others,prayers,shortcuts,hymns,notes,more' && cust.prefs==='autoOpen-,prayersFirst-' || console.log(cust));
+  await clk(page, '#custList .switch[data-sec-id="wisdom"]'); await clk(page, '#custList .switch[data-sec-id="prayers"]');
   const hid = await page.evaluate(()=>({ q:document.getElementById('quoteCard').classList.contains('hidden'), m:document.getElementById('tdMorning').classList.contains('hidden'),
     e:document.getElementById('tdEvening').classList.contains('hidden'), store:localStorage.getItem('pref:todayHide') }));
   await page.goBack(); await page.waitForTimeout(200);
@@ -502,13 +528,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const hid2 = await page.evaluate(()=>({ q:document.getElementById('quoteCard').classList.contains('hidden'), m:document.getElementById('tdMorning').classList.contains('hidden'),
     r:document.querySelectorAll('#readings .reading').length, d:!document.getElementById('dayCard').classList.contains('hidden') }));
   check('hiding Wisdom and the prayers takes them off Today, and the choice is remembered', hid.q && hid.m && hid.e && hid.store==='["wisdom","prayers"]' && hid2.q && hid2.m && hid2.r===2 && hid2.d);
-  await page.click('#setBtn'); await page.click('#setCustomiseBtn');
-  await page.click('#custList .switch[data-sec-id="wisdom"]'); await page.click('#custList .switch[data-sec-id="prayers"]');
-  await page.goBack(); await page.waitForTimeout(150); await page.click('.tab[data-tab="today"]');
+  await clk(page, '#setBtn'); await clk(page, '#setCustomiseBtn');
+  await clk(page, '#custList .switch[data-sec-id="wisdom"]'); await clk(page, '#custList .switch[data-sec-id="prayers"]');
+  await page.goBack(); await page.waitForTimeout(150); await clk(page, '.tab[data-tab="today"]');
   check('the same choices from Settings; turning them back on restores Today', !(await page.$eval('#quoteCard', e=>e.classList.contains('hidden'))) && (await page.evaluate(()=>localStorage.getItem('pref:todayHide')))==='[]');
 
   // ================= 2. CALENDAR =================
-  await page.click('#date');
+  await clk(page, '#date');
   const calOpen = { view: await visibleView(page), month: await page.textContent('#calTitle'), year: await page.textContent('#calYearBtn') };
   check('tapping the date opens the Calendar tab on the current month', calOpen.view==='calendar' && calOpen.month===MONTHS[t0.getMonth()] && calOpen.year===String(t0.getFullYear()));
   const grid = await page.evaluate(()=>({ cells:document.querySelectorAll('#calGrid .cd').length, wd:document.querySelectorAll('#calGrid .cwd').length,
@@ -521,7 +547,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   for(let i=0;i<60;i++){
     const m = (await page.textContent('#calTitle')).trim(), y = parseInt(await page.textContent('#calYearBtn'),10);
     if(m==='August' && y===2026) break;
-    await page.click((y*12+MONTHS.indexOf(m)) > 2026*12+7 ? '#calPrev' : '#calNext');
+    await clk(page, (y*12+MONTHS.indexOf(m)) > 2026*12+7 ? '#calPrev' : '#calNext');
   }
   const aug19 = await page.evaluate(()=>{ const c=[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='19');
     return { cls:c.className, mk:(c.querySelector('.mk')||{}).textContent||'', fc:(c.querySelector('.fc')||{}).textContent||'', title:c.title, aria:c.getAttribute('aria-label') }; });
@@ -538,24 +564,24 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     chips: await page.$$eval('#tracker .chip', n=>n.map(x=>x.textContent).join(' | ')), href: await page.getAttribute('#commemLink','href') };
   check('second tap opens that day on Today', jumped.view==='today' && /Transfiguration.*— today/.test(jumped.chips) && /20260806\.html$/.test(jumped.href));
   check('"Return to today" appears away from today', jumped.todayBtn===true);
-  await page.click('#today'); await page.waitForTimeout(400);
+  await clk(page, '#today'); await page.waitForTimeout(400);
   check('"Return to today" returns and hides', await page.$eval('#today', e=>e.classList.contains('hidden')));
 
   // week view
   await tab(page,'calendar');
-  await page.click('#calSeg button[data-pane="week"]');
+  await clk(page, '#calSeg button[data-pane="week"]');
   const wk = await page.evaluate(()=>({ rows:document.querySelectorAll('#wkRows .wrow').length, mon:document.querySelector('#wkRows .wrow .wd small').textContent,
     sw:document.querySelectorAll('#wkRows .wrow .sw').length, sel:document.querySelectorAll('#wkRows .wrow.sel').length,
     os:/OS/.test(document.querySelector('#wkRows .wrow .wx small').textContent), panel:!document.getElementById('dayPanel').classList.contains('hidden') }));
   check('week view: seven rows from Monday with colour dots, Old Style dates, selected day', wk.rows===7 && wk.mon==='Mon' && wk.sw===7 && wk.sel===1 && wk.os && wk.panel);
-  const wkT1 = await page.textContent('#wkTitle'); await page.click('#wkNext'); const wkT2 = await page.textContent('#wkTitle'); await page.click('#wkPrev');
+  const wkT1 = await page.textContent('#wkTitle'); await clk(page, '#wkNext'); const wkT2 = await page.textContent('#wkTitle'); await clk(page, '#wkPrev');
   check('week arrows move a week', wkT1!==wkT2 && (await page.textContent('#wkTitle'))===wkT1);
 
   // year view
-  await page.click('#calSeg button[data-pane="year"]');
+  await clk(page, '#calSeg button[data-pane="year"]');
   const yv = await page.evaluate(()=>({ rows:document.querySelectorAll('#yrBody .yrow').length, fasts:document.querySelectorAll('#yrBody .yfast').length,
     title:document.getElementById('yrTitle').textContent, panelHidden:document.getElementById('dayPanel').classList.contains('hidden') }));
-  await page.click('#yrPrev'); const yPrev = await page.textContent('#yrTitle'); await page.click('#yrNext');
+  await clk(page, '#yrPrev'); const yPrev = await page.textContent('#yrTitle'); await clk(page, '#yrNext');
   check('year view: 13 great feasts and the fasting seasons; arrows change year', yv.rows===13 && yv.fasts>=4 && yv.title===String(t0.getFullYear()) && yPrev===String(t0.getFullYear()-1) && yv.panelHidden);
   const yrShared = await page.evaluate(()=>new Promise(res=>{ window.__shared=null; navigator.canShare=()=>true; document.getElementById('yrShare').click();
     let n=0;(function poll(){ n++; if(window.__shared||n>60) res(window.__shared&&window.__shared.files?window.__shared.files[0].name:null); else setTimeout(poll,50); })(); }));
@@ -565,30 +591,30 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const paschaThisYear = await page.evaluate(y=>window.__paschaCivil(y).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}), t0.getFullYear());
   await page.waitForFunction(p=>document.getElementById('date').textContent.indexOf(p)>-1, paschaThisYear, {timeout:5000});
   check('tapping Pascha in the year opens Pascha on Today', (await visibleView(page))==='today');
-  await page.click('#today'); await page.waitForTimeout(300);
+  await clk(page, '#today'); await page.waitForTimeout(300);
 
   // fasting notes and progress
-  await tab(page,'calendar'); await page.click('#calSeg button[data-pane="month"]');
+  await tab(page,'calendar'); await clk(page, '#calSeg button[data-pane="month"]');
   await page.evaluate(()=>window.__selectDay(new Date(2026,6,22)));     // ordinary Wednesday, in the past
   const jVis = await page.$eval('#dpJournal', e=>!e.classList.contains('hidden'));
-  await page.click('#logSeg button[data-log="k"]');
+  await clk(page, '#logSeg button[data-log="k"]');
   const logged = await page.evaluate(()=>{ const cell=[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='22');
     return { store:JSON.parse(localStorage.getItem('user:fastlog')||'{}'), mark:!!(cell && cell.querySelector('.kept')),
       sum:document.getElementById('logSum').textContent, active:document.querySelector('#logSeg button.active').getAttribute('data-log') }; });
   check('fasting note: "Kept" is saved privately and marked on the day', jVis && logged.store['2026-07-22']==='k' && !!logged.mark && logged.active==='k');
   check('month summary counts fast days and your notes (no streaks or scores)', /July 2026: \d+ fast days by the general rule\. Your notes: 1 kept/.test(logged.sum) && !/streak|score|badge/i.test(logged.sum));
-  await page.fill('#fastNoteText', 'Kept it with the family.'); await page.click('#dpDate');
+  await page.fill('#fastNoteText', 'Kept it with the family.'); await clk(page, '#dpDate');
   await page.evaluate(()=>window.__selectDay(new Date(2026,6,24)));
   const otherDayNote = await page.inputValue('#fastNoteText');
   await page.evaluate(()=>window.__selectDay(new Date(2026,6,22)));
   const backNote = await page.inputValue('#fastNoteText');
   const noteStore = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:fastnotes')||'{}'));
   check('a private written note for a fast day: saved for that day only, shown again on return', noteStore['2026-07-22']==='Kept it with the family.' && Object.keys(noteStore).length===1 && otherDayNote==='' && backNote==='Kept it with the family.');
-  await page.fill('#fastNoteText', ''); await page.click('#dpDate');
+  await page.fill('#fastNoteText', ''); await clk(page, '#dpDate');
   check('emptying the note removes it', (await page.evaluate(()=>Object.keys(JSON.parse(localStorage.getItem('user:fastnotes')||'{}')).length))===0);
-  await page.click('#logSeg button[data-log="p"]');
+  await clk(page, '#logSeg button[data-log="p"]');
   const part = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:fastlog'))['2026-07-22']);
-  await page.click('#logSeg button[data-log=""]');
+  await clk(page, '#logSeg button[data-log=""]');
   const cleared = await page.evaluate(()=>!('2026-07-22' in JSON.parse(localStorage.getItem('user:fastlog'))));
   check('"In part" and "No note" update or clear the note', part==='p' && cleared);
   const futureFast = await page.evaluate(()=>{ const t=new Date(); for(let i=2;i<60;i++){ const d=new Date(t.getFullYear(),t.getMonth(),t.getDate()+i); if(window.__fastRule(d).f>0){ window.__selectDay(d); return !document.getElementById('dpJournal').classList.contains('hidden'); } } return null; });
@@ -598,56 +624,72 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     note:document.querySelector('#fastCard .note').textContent }));
   check('season progress: Nativity Fast — day 7 of 40 with a simple bar', prog.txt==='Nativity Fast — day 7 of 40' && prog.w==='18%');
   check('discreet note: fasting guided by your spiritual father; notes stay on this device', /spiritual father/.test(prog.note) && /stay on this device/.test(prog.note));
-  await page.click('.tab[data-tab="today"]'); await page.waitForTimeout(200);
+  await clk(page, '.tab[data-tab="today"]'); await page.waitForTimeout(200);
 
   // ================= 3. PRAYER, SUPPORT =================
   await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow',{timeout:5000});
-  const pr = await page.evaluate(()=>({ cats:[...document.querySelectorAll('#prLibCard .lrow')].map(r=>r.querySelector('.ltxt').firstChild.textContent.trim()),
-    support:!!document.querySelector('#prHome #supportLink'), t:document.getElementById('prayersTitle').textContent,
+  const pr = await page.evaluate(()=>({ cats:[...document.querySelectorAll('#prLibCard .lrow:not(.hidden)')].map(r=>r.querySelector('.ltxt').firstChild.textContent.trim()),
+    support:!!document.querySelector('#prHome #supportLink'), bank:/032-695|458 013|Westpac/.test(document.documentElement.outerHTML), t:document.getElementById('prayersTitle').textContent,
     h:document.getElementById('prayersLink').getAttribute('data-pr'), hr:new Date().getHours(), alt:document.getElementById('prayersAltLink').getAttribute('data-pr'),
     tropar:document.getElementById('troparLink').getAttribute('href'), theo:document.getElementById('theophanLink').getAttribute('href'),
     az:document.getElementById('azbykaLink').getAttribute('href'), azShown:!document.getElementById('azbykaCard').classList.contains('hidden'),
     pro:document.getElementById('prologueLink').getAttribute('href'), theoSub:document.getElementById('theophanSub').textContent,
     jv:document.querySelector('#troparLink .ltxt').textContent, dio:document.getElementById('dioceseLink').getAttribute('href') }));
   const MONL=['january','february','march','april','may','june','july','august','september','october','november','december'];
-  check('Prayer tab: the prayer book’s ten sections in the order of the brief, then parish support; the study links (with the ROCOR diocesan calendar) under External Orthodox Resources',
-    pr.cats.join('|')==='Daily Prayers|Holy Communion|Compline|Canons|Akathists|Prayers for Various Needs|Prayers for the Living and the Departed|Favourites|Saved Wisdom of the Fathers|External Orthodox Resources' &&
-    pr.support && /rocor\.org\.au/.test(pr.dio) || console.log(pr.cats));
+  check('v39 Prayer tab: four groups, then External Orthodox Resources (favourites and saved sayings appear only when there are some); the study links with the ROCOR diocesan calendar',
+    pr.cats.join('|')==='Daily prayers|Holy Communion|Canons and akathists|Needs, the living and the departed|External Orthodox Resources' && /rocor\.org\.au/.test(pr.dio) || console.log(pr.cats));
+  check('v39 public edition: no parish bank details anywhere in the page (they appear only in the personal edition)', !pr.support && !pr.bank);
   check('daily prayers: the prayers for this time of day come first', pr.hr>=16 ? (pr.t==='Prayers Before Sleep' && pr.h==='evening-prayers' && pr.alt==='morning-prayers') : (pr.t==='Morning Prayers' && pr.h==='morning-prayers' && pr.alt==='evening-prayers'));
   check('Holy Trinity calendar row → that day’s page, named for what it is (the calendar Jordanville’s website shows)', pr.tropar===expHTM && /^Holy Trinity Calendar/.test(pr.jv) && /Jordanville/.test(pr.jv) && !/\(ROCOR\)/.test(pr.jv));
   check('St Theophan → OrthoChristian day page, citing the Liturgy Gospel', pr.theo===expectedOCUrl && /Matthew 9:18-26/.test(pr.theoSub) && !/Luke 24/.test(pr.theoSub));
   check('Full Service Texts → azbyka for the civil date', pr.azShown && pr.az===expAzbyka);
   check('Prologue of Ohrid → the Old Style day', pr.pro==='https://www.myrrh-bearers.org/prologue/'+MONL[jd.getMonth()]+'/'+jd.getDate()+'.htm');
   check('Prologue handles 29 February Old Style', (await page.evaluate(()=>window.__prologueURL(new Date(2028,2,13))))==='https://www.myrrh-bearers.org/prologue/february/29.htm');
-  await page.click('#supportLink');
-  const supText = await page.$eval('.supPanel', e=>e.textContent);
-  check('support sheet: parish name, Westpac, BSB 032-695, account 458 013', /Russian Orthodox Church Abroad/.test(supText) && /Wollongong Parish/.test(supText) && /032-695/.test(supText) && /458 013/.test(supText) && /Westpac/.test(supText) && /payment reference/.test(supText));
-  await page.click('.supcopy[data-copy="032695"]'); await page.waitForTimeout(150);
-  check('BSB copies digits only, with a tick', (await page.evaluate(()=>window.__copied))==='032695' && (await page.$eval('.supcopy[data-copy="032695"]', e=>e.textContent))==='✓');
-  check('parish website link kept in the sheet', (await page.$eval('.supPanel a[href*="cerkov"]', e=>e.getAttribute('href')))==='https://wollongong.cerkov.ru/');
-  await page.goBack(); await page.waitForTimeout(300);
-  const afterBack1 = { sheet: await page.$eval('#supportOverlay', e=>e.classList.contains('hidden')), view: await visibleView(page) };
-  await page.goBack(); await page.waitForTimeout(300);
-  check('Back closes the sheet first, then returns to Today', afterBack1.sheet && afterBack1.view==='prayer' && (await visibleView(page))==='today' && /8099/.test(page.url()));
+  // The personal edition keeps the parish's details (tools/build.py --edition personal)
+  const PERS = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-personal-'));
+  execSync(`python3 "${path.join(DIR,'tools','build.py')}" --edition personal --out "${PERS}"`);
+  for(const n of fs.readdirSync(DIR)) if(!['index.html','sw.js','node_modules','.git'].includes(n)) fs.symlinkSync(path.join(DIR,n), path.join(PERS,n));
+  const persServer = await serve(8093, [['/', PERS]]);
+  { const pctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); const pp = await pctx.newPage();
+    await pp.addInitScript(()=>{ window.__copied=null; Object.defineProperty(navigator,'clipboard',{value:{writeText:v=>{window.__copied=v;return Promise.resolve();}},configurable:true}); });
+    await mockApi(pp, MOCK); await pp.goto('http://localhost:8093/',{waitUntil:'networkidle'}); await pp.waitForSelector('.reading',{timeout:8000});
+    await pp.click('.tab[data-tab="prayer"]'); await pp.waitForTimeout(300);
+    const edn = await pp.evaluate(()=>({ link:!!document.querySelector('#prHome #supportLink'), link2:!!document.getElementById('supportLink2') }));
+    await pp.click('#supportLink');
+    const supText = await pp.$eval('.supPanel', e=>e.textContent);
+    check('personal edition: the parish support row on the Prayer tab and in Settings', edn.link && edn.link2);
+    check('support sheet: parish name, Westpac, BSB 032-695, account 458 013', /Russian Orthodox Church Abroad/.test(supText) && /Wollongong Parish/.test(supText) && /032-695/.test(supText) && /458 013/.test(supText) && /Westpac/.test(supText) && /payment reference/.test(supText));
+    await pp.click('.supcopy[data-copy="032695"]'); await pp.waitForTimeout(150);
+    check('BSB copies digits only, with a tick', (await pp.evaluate(()=>window.__copied))==='032695' && (await pp.$eval('.supcopy[data-copy="032695"]', e=>e.textContent))==='✓');
+    check('parish website link kept in the sheet', (await pp.$eval('.supPanel a[href*="cerkov"]', e=>e.getAttribute('href')))==='https://wollongong.cerkov.ru/');
+    await pp.goBack(); await pp.waitForTimeout(300);
+    const afterBack1 = { sheet: await pp.$eval('#supportOverlay', e=>e.classList.contains('hidden')), view: await pp.evaluate(()=>['today','calendar','scripture','prayer','settings'].find(t=>!document.getElementById('view-'+t).hidden)) };
+    await pp.goBack(); await pp.waitForTimeout(300);
+    check('Back closes the sheet first, then returns to Today', afterBack1.sheet && afterBack1.view==='prayer' && (await pp.evaluate(()=>!document.getElementById('view-today').hidden)) && /8093/.test(pp.url()));
+    await pctx.close(); }
+  await new Promise(r=>persServer.close(r)); fs.rmSync(PERS,{recursive:true,force:true});
+  await page.click('.tab[data-tab="today"]'); await page.waitForTimeout(200);
 
   // ================= 4. SETTINGS =================
-  await page.click('#setBtn'); await page.waitForTimeout(600);
+  await clk(page, '#setBtn'); await page.waitForTimeout(600);
   const st = await page.evaluate(()=>({ view:!document.getElementById('view-settings').hidden, theme:document.querySelector('#themeSeg button.active').getAttribute('data-theme'),
     eds:[...document.querySelectorAll('#gkEdOpts .opt')].map(o=>o.getAttribute('data-ed')+(o.classList.contains('active')?'*':'')).join(','),
     cal:document.querySelector('.opt[data-cal="julian"]').classList.contains('active'), nc:document.querySelector('.opt[data-cal="revised"]').disabled,
-    ncTxt:document.querySelector('.opt[data-cal="revised"]').textContent, about:document.getElementById('about').open, aboutTxt:document.getElementById('about').textContent,
+    ncTxt:document.querySelector('.opt[data-cal="revised"]').textContent, grp:window.__setgrpAtOpen, aboutTxt:document.getElementById('about').textContent,
     data:document.getElementById('dataLbl').textContent, ver:document.getElementById('verLbl').textContent, eng:document.getElementById('engTextLbl').textContent,
     logos:document.getElementById('logosRow').classList.contains('hidden'), review:document.getElementById('reviewQuotesSw').getAttribute('aria-checked') }));
   check('header settings button opens Settings', st.view);
   check('appearance: theme Auto by default', st.theme==='auto');
   check('Greek editions offered separately: Byzantine Textform (chosen) and Patriarchal Text', st.eds==='rp*,pt');
-  check('English text: King James Version; the NKJV is paused until its publisher grants permission', /King James Version \(public domain\)/.test(st.eng) && /paused until its publisher grants permission/.test(st.eng));
+  check('English text: King James Version; the NKJV is paused until its publisher grants permission', /^King James Version\./.test(st.eng) && /paused until its publisher grants permission/.test(st.eng));
   check('calendar: Old Calendar in use; New Calendar shown as not yet available, with the reason', st.cal && st.nc && /cannot be made by shifting dates/.test(st.ncTxt));
-  check('About & sources folded; names ROCOR as the tradition, the OCA basis of the day data, every source and the Patriarchal transcription', !st.about && /Greek Horologion/.test(st.aboutTxt) && /ROCOR/.test(st.aboutTxt) && /OCA’s calendar/.test(st.aboutTxt) && /Antoniades/.test(st.aboutTxt) && /Robinson/.test(st.aboutTxt));
-  check('saved-data summary and version shown (Version '+VER+' · build)', /days? of readings/.test(st.data) && /fasting notes?/.test(st.data) && new RegExp('^ · Version '+VER+' · build [0-9a-f]{10}$').test(st.ver));
+  check('v39 Settings: seven groups — Appearance, Reading preferences, Calendar and tradition, Customise Today, Offline content, Personal data and backups, About — each closed until opened',
+    st.grp==='setAppearance-,setReading-,traditionCard-,setToday-,offlineCard-,setData-,about-' || console.log('groups:', st.grp));
+  check('About & sources folded; names ROCOR as the tradition, the OCA basis of the day data, every source and the Patriarchal transcription', /about-$/.test(st.grp) && /Greek Horologion/.test(st.aboutTxt) && /ROCOR/.test(st.aboutTxt) && /OCA’s calendar/.test(st.aboutTxt) && /Antoniades/.test(st.aboutTxt) && /Robinson/.test(st.aboutTxt));
+  check('saved-data summary and version shown (Version '+VER+' · build)', /days? of readings/.test(st.data) && /fasting notes?/.test(st.data) && new RegExp('^Version '+VER+' · build [0-9a-f]{10}$').test(st.ver));
   check('the ΛΟΓΟΣ link stays hidden until that app is published (no link to an unavailable app)', st.logos);
   check('“Sayings awaiting review” is off by default', st.review==='false');
-  await page.click('#about summary'); await page.waitForTimeout(400);
+  await clk(page, '#about summary'); await page.waitForTimeout(400);
   const srcs = await page.evaluate(()=>({ n:document.querySelectorAll('#sourcesList .srcitem').length,
     titles:[...document.querySelectorAll('#sourcesList .srcitem .stitle')].map(t=>t.textContent),
     nkjv:[...document.querySelectorAll('#sourcesList .srcitem')].find(d=>/New King James/.test(d.textContent)),
@@ -661,13 +703,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('registry: NKJV shown as paused; the sayings show how many are sourced, adapted and awaiting review', /Paused/.test(nkjvItem) &&
     sayItem.indexOf(counts.sourced+' sourced · '+counts.adapted+' adapted · '+counts.review+' awaiting review')>-1);
   check('reading-size control in Settings shows the size', /^\d+%$/.test(await page.textContent('#scaleLbl')));
-  await page.click('#reviewQuotesSw');
+  await clk(page, '#reviewQuotesSw');
   const revOn = await page.evaluate(ids=>{ let n=0; for(let i=0;i<400;i++){ const q=window.__quoteForDay(new Date(2026,0,1+i)); if(q && ids.includes(q.id)) n++; } return {n, store:localStorage.getItem('pref:reviewQuotes')}; },
     fjson.quotes.filter(q=>q.status==='review').map(q=>q.id));
   const revCard = await page.evaluate(()=>{ window.__setFathers({quotes:[{id:'q903', q:'Unverified saying.', by:'Someone', status:'review', note:'not found'}]});
     return { shown:!document.getElementById('quoteCard').classList.contains('hidden'), label:!document.getElementById('quoteStatus').classList.contains('hidden') && document.getElementById('quoteStatus').textContent,
       small:(document.querySelector('#quoteBy small')||{}).textContent||'' }; });
-  await page.click('#reviewQuotesSw');
+  await clk(page, '#reviewQuotesSw');
   check('turning on “Sayings awaiting review” adds them, clearly marked “Source awaiting review” and with no source claimed', revOn.n>0 && revOn.store==='1' && revCard.shown && revCard.label==='Source awaiting review' && revCard.small==='');
   check('turning it off again leaves them out', (await page.evaluate(()=>localStorage.getItem('pref:reviewQuotes')))==='0');
   const pk = await page.evaluate(()=>[...document.querySelectorAll('#pkgList .pkg')].map(p=>p.id.replace('pkg-','')+'|'+p.querySelector('.pksub').textContent+'|'+p.querySelector('.pkstat').textContent+'|'+(p.querySelector('.pkbtn').classList.contains('hidden')?'':p.querySelector('.pkbtn').textContent)));
@@ -690,7 +732,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.waitForSelector('.reading',{timeout:5000});
   await page.waitForFunction(()=>document.querySelectorAll('.reading .body .v').length===32,{timeout:5000}).catch(()=>{});
   check('Greek off by default (English)', (await page.$$eval('.reading .body .gk', n=>n.length))===0);
-  await page.click('#langSeg button[data-lang="par"]');
+  await clk(page, '#langSeg button[data-lang="par"]');
   await page.waitForFunction(()=>document.querySelectorAll('.reading .body .gk').length===32,{timeout:5000}).catch(()=>{});
   const gk = await page.evaluate(()=>{
     const bodies=[...document.querySelectorAll('.reading .body')], first=bodies[0].querySelector('.gk');
@@ -701,7 +743,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('Parallel: a Greek line under each of the 32 KJV verses (5 + 9 + 18)', gk.n===32 && gk.per==='5,9,18');
   check('Greek sits under its own verse and is the right text (Romans 9:1, Luke 24:36)', gk.after && gk.lang==='grc' && /^1Ἀλήθειαν λέγω ἐν χριστῷ/.test(gk.rom91) && /^36Ταῦτα δὲ αὐτῶν λαλούντων/.test(gk.luke));
   check('the Greek edition is named under the readings', gk.noteShown && /Byzantine Textform \(Robinson–Pierpont, 2018\)/.test(gk.note));
-  await page.click('#langSeg button[data-lang="grc"]');
+  await clk(page, '#langSeg button[data-lang="grc"]');
   await page.waitForFunction(()=>document.querySelectorAll('.reading .body .gk').length===32,{timeout:5000}).catch(()=>{});
   const grc = await page.evaluate(()=>({ shownEn:[...document.querySelectorAll('.reading .body .v')].filter(v=>getComputedStyle(v).display!=='none').length,
     supShown:getComputedStyle(document.querySelector('.reading .body .gk sup')).display!=='none' }));
@@ -710,15 +752,15 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.waitForFunction(()=>document.querySelectorAll('.reading .body .gk').length===32,{timeout:6000}).catch(()=>{});
   const persist = await page.evaluate(()=>({ n:document.querySelectorAll('.reading .body .gk').length, lang:localStorage.getItem('pref:lang'), old:localStorage.getItem('pref:greek') }));
   check('language choice remembered; the v33 Greek switch kept in step for older versions', persist.n===32 && persist.lang==='grc' && persist.old==='1');
-  await page.click('#langSeg button[data-lang="par"]');
+  await clk(page, '#langSeg button[data-lang="par"]');
   // Patriarchal Text
-  await page.click('#setBtn'); await page.click('#gkEdOpts .opt[data-ed="pt"]'); await page.click('.tab[data-tab="today"]');
+  await clk(page, '#setBtn'); await clk(page, '#gkEdOpts .opt[data-ed="pt"]'); await clk(page, '.tab[data-tab="today"]');
   await page.waitForFunction(()=>{ const g=document.querySelector('.reading .body .gk'); return g && /^1αληθειαν λεγω εν χριστω/.test(g.textContent); },{timeout:5000}).catch(()=>{});
   const pt = await page.evaluate(acc=>{ const re=new RegExp(acc.slice(1,-1)); const gks=[...document.querySelectorAll('.reading .body .gk')].map(g=>g.textContent);
     return { n:gks.length, first:gks[0]||'', anyAccent:gks.some(t=>re.test(t)), note:document.getElementById('gkEdNote').textContent, ed:localStorage.getItem('pref:gkEd') }; }, ACCENTS.toString());
   check('Patriarchal Text selectable: Romans 9:1 from the 1904 edition', pt.n===32 && /^1αληθειαν λεγω εν χριστω/.test(pt.first) && pt.ed==='pt');
   check('never mixed: no Byzantine Textform line appears while the Patriarchal Text is chosen', pt.anyAccent===false && /Patriarchal Text \(Antoniades, 1904\/1912/.test(pt.note));
-  await page.click('#setBtn'); await page.click('#gkEdOpts .opt[data-ed="rp"]'); await page.click('.tab[data-tab="today"]');
+  await clk(page, '#setBtn'); await clk(page, '#gkEdOpts .opt[data-ed="rp"]'); await clk(page, '.tab[data-tab="today"]');
   await page.waitForFunction(()=>{ const g=document.querySelector('.reading .body .gk'); return g && /^1Ἀλήθειαν/.test(g.textContent); },{timeout:5000}).catch(()=>{});
   const rpBack = await page.evaluate(()=>[...document.querySelectorAll('.reading .body .gk')].every(g=>/[ἀ-῾ά-ώ]/.test(g.textContent)));
   check('switching back gives the accented Byzantine Textform throughout', rpBack===true);
@@ -758,7 +800,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const r0 = await page.evaluate(()=>({ t:document.getElementById('rdTitle').textContent, s:document.getElementById('rdSub').textContent, n:document.querySelectorAll('#rdBody .vs').length,
     prevDis:document.getElementById('rdPrev').disabled, next:document.getElementById('rdNext').textContent, ed:document.getElementById('rdEdition').textContent }));
   check('reader opens at Matthew 1 (25 verses), KJV named; nothing before Matthew 1', r0.t==='Matthew' && r0.s==='Chapter 1' && r0.n===25 && r0.prevDis && /Matthew 2/.test(r0.next) && /King James Version/.test(r0.ed));
-  await page.click('#rdPick');
+  await clk(page, '#rdPick');
   const books = await page.$$eval('#pickBody .bklist button', n=>n.map(x=>x.textContent));
   check('book picker lists the 27 books of the New Testament in groups', books.length===27 && books[0]==='Matthew' && books[26]==='Revelation' && (await page.$$eval('#pickBody .bkgrp', n=>n.length))===5);
   await page.$$eval('#pickBody .bklist button', ns=>ns.find(b=>b.textContent==='John').click());
@@ -768,33 +810,33 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const j316 = await page.evaluate(()=>({ sheet:document.getElementById('pickSheet').classList.contains('hidden'), t:document.getElementById('rdTitle').textContent,
     v16:document.querySelector('#rdBody .vs[data-v="16"]').textContent }));
   check('choosing John 3 opens it; verse 16 reads correctly', j316.sheet && j316.t==='John' && /For God so loved the world/.test(j316.v16));
-  await page.click('#rdNext'); const n4 = await page.waitForSelector('#rdBody[data-ch="43:4"]',{timeout:5000}).then(()=>true).catch(()=>false);
-  await page.click('#rdPrev'); const n3 = await page.waitForSelector('#rdBody[data-ch="43:3"]',{timeout:5000}).then(()=>true).catch(()=>false);
+  await clk(page, '#rdNext'); const n4 = await page.waitForSelector('#rdBody[data-ch="43:4"]',{timeout:5000}).then(()=>true).catch(()=>false);
+  await clk(page, '#rdPrev'); const n3 = await page.waitForSelector('#rdBody[data-ch="43:3"]',{timeout:5000}).then(()=>true).catch(()=>false);
   check('next and previous chapter', n4 && n3);
-  await page.click('#rdBody .vs[data-v="16"]');
+  await clk(page, '#rdBody .vs[data-v="16"]');
   const vsRef = await page.textContent('#vsRef');
-  await page.click('#vsCopy'); await page.waitForTimeout(150);
+  await clk(page, '#vsCopy'); await page.waitForTimeout(150);
   const copiedV = await page.evaluate(()=>window.__copied);
   check('tap a verse: its reference; Copy gives text with reference and translation', vsRef==='John 3:16' && /^For God so loved the world/.test(copiedV) && /— John 3:16 \(KJV\)$/.test(copiedV));
-  await page.click('#rdBody .vs[data-v="16"]'); await page.click('#vsShare'); await page.waitForTimeout(100);
+  await clk(page, '#rdBody .vs[data-v="16"]'); await clk(page, '#vsShare'); await page.waitForTimeout(100);
   check('Share sends the verse with its reference', /John 3:16/.test((await page.evaluate(()=>window.__shared&&window.__shared.text))||''));
-  await page.click('#rdBody .vs[data-v="16"]'); await page.click('#vsMark');
-  await page.click('#rdBody .vs[data-v="17"]'); await page.click('#vsHl');
+  await clk(page, '#rdBody .vs[data-v="16"]'); await clk(page, '#vsMark');
+  await clk(page, '#rdBody .vs[data-v="17"]'); await clk(page, '#vsHl');
   const marks = await page.evaluate(()=>({ bm:document.querySelector('#rdBody .vs[data-v="16"]').classList.contains('bm'), hl:document.querySelector('#rdBody .vs[data-v="17"]').classList.contains('hl'),
     sb:JSON.parse(localStorage.getItem('user:bookmarks')).length, sh:JSON.parse(localStorage.getItem('user:highlights')).length }));
   check('bookmark and highlight a verse; both saved on the device', marks.bm && marks.hl && marks.sb===1 && marks.sh===1);
-  await page.click('#rdSaved');
+  await clk(page, '#rdSaved');
   const saved = await page.$$eval('#savedBody .svrow .go b', n=>n.map(x=>x.textContent).join(','));
   await page.$$eval('#savedBody .svrow .rm', ns=>ns[0].click());
   const afterRm = { rows: await page.$$eval('#savedBody .svrow', n=>n.length), bm: await page.$eval('#rdBody .vs[data-v="16"]', e=>e.classList.contains('bm')) };
   await page.goBack(); await page.waitForTimeout(250);
   check('saved verses list (bookmarks and highlights); removing one updates the text', saved==='John 3:16,John 3:17' && afterRm.rows===1 && afterRm.bm===false);
-  await page.click('#rdLangSeg button[data-lang="par"]');
+  await clk(page, '#rdLangSeg button[data-lang="par"]');
   await page.waitForSelector('#rdBody[data-ch="43:3"][data-mode="par:rp"]',{timeout:5000}).catch(()=>{});
   const rpar = await page.evaluate(()=>({ pairs:document.querySelectorAll('#rdBody .vs.pair').length, g16:document.querySelector('#rdBody .vs[data-v="16"] .gk').textContent,
     ed:document.getElementById('rdEdition').textContent, disp:getComputedStyle(document.querySelector('#rdBody .vs.pair')).display }));
   check('reader Parallel: English and Greek verse by verse (John 3: 36 pairs), stacked on a phone', rpar.pairs===36 && /Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον/.test(rpar.g16) && /Byzantine Textform/.test(rpar.ed) && rpar.disp==='block');
-  await page.click('#rdLangSeg button[data-lang="grc"]');
+  await clk(page, '#rdLangSeg button[data-lang="grc"]');
   await page.waitForSelector('#rdBody[data-ch="43:3"][data-mode="grc:rp"]',{timeout:5000}).catch(()=>{});
   check('reader Greek only', (await page.evaluate(()=>document.querySelectorAll('#rdBody .vs .v').length+'/'+document.querySelectorAll('#rdBody .vs .gk').length))==='0/36');
   await page.evaluate(()=>window.__openReader(42,17,1)); await page.waitForSelector('#rdBody[data-ch="42:17"][data-mode="grc:rp"]',{timeout:5000});
@@ -803,7 +845,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const ro16 = await page.evaluate(()=>({ v25:!!document.querySelector('#rdBody .vs[data-v="25"]'), notes:[...document.querySelectorAll('#rdBody .gknote')].map(n=>n.textContent).join(' ') }));
   check('reader is faithful to the edition: Luke 17:36 marked as not in the Byzantine Textform', /Verse 36 is not in the Byzantine Textform/.test(lk1736));
   check('Romans 16: the doxology is not duplicated; a note says it stands at 14:24–26', ro16.v25===false && /14:24–26/.test(ro16.notes));
-  await page.click('#rdLangSeg button[data-lang="en"]');
+  await clk(page, '#rdLangSeg button[data-lang="en"]');
   await page.evaluate(()=>window.__openReader(43,3,1)); await page.waitForSelector('#rdBody[data-ch="43:3"][data-mode="en:rp"]',{timeout:5000});
   await page.evaluate(()=>{ const v=document.querySelector('#rdBody .vs[data-v="20"]'); window.scrollTo(0, v.getBoundingClientRect().top + pageYOffset + 2); });
   await page.waitForTimeout(800);
@@ -813,12 +855,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const back = await page.evaluate(()=>({ t:document.getElementById('rdTitle').textContent+' '+document.getElementById('rdSub').textContent,
     top:document.querySelector('#rdBody .vs[data-v="'+JSON.parse(localStorage.getItem('reader:pos')).v+'"]').getBoundingClientRect().top }));
   check('last reading position remembered (book, chapter and verse)', pos.b===43 && pos.c===3 && pos.v>=19 && pos.v<=21 && back.t==='John Chapter 3' && back.top>-5 && back.top<200);
-  await page.click('#rdFocus');
+  await clk(page, '#rdFocus');
   const focus = await page.evaluate(()=>({ on:document.documentElement.classList.contains('focus'), tabs:getComputedStyle(document.querySelector('.tabs')).display, x:getComputedStyle(document.getElementById('focusExit')).display }));
   await page.goBack(); await page.waitForTimeout(250);
   check('distraction-free mode hides everything but the text; Back leaves it', focus.on && focus.tabs==='none' && focus.x!=='none' && !(await page.evaluate(()=>document.documentElement.classList.contains('focus'))) && (await visibleView(page))==='scripture');
-  await page.click('.tab[data-tab="today"]'); await page.click('#readings .reading .head');
-  await page.click('#readings .reading.open .more');
+  await clk(page, '.tab[data-tab="today"]'); await clk(page, '#readings .reading .head');
+  await clk(page, '#readings .reading.open .more');
   await page.waitForSelector('#rdBody[data-ch="45:9"]',{timeout:5000});
   check('"Read all of Romans 9" opens the chapter in the reader', (await visibleView(page))==='scripture');
   await ctx.close();
@@ -827,12 +869,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   ctx = await browser.newContext({ viewport:{width:390,height:844}, colorScheme:'light' });
   page = await ctx.newPage(); await mockApi(page, MOCK);
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#themeBtn');
+  await clk(page, '#themeBtn');
   const dk = await page.evaluate(()=>({ a:document.documentElement.getAttribute('data-theme'), bg:getComputedStyle(document.body).backgroundColor, meta:document.querySelector('meta[name="theme-color"]').content }));
   await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
   const dk2 = await page.evaluate(()=>document.documentElement.getAttribute('data-theme'));
   check('dark mode from the header; remembered; status bar follows', dk.a==='dark' && dk.bg==='rgb(21, 17, 15)' && dk.meta==='#15110F' && dk2==='dark');
-  await page.click('#setBtn'); await page.click('#themeSeg button[data-theme="auto"]');
+  await clk(page, '#setBtn'); await clk(page, '#themeSeg button[data-theme="auto"]');
   check('Auto returns to the phone’s setting (light here)', (await page.evaluate(()=>!document.documentElement.hasAttribute('data-theme') && getComputedStyle(document.body).backgroundColor))==='rgb(250, 247, 239)');
   await ctx.close();
   ctx = await browser.newContext({ viewport:{width:390,height:844}, colorScheme:'dark' });
@@ -850,12 +892,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
     let overflow = [];
     for(const t of ['today','calendar','scripture','prayer','settings']){
-      await page.click(`.tab[data-tab="${t}"]`); await page.waitForTimeout(t==='scripture'?700:200);
-      if(t==='settings'){ await page.click('#about summary'); await page.evaluate(()=>document.querySelectorAll('#sourcesList details').forEach(d=>d.open=true)); await page.waitForTimeout(200); }
+      await clk(page, `.tab[data-tab="${t}"]`); await page.waitForTimeout(t==='scripture'?700:200);
+      if(t==='settings'){ await clk(page, '#about summary'); await page.evaluate(()=>document.querySelectorAll('#sourcesList details').forEach(d=>d.open=true)); await page.waitForTimeout(200); }
       const o = await page.evaluate(()=>document.documentElement.scrollWidth - innerWidth);
       if(o>0) overflow.push(t+':'+o);
     }
-    await page.click('.tab[data-tab="scripture"]'); await page.waitForTimeout(500);
+    await clk(page, '.tab[data-tab="scripture"]'); await page.waitForTimeout(500);
     const lay = await page.evaluate(()=>{ const r=document.querySelector('.tabs').getBoundingClientRect();
       window.scrollTo(0, document.body.scrollHeight); const last=document.getElementById('rdEdition').getBoundingClientRect();
       return { rail: r.left===0 && r.top===0 && Math.round(r.height)===innerHeight && r.width<=100, bar: Math.round(r.bottom)===innerHeight && Math.abs(r.width-document.documentElement.clientWidth)<=1,
@@ -953,16 +995,16 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await tab(page,'calendar'); await tab(page,'scripture'); await tab(page,'settings');
   await page.goBack(); await page.waitForTimeout(300);
   const b1 = await visibleView(page);
-  await page.click('#shareBtn'); await page.goBack(); await page.waitForTimeout(300);
+  await clk(page, '#shareBtn'); await page.goBack(); await page.waitForTimeout(300);
   const b2 = await page.$eval('#shareMenu', e=>e.classList.contains('hidden'));
   check('Back from any tab returns to Today; Back closes an open sheet; the app is never left by accident', b1==='today' && b2 && /8099/.test(page.url()));
   const preBanner = await page.$eval('#installBanner', e=>e.classList.contains('hidden'));
   await page.evaluate(()=>{ const e=new Event('beforeinstallprompt'); e.prompt=()=>{ window.__prompted=true; return Promise.resolve(); }; e.userChoice=Promise.resolve({outcome:'accepted'}); window.dispatchEvent(e); });
   const postBanner = await page.$eval('#installBanner', e=>!e.classList.contains('hidden'));
-  await page.click('#setBtn'); await page.waitForTimeout(100);
+  await clk(page, '#setBtn'); await page.waitForTimeout(100);
   const setRow = await page.$eval('#setInstallRow', e=>!e.classList.contains('hidden'));
-  await page.click('.tab[data-tab="today"]');
-  await page.click('#installGo'); await page.waitForTimeout(200);
+  await clk(page, '.tab[data-tab="today"]');
+  await clk(page, '#installGo'); await page.waitForTimeout(200);
   const prompted = await page.evaluate(()=>window.__prompted===true);
   const goneAfter = await page.$eval('#installBanner', e=>e.classList.contains('hidden'));
   await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
@@ -1009,10 +1051,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.route('**/kjv/46.json', r=> fail46 ? r.fulfill({status:500, body:'error'}) : r.continue());
   await page.route('**/kjv/47.json', r=> bad47 ? r.fulfill({status:200, contentType:'application/json', body:'{"1":{"1":"Paul, called to be an apostle'}) : r.continue());
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#setBtn'); await page.waitForSelector('#pkg-nt-kjv .pkbtn:not(.hidden)',{timeout:5000});
+  await clk(page, '#setBtn'); await page.waitForSelector('#pkg-nt-kjv .pkbtn:not(.hidden)',{timeout:5000});
   await page.evaluate(()=>{ window.__stats=[]; const e=document.getElementById('pkg-nt-kjv');
     new MutationObserver(()=>window.__stats.push([Date.now(), e.querySelector('.pkstat').textContent])).observe(e,{subtree:true,childList:true,characterData:true}); });
-  await page.click('#pkg-nt-kjv .pkbtn');
+  await clk(page, '#pkg-nt-kjv .pkbtn');
   const finished = await waitPkg(page, 'nt-kjv', /^Saved \d+ of 27 books/, 30000);
   const stats = await page.evaluate(()=>window.__stats);
   const firstResult = (stats.find(s=>/^Saved|^On this device/.test(s[1]))||[0])[0];
@@ -1024,7 +1066,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     msg==='Saved 25 of 27 books. 2 were not downloaded — check your connection, then tap Retry.' && state1.btn==='Retry' && state1.rec===null && !stats.some(s=>/^Saved on this device|^On this device/.test(s[1])));
   check('downloads: a damaged (cut-off) file is never stored', state1.n===25 && !state1.has47);
   fail46 = false; bad47 = false;
-  await page.click('#pkg-nt-kjv .pkbtn');
+  await clk(page, '#pkg-nt-kjv .pkbtn');
   const retried = await waitPkg(page, 'nt-kjv', /^Saved on this device/, 30000);
   const state2 = await page.evaluate(async()=>{ const c=await caches.open('orthodox-readings-texts-1'); const ks=(await c.keys()).map(r=>new URL(r.url).pathname).filter(p=>/\/kjv\//.test(p));
     const ok = await Promise.all(ks.map(async p=>{ try{ JSON.parse(await (await c.match(p)).text()); return true; }catch(e){ return false; } }));
@@ -1047,17 +1089,17 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     rp:(await (await caches.open('orthodox-readings-greek-1')).keys()).length }));
   check('two packages chosen together: the second waits, then each is checked and saved in full (27 books, 260 chapters)', /^Waiting|^Saving/.test(queued) && both && counts2.pt===27 && counts2.rp===260 ||
     console.log('two packages:', JSON.stringify({queued, both, counts2, pt:await pkgStat(page,'nt-pt'), rp:await pkgStat(page,'nt-rp')})));
-  await page.click('#pkg-nt-kjv .pkrm');
+  await clk(page, '#pkg-nt-kjv .pkrm');
   const confirmShown = await page.$eval('#pkg-nt-kjv .pkconfirm', e=>!e.classList.contains('hidden') && /Remove “New Testament — English — King James Version” from this device\?/.test(e.textContent));
-  await page.click('#pkg-nt-kjv .pkconfirm .btn.soft');
+  await clk(page, '#pkg-nt-kjv .pkconfirm .btn.soft');
   await waitPkg(page,'nt-kjv',/^Not saved$/,5000);
   const removed = await page.evaluate(async()=>({ n:(await (await caches.open('orthodox-readings-texts-1')).keys()).filter(r=>/\/kjv\//.test(r.url)).length,
     pt:(await (await caches.open('orthodox-readings-texts-1')).keys()).filter(r=>/greek-pt\//.test(r.url)).length, rec:localStorage.getItem('pkg:orthodox-readings-nt-kjv') }));
   check('Remove asks first, then deletes only that text and its record', confirmShown && removed.n===0 && removed.pt===27 && removed.rec===null);
   await page.evaluate(()=>{ localStorage.setItem('pkg:orthodox-readings-nt-pt', JSON.stringify({v:'000000000000', t:Date.now(), n:27})); });
-  await page.click('.tab[data-tab="today"]'); await page.click('#setBtn');
+  await clk(page, '.tab[data-tab="today"]'); await clk(page, '#setBtn');
   const upd = await waitPkg(page,'nt-pt',/^An updated text is available$/,5000) && (await page.$eval('#pkg-nt-pt .pkbtn', e=>e.textContent))==='Update';
-  await page.click('#pkg-nt-pt .pkbtn');
+  await clk(page, '#pkg-nt-pt .pkbtn');
   check('a newer text in an update is offered as “Update”, and updating saves it again', upd && await waitPkg(page,'nt-pt',/^Saved on this device/,30000));
   const storageTxt = await page.textContent('#storageLbl');
   check('storage used is shown in plain words', /^Offline data for this website: about [\d.]+ (KB|MB)\./.test(storageTxt));
@@ -1070,12 +1112,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     r.fulfill({ status:200, contentType:'application/json', body: JSON.stringify(MOCK) }); });
   await page.route('**allorigins.win/**', r=>r.abort());
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#setBtn'); await page.waitForSelector('#pkg-days-30 .pkbtn:not(.hidden)',{timeout:5000});
-  await page.click('#pkg-days-30 .pkbtn');
+  await clk(page, '#setBtn'); await page.waitForSelector('#pkg-days-30 .pkbtn:not(.hidden)',{timeout:5000});
+  await clk(page, '#pkg-days-30 .pkbtn');
   const dFail = await waitPkg(page,'days-30',/^Saved 29 of 30 days\. 1 was not downloaded/,30000);
   const dRec1 = await page.evaluate(()=>localStorage.getItem('pkg:orthodox-readings-days-30'));
   failDay = false;
-  await page.click('#pkg-days-30 .pkbtn');
+  await clk(page, '#pkg-days-30 .pkbtn');
   const lastDay = addDays(t0,29).toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
   const dOK = await waitPkg(page,'days-30',new RegExp('^Saved: every day to '+lastDay),30000);
   const dKeys = await page.evaluate(keys=>keys.filter(k=>{ const v=localStorage.getItem(k); return v && JSON.parse(v).data; }).length, [...Array(30).keys()].map(i=>dayKey(addDays(t0,i))));
@@ -1089,7 +1131,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     'user:favQuotes':JSON.stringify(['q001','q042']), 'reader:pos':JSON.stringify({b:43,c:3,v:16}), 'pref:lang':'par', 'pref:scale':'110', 'pref:todayHide':JSON.stringify(['notes']) };
   await page.addInitScript(s=>{ if(!sessionStorage.getItem('seeded')){ for(const k in s) localStorage.setItem(k,s[k]); sessionStorage.setItem('seeded','1'); } }, mine);
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#setBtn'); await page.click('#backupBtn');
+  await clk(page, '#setBtn'); await clk(page, '#backupBtn');
   const bkSheet = await page.evaluate(()=>({ open:!document.getElementById('backupSheet').classList.contains('hidden'), txt:document.getElementById('backupBody').textContent }));
   check('Save a backup: says what it holds and warns that the file is private', bkSheet.open && /1 bookmark · 1 highlight · 2 fasting notes · 1 written note · 2 saved sayings/.test(bkSheet.txt) &&
     /Anyone who has the file can read them/.test(bkSheet.txt) && /does not send it anywhere/.test(bkSheet.txt));
@@ -1116,10 +1158,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     fn:JSON.parse(localStorage.getItem('user:fastnotes')), lang:localStorage.getItem('pref:lang'), toast:document.getElementById('toast').textContent, undo:!!localStorage.getItem('backup:undo') }));
   check('Merge adds what this device lacks and keeps this device’s own entries and settings', merged.bm==='40:5:3,43:3:16' && merged.fl['2026-07-22']==='p' && merged.fl['2026-07-24']==='p' &&
     merged.fn['2026-07-22']==='With the family.' && merged.lang==='en' && merged.undo);
-  await page.click('#setBtn');
+  await clk(page, '#setBtn');
   await page.setInputFiles('#restoreFile', bkFile);
   await page.waitForSelector('#restoreSheet:not(.hidden)',{timeout:5000});
-  await page.click('#restoreBody .opt[data-mode="replace"]'); await page.click('#bkRestoreGo');
+  await clk(page, '#restoreBody .opt[data-mode="replace"]'); await clk(page, '#bkRestoreGo');
   const confirmTxt = await page.$eval('#restoreBody .bkconfirm', e=>!e.classList.contains('hidden') ? e.textContent : '');
   await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#bkReplaceYes') ]);
   await page.waitForSelector('.reading',{timeout:5000});
@@ -1127,7 +1169,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     lang:localStorage.getItem('pref:lang'), active:document.querySelector('#langSeg button.active').getAttribute('data-lang') }));
   check('Replace asks for confirmation (naming what will be replaced), then makes this device match the backup', /On this device now: 2 bookmarks/.test(confirmTxt) && /can undo this afterwards/.test(confirmTxt) &&
     replaced.bm==='43:3:16' && replaced.fl['2026-07-22']==='k' && replaced.lang==='par' && replaced.active==='par');
-  await page.click('#setBtn');
+  await clk(page, '#setBtn');
   const undoShown = await page.$eval('#undoRow', e=>!e.classList.contains('hidden'));
   await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#undoBtn') ]);
   await page.waitForSelector('.reading',{timeout:5000});
@@ -1140,7 +1182,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('restore checks every entry: other files and newer versions are refused; bad entries are left out and counted',
     /not a Daily Readings backup/.test(bad.other) && /newer version/.test(bad.newer) && bad.mixed.data.bookmarks.length===1 && Object.keys(bad.mixed.data.fastlog).join(',')==='2026-07-22' &&
     bad.mixed.data.savedSayings.join(',')==='q001' && bad.mixed.data.settings['pref:lang']==='grc' && !('pref:theme' in bad.mixed.data.settings) && bad.mixed.bad===8);
-  await page.click('#setBtn');
+  await clk(page, '#setBtn');
   await page.setInputFiles('#restoreFile', { name:'notes.json', mimeType:'application/json', buffer: Buffer.from('{"hello":') });
   await page.waitForSelector('#restoreSheet:not(.hidden)',{timeout:5000});
   check('a file that is not a backup is refused with a plain message, and nothing changes', /could not be read/.test(await page.textContent('#restoreBody')) &&
@@ -1257,7 +1299,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   // The Kazan Icon on a weekday (4 Nov 2026), as the diocesan calendar keeps it
   await setDate(page, '2026-11-04'); await page.waitForFunction(()=>/4 November 2026/.test(document.getElementById('date').textContent),{timeout:5000});
   await page.waitForFunction(()=>/Let this mind be in you/.test((document.querySelector('#readings .reading .txt')||{}).textContent||''),{timeout:5000}).catch(()=>{});
-  await page.click('#commemHead');
+  await clk(page, '#commemHead');
   const kz = await page.evaluate(()=>({ main:[...document.querySelectorAll('#readings .reading .ref')].map(e=>e.firstChild.textContent),
     other:[...document.querySelectorAll('#otherReadings .reading')].map(e=>e.querySelector('.src').textContent+' | '+e.querySelector('.ref').firstChild.textContent),
     text:(document.querySelector('#readings .reading .txt')||{}).textContent||'', note:document.getElementById('rocorNote').textContent, noteShown:!document.getElementById('rocorNote').classList.contains('hidden'),
@@ -1271,7 +1313,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     kz.noteShown && /ROCOR keeps the Kazan Icon with a vigil/.test(kz.note));
   check('Kazan Icon: heads the day, listed among the saints (ROCOR calendar), fish allowed on this Wednesday and why, the source calendar’s stricter line shown beneath; colour blue',
     kz.supp.some(x=>/^Kazan Icon of the Mother of God — ROCOR calendar/.test(x)) && /^Fish, wine and oil permitted · No meat, dairy or eggs · Wednesday fast, for the Kazan Icon of the Mother of God \(ROCOR: kept with a vigil\)$/.test(kz.fast) &&
-    kz.srcShown && /orthocal\.info, which follows the OCA’s calendar, gives: Fast — no wine or oil/.test(kz.src) && kz.lit==='Blue' && kz.summary==='Kazan Icon of the Mother of God');
+    kz.srcShown && /orthocal\.info, which follows the OCA’s calendar\) gives: Fast — no wine or oil/.test(kz.src) && kz.lit==='Blue' && kz.summary==='Kazan Icon of the Mother of God');
   // St John of Kronstadt (1 Nov 2026, a Sunday)
   await setDate(page, '2026-11-01'); await page.waitForFunction(()=>/1 November 2026/.test(document.getElementById('date').textContent),{timeout:5000}); await sleep(400);
   const jk = await page.evaluate(()=>({ main:[...document.querySelectorAll('#readings .reading')].map(e=>e.querySelector('.src').textContent+' | '+e.querySelector('.ref').firstChild.textContent), note:document.getElementById('rocorNote').textContent }));
@@ -1374,13 +1416,17 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const sent=[]; page.on('request', r=>sent.push(r.url()+' '+(r.postData()||'')));
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
   await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow',{timeout:5000});
-  check('the library: search, the prayers for now, the sections, parish support and the pastoral note', await page.evaluate(p=>!!document.getElementById('prSearch') && !document.getElementById('prayersCard').hidden &&
-    document.querySelectorAll('#prLibCard .lrow').length===10 && document.getElementById('prPastoral').textContent.indexOf(p)===0, PASTORAL));
-  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
+  check('v39 library: search, the prayers for now, four groups and the external resources (Favourites and saved sayings appear only when there are some), and the pastoral note',
+    await page.evaluate(p=>!!document.getElementById('prSearch') && !document.getElementById('prayersCard').hidden &&
+    [...document.querySelectorAll('#prLibCard .lrow')].filter(r=>r.offsetParent!==null).map(r=>r.getAttribute('data-cat')).join(',')==='daily,communion,canons,needs,external' &&
+    document.getElementById('prPastoral').textContent.indexOf(p)===0, PASTORAL));
+  await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
   const daily = await page.$$eval('#prPage .prrow', n=>n.map(r=>r.getAttribute('data-entry')+':'+r.className.split(' ').pop()));
-  check('Daily Prayers: every item asked for, each marked “in the app”, “online” or “not yet available”', daily.join(',')===
-    'morning-prayers:ext,evening-prayers:ext,trisagion-prayers:ext,lords-prayer:ext,creed:ext,jesus-prayer:in,psalm-50:in,meals-before:none,meals-after:none,before-scripture:none,work-begin:none,work-end:none,paschal-hours:ext,st-ephrem:ext' || console.log(daily));
-  await page.click('#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prol');
+  const dailyHeads = await page.$$eval('#prPage h3.prgsec', n=>n.map(x=>x.textContent).join('|'));
+  check('v39 Daily prayers: the Daily Prayers and then Compline, under their own headings; every item asked for, each marked “in the app”, “online” or “awaiting permission”', daily.join(',')===
+    'morning-prayers:ext,evening-prayers:ext,trisagion-prayers:ext,lords-prayer:ext,creed:ext,jesus-prayer:in,psalm-50:in,meals-before:none,meals-after:none,before-scripture:none,work-begin:none,work-end:none,paschal-hours:ext,st-ephrem:ext,small-compline:ext,great-compline:none' &&
+    dailyHeads==='Daily Prayers|Compline' || console.log(daily, dailyHeads));
+  await clk(page, '#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prol');
   const mp = await page.evaluate(()=>{ const a=document.querySelector('#prPage .pract a.btn'); return { href:a.href, tgt:a.target, rel:a.rel, items:document.querySelectorAll('#prPage .prol li').length,
     part:[...document.querySelectorAll('#prPage .prol li .linkbtn')].map(b=>b.textContent).join('|'), why:(document.querySelector('#prPage .prwhy')||{}).textContent||'',
     past:(document.querySelector('#prPage .prpast')||{}).textContent||'', st:document.querySelector('#prPage .prstat').textContent, notes:document.querySelector('#prPage .prnote').textContent }; });
@@ -1391,25 +1437,25 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const backCat = await page.evaluate(()=>!!document.querySelector('#prPage .prrow[data-entry="psalm-50"]'));
   await page.goBack(); await page.waitForTimeout(200);
   check('the phone’s Back button steps back: prayer → section → library', backCat && await page.evaluate(()=>!document.getElementById('prHome').hidden && document.getElementById('prPage').hidden));
-  await page.click('#prCats1 .lrow[data-cat="communion"]'); await page.waitForSelector('#prPage .prrow');
+  await clk(page, '#prCats1 .lrow[data-cat="communion"]'); await page.waitForSelector('#prPage .prrow');
   const hc = await page.evaluate(()=>({ groups:[...document.querySelectorAll('#prPage .card.rows')].map(c=>(c.querySelector('.eyebrow')||{}).textContent+'='+[...c.querySelectorAll('.prrow')].map(r=>r.getAttribute('data-entry')).join('+')),
     note:[...document.querySelectorAll('#prPage .prnote')].map(p=>p.textContent).join(' ') }));
   check('Holy Communion: before (the Order of Preparation), a fuller preparation marked “not required” (the three canons; akathists), and after (thanksgiving) — with the diocese’s own words that the canons are not an obligation',
     hc.groups.join('|')==='Before Communion=communion-order|A fuller preparation — not required=communion-canons+akathist-jesus+akathist-theotokos|After Communion=communion-thanksgiving' &&
     /“is not an obligation set upon faithful in the parishes”/.test(hc.note) && /“with their spiritual father’s approval”/.test(hc.note) || console.log(hc));
-  await page.click('#prPage .prrow[data-entry="communion-order"]'); await page.waitForSelector('#prPage .prol');
+  await clk(page, '#prPage .prrow[data-entry="communion-order"]'); await page.waitForSelector('#prPage .prol');
   const ord = await page.$$eval('#prPage .prol li .prolx', n=>n.map(x=>x.textContent));
   check('the Order of Preparation: psalms, the Canon of Preparation, the ten prayers before Communion and the prayers at the time of Communion, in order', ord.length===8 && /^Psalms 22, 23 and 115/.test(ord[1]) &&
     /Canon of Preparation/.test(ord[4]) && /prayers before Communion, 1–10/.test(ord[6]) && /^At the time of Communion/.test(ord[7]));
   await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
-  await page.click('#prCats1 .lrow[data-cat="compline"]'); await page.click('#prPage .prrow[data-entry="small-compline"]'); await page.waitForSelector('#prPage .prol');
+  await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await clk(page, '#prPage .prrow[data-entry="small-compline"]'); await page.waitForSelector('#prPage .prol');
   const sc = await page.evaluate(()=>({ notes:[...document.querySelectorAll('#prPage .prnote')].map(p=>p.textContent).join(' '), href:document.querySelector('#prPage .pract a.btn').href }));
   check('Small Compline: the ROCOR parish text (PDF) opens online; its own canon rubric is quoted, and the app inserts no canon of its own', sc.href==='https://new.orthodox.net/services/small-compline.pdf' &&
     /“At this point, a canon is read, being for the Theotokos, from the Oktoechos, or from the Menaion\.”/.test(sc.notes) && /The app does not insert one\./.test(sc.notes) && /without a priest/.test(sc.notes));
   await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
 
   // 15c. the reader
-  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="psalm-50"]');
+  await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await clk(page, '#prPage .prrow[data-entry="psalm-50"]');
   await page.waitForSelector('#prReader:not([hidden]) .prv',{timeout:5000});
   const rd = await page.evaluate(()=>({ v:document.querySelectorAll('#prText .prv').length, sup:document.querySelectorAll('#prText .prsup').length, first:document.querySelector('#prText .prv').textContent,
     t:document.getElementById('prRTitle').textContent, about:document.getElementById('prAbout').textContent, font:getComputedStyle(document.querySelector('#prText .prv')).fontFamily,
@@ -1417,17 +1463,17 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('reader: Psalm 50 complete — its title in small type and 19 verses — in the serif reading type, full screen, with source, licence and checks at the end',
     rd.v===19 && rd.sup===1 && /^Have mercy upon me/.test(rd.first) && rd.t==='Psalm 50' && /Literata/.test(rd.font) && rd.cover && rd.lock &&
     /Brenton/.test(rd.about) && /Public domain/.test(rd.about) && /Compared word for word/.test(rd.about) && rd.about.indexOf(PASTORAL)>-1);
-  await page.click('#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
+  await clk(page, '#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
   const calm = await page.evaluate(()=>({ on:document.getElementById('prReader').classList.contains('calm'), op:getComputedStyle(document.getElementById('prBar')).opacity }));
-  await page.click('#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
+  await clk(page, '#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
   check('distraction-free: a tap on the text hides the controls, another tap brings them back', calm.on && calm.op==='0' && !(await page.evaluate(()=>document.getElementById('prReader').classList.contains('calm'))));
-  await page.click('#prTocBtn'); await page.waitForSelector('#prTocSheet:not(.hidden)');
+  await clk(page, '#prTocBtn'); await page.waitForSelector('#prTocSheet:not(.hidden)');
   check('contents: the beginning, the psalm and “About this text”', (await page.$$eval('#prTocBody .arow', n=>n.map(x=>x.textContent))).join('|')==='Beginning|Psalm 50|About this text — source, licence, checks');
   await page.goBack(); await page.waitForTimeout(150);
-  await page.click('#prAaBtn'); await page.waitForSelector('#prSetSheet:not(.hidden)');
+  await clk(page, '#prAaBtn'); await page.waitForSelector('#prSetSheet:not(.hidden)');
   const lh0 = await page.evaluate(()=>{ const p=document.querySelector('#prText .prv'); return parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize); });
-  await page.click('#prSizeSeg button[data-sz="+"]'); await page.click('#prLeadSeg button[data-lead="relaxed"]'); await page.click('#prMarginSeg button[data-margin="wide"]'); await page.click('#prThemeSeg button[data-prtheme="dark"]');
-  await page.click('#prAwakeSw'); await page.waitForTimeout(200);
+  await clk(page, '#prSizeSeg button[data-sz="+"]'); await clk(page, '#prLeadSeg button[data-lead="relaxed"]'); await clk(page, '#prMarginSeg button[data-margin="wide"]'); await clk(page, '#prThemeSeg button[data-prtheme="dark"]');
+  await clk(page, '#prAwakeSw'); await page.waitForTimeout(200);
   const set1 = await page.evaluate(()=>{ const r=document.getElementById('prReader'), p=document.querySelector('#prText .prv');
     return { prs:r.style.getPropertyValue('--prs'), lh:parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize), pad:getComputedStyle(document.getElementById('prText')).paddingLeft,
       bg:getComputedStyle(r).backgroundColor, head:getComputedStyle(document.querySelector('#prText .prt')).color, th:r.getAttribute('data-prtheme'), store:JSON.parse(localStorage.getItem('pref:prReader')), wl:window.__wl.req }; });
@@ -1437,9 +1483,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.goBack(); await page.waitForTimeout(150);
   await page.evaluate(()=>{ const r=document.getElementById('prReader'), t=document.querySelector('[data-k="0.12"]'); r.scrollTop=t.offsetTop-document.getElementById('prBar').offsetHeight; r.dispatchEvent(new Event('scroll')); });
   await page.waitForTimeout(700);
-  await page.click('#prFavBtn'); await page.waitForTimeout(100);
+  await clk(page, '#prFavBtn'); await page.waitForTimeout(100);
   const fav = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:prFav')||'[]'));
-  await page.click('#prClose'); await page.waitForTimeout(250);
+  await clk(page, '#prClose'); await page.waitForTimeout(250);
   const closed = await page.evaluate(()=>({ hidden:document.getElementById('prReader').hidden, lock:document.documentElement.classList.contains('rdopen'), pos:JSON.parse(localStorage.getItem('reader:prPos')||'{}')['psalm-50'], rel:window.__wl.rel }));
   check('favourite: the heart in the reader marks the prayer', fav.join(',')==='psalm-50');
   check('closing the reader keeps the place (verse 14 of Psalm 50) and lets the screen sleep again', closed.hidden && !closed.lock && closed.pos && closed.pos.k==='0.12' && closed.rel===1 || console.log(closed));
@@ -1449,11 +1495,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const home2 = await page.evaluate(()=>({ cont:!document.getElementById('prContinue').classList.contains('hidden') && document.getElementById('prContTitle').textContent,
     favs:[...document.querySelectorAll('#prFavList .prrow')].map(r=>r.getAttribute('data-entry')).join(',') }));
   check('after reopening the app: “Continue” returns to Psalm 50, which is in Favourites', home2.cont==='Psalm 50' && home2.favs==='psalm-50');
-  await page.click('#prContinue'); await page.waitForSelector('#prReader:not([hidden]) .prv');
+  await clk(page, '#prContinue'); await page.waitForSelector('#prReader:not([hidden]) .prv');
   const resumed = await page.evaluate(()=>{ const r=document.getElementById('prReader'), t=document.querySelector('[data-k="0.12"]'), bar=document.getElementById('prBar').offsetHeight;
     return { near: Math.abs((t.offsetTop - bar) - r.scrollTop) < 40, prs:r.style.getPropertyValue('--prs'), th:r.getAttribute('data-prtheme') }; });
   check('Continue opens the reader at the place left, with the reading settings remembered', resumed.near && resumed.prs==='1.25' && resumed.th==='dark' || console.log(resumed));
-  await page.click('#prClose'); await page.waitForTimeout(200);
+  await clk(page, '#prClose'); await page.waitForTimeout(200);
   // every kind of line the reader can show, with a test document (not a prayer; not part of the app's data)
   await page.evaluate(()=>{ localStorage.setItem('user:commem', JSON.stringify({living:[{name:'Xenia Testname', note:'test'}], departed:[]})); localStorage.setItem('pref:prReader', JSON.stringify({theme:'light'}));
     window.__prShowDoc({ title:'Test document', lang:'en', sections:[{ id:'a', title:'Section A', kind:'canon', items:[
@@ -1469,13 +1515,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     kinds.rub==='italic/rgb(134, 103, 44)' && kinds.txt==='normal/rgb(48, 43, 37)' && kinds.head==='rgb(100, 30, 40)' && kinds.h3==='rgb(134, 103, 44)' && kinds.ref==='italic/rgb(100, 30, 40)' &&
     kinds.labs==='Troparion · Tone 4|Kontakion · Tone 8|Ikos|Irmos' && kinds.who==='Reader' || console.log(kinds));
   check('where a text has a place for names, your commemoration list is shown there; texts with several sections get Previous and Next', /Xenia Testname/.test(kinds.names) && kinds.foot);
-  await page.click('#prNext'); await page.waitForTimeout(200);
+  await clk(page, '#prNext'); await page.waitForTimeout(200);
   const nx = await page.evaluate(()=>({ where:document.getElementById('prRWhere').textContent, nextOff:document.getElementById('prNext').disabled }));
   check('Next goes to the next section and says where you are', /^Section B · 2 of 2$/.test(nx.where) && nx.nextOff);
-  await page.click('#prClose'); await page.waitForTimeout(150);
+  await clk(page, '#prClose'); await page.waitForTimeout(150);
 
   // 15d. search
-  await page.click('#prSearch'); await page.fill('#prSearch','Macarius'); await page.waitForTimeout(500);
+  await clk(page, '#prSearch'); await page.fill('#prSearch','Macarius'); await page.waitForTimeout(500);
   const s1 = await page.$$eval('#prResults .prrow', n=>n.map(r=>r.getAttribute('data-entry')).join(','));
   await page.fill('#prSearch','hyssop'); await page.waitForTimeout(500);
   const s2 = await page.evaluate(()=>[...document.querySelectorAll('#prResults .prrow')].map(r=>r.getAttribute('data-entry')+'='+r.querySelector('.prst').textContent).join(','));
@@ -1485,25 +1531,25 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const s4 = await page.textContent('#prResults');
   check('search finds prayers by what they contain (Macarius → morning and evening prayers), by their words (hyssop → Psalm 50, with the line), and says when nothing matches',
     s1==='morning-prayers,evening-prayers' && /^psalm-50=“Thou shalt sprinkle me with hyssop/.test(s2) && s3.split(',').includes('communion-canons') && /No results/.test(s4) || console.log(s1, s2, s3));
-  await page.click('#prSearchClear');
+  await clk(page, '#prSearchClear');
 
   // 15e. commemoration lists
   await page.evaluate(()=>localStorage.removeItem('user:commem'));
-  await page.click('#prCats1 .lrow[data-cat="commem"]'); await page.click('#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
-  for(const [n,note] of [['Xenia Testname','godmother'],['Ioann Testname',''],['Paisios Testname','asked for prayers']]){ await page.fill('#cmName', n); await page.fill('#cmNote', note); await page.click('#cmAddBtn'); await page.waitForTimeout(80); }
-  await page.click('#cmList li:nth-child(3) .cmbtn[aria-label^="Move up"]'); await page.waitForTimeout(80);
-  await page.click('#cmList li:nth-child(3) .cmbtn[aria-label^="Edit"]'); await page.fill('#cmList li:nth-child(3) input.cmin:not(.cmnote)', 'Ioann Testname (John)'); await page.click('#cmList li:nth-child(3) .btn.soft');
-  await page.click('#cmList li:nth-child(1) .cmbtn[aria-label^="Remove"]'); await page.click('#cmList li:nth-child(1) .pkconfirm .btn.soft'); await page.waitForTimeout(80);
-  await page.click('.cmseg button[data-list="departed"]'); await page.fill('#cmName','Anna Testname'); await page.click('#cmAddBtn'); await page.waitForTimeout(80);
+  await clk(page, '#prCats1 .lrow[data-cat="needs"]'); await clk(page, '#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
+  for(const [n,note] of [['Xenia Testname','godmother'],['Ioann Testname',''],['Paisios Testname','asked for prayers']]){ await page.fill('#cmName', n); await page.fill('#cmNote', note); await clk(page, '#cmAddBtn'); await page.waitForTimeout(80); }
+  await clk(page, '#cmList li:nth-child(3) .cmbtn[aria-label^="Move up"]'); await page.waitForTimeout(80);
+  await clk(page, '#cmList li:nth-child(3) .cmbtn[aria-label^="Edit"]'); await page.fill('#cmList li:nth-child(3) input.cmin:not(.cmnote)', 'Ioann Testname (John)'); await clk(page, '#cmList li:nth-child(3) .btn.soft');
+  await clk(page, '#cmList li:nth-child(1) .cmbtn[aria-label^="Remove"]'); await clk(page, '#cmList li:nth-child(1) .pkconfirm .btn.soft'); await page.waitForTimeout(80);
+  await clk(page, '.cmseg button[data-list="departed"]'); await page.fill('#cmName','Anna Testname'); await clk(page, '#cmAddBtn'); await page.waitForTimeout(80);
   const cm = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:commem')));
   check('commemoration lists: add with a note, move, edit, remove (after asking), for the living and the departed', JSON.stringify(cm)===
     JSON.stringify({living:[{name:'Paisios Testname',note:'asked for prayers'},{name:'Ioann Testname (John)',note:''}], departed:[{name:'Anna Testname',note:''}]}) || console.log(JSON.stringify(cm)));
   check('the lists say plainly that names stay on this phone, and that they are not the commemoration at the Divine Liturgy', /never sends them to any server or person/.test(await page.textContent('#prPage')) && /not the commemoration at the Divine Liturgy/.test(await page.textContent('#prPage')));
-  await page.click('#cmRead'); await page.waitForSelector('#prReader:not([hidden]) .prp');
+  await clk(page, '#cmRead'); await page.waitForSelector('#prReader:not([hidden]) .prp');
   check('“Read the names” shows the list large and plain for the time of prayer', (await page.$$eval('#prText .prp', n=>n.map(x=>x.textContent))).join('|')==='Anna Testname');
-  await page.click('#prClose'); await page.waitForTimeout(150);
+  await clk(page, '#prClose'); await page.waitForTimeout(150);
   await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
-  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prcmbox');
+  await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await clk(page, '#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prcmbox');
   check('the Morning Prayers page shows your names at “For the Living” and “For the Departed”', (await page.$$eval('#prPage .prcmbox', n=>n.map(x=>x.querySelectorAll('li').length).join(',')))==='2,1');
   check('no name from the lists was ever sent over the network', sent.length>0 && sent.every(s=>!/Testname/.test(s)));
   await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
@@ -1517,14 +1563,14 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const bw = await todayPr(isoOf(2)), lentWed = await todayPr(isoOf(-46)), lentSat = await todayPr(isoOf(-43)), ordinary = await todayPr(isoOf(70));
   check('Bright Week (Tuesday after Pascha 2027): the ROCOR note on the Paschal Hours, which open from Today; nothing is replaced automatically', /^Bright Week: by pious tradition the Paschal Hours are read in place of/.test(bw.m) && bw.s==='The Paschal Hours');
   check('Great Lent: the Prayer of St Ephrem on weekdays (Wednesday of the first week), not on Saturday; no seasonal row on an ordinary day', lentWed.s==='The Prayer of St Ephrem' && lentSat.s==='' && ordinary.s==='' && /ROCOR diocese/.test(ordinary.m));
-  await page.click('#today'); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#tdMorning'); await page.waitForSelector('#prPage .prol');
+  await clk(page, '#today'); await page.waitForSelector('.reading',{timeout:5000});
+  await clk(page, '#tdMorning'); await page.waitForSelector('#prPage .prol');
   const fromToday = await page.evaluate(()=>({ tab:document.querySelector('.tab.active').getAttribute('data-tab'), h:document.querySelector('#prPage h2').textContent }));
   await page.goBack(); await page.waitForTimeout(200); await page.goBack(); await page.waitForTimeout(250);
   check('Morning Prayers on Today open the prayer book’s page for them; Back returns through the library to Today', fromToday.tab==='prayer' && fromToday.h==='Morning Prayers' && (await visibleView(page))==='today');
-  await page.click('#customiseBtn'); await page.waitForSelector('#custShortcuts .switch');
+  await clk(page, '#customiseBtn'); await page.waitForSelector('#custShortcuts .switch');
   const shc = await page.$$eval('#custShortcuts .switch', n=>n.map(x=>x.getAttribute('data-shortcut')+(x.getAttribute('aria-checked')==='true'?'+':'-')).join(','));
-  await page.click('#custShortcuts .switch[data-shortcut="small-compline"]');
+  await clk(page, '#custShortcuts .switch[data-shortcut="small-compline"]');
   await page.goBack(); await page.waitForTimeout(200);
   const shRows = await page.$$eval('#tdShortcuts .prshort', n=>n.map(x=>x.getAttribute('data-pr')+'='+x.querySelector('.ltxt').firstChild.textContent).join(','));
   check('shortcuts on Today: Small Compline, the Order of Preparation and the Thanksgiving can be added (none at first); a chosen one appears on Today',
@@ -1538,20 +1584,20 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   let tamper = true;
   await page.route('**/'+psFile, r=> tamper ? r.fulfill({status:200, contentType:'application/json', body: fs.readFileSync(path.join(DIR,psFile),'utf8').replace('hyssop','hysop')}) : r.continue());
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#setBtn'); await page.waitForSelector('#pkg-prayers-en .pkbtn:not(.hidden)',{timeout:5000});
-  await page.click('#pkg-prayers-en .pkbtn');
+  await clk(page, '#setBtn'); await page.waitForSelector('#pkg-prayers-en .pkbtn:not(.hidden)',{timeout:5000});
+  await clk(page, '#pkg-prayers-en .pkbtn');
   const prFail = await waitPkg(page,'prayers-en',/^Saved 1 of 2 texts/,15000);
   const inStore1 = await page.evaluate(async()=>(await (await caches.open('orthodox-readings-prayers-1')).keys()).map(r=>r.url.split('/').pop()).sort().join(','));
   tamper = false;
-  await page.click('#pkg-prayers-en .pkbtn');
+  await clk(page, '#pkg-prayers-en .pkbtn');
   const prOK = await waitPkg(page,'prayers-en',/^Saved on this device/,15000);
   const inStore2 = await page.evaluate(async()=>(await (await caches.open('orthodox-readings-prayers-1')).keys()).length);
   check('saving the prayer book: a text that does not match its checksum is refused and not kept; Retry then saves both', prFail && /^jesus-prayer\.[0-9a-f]{10}\.json$/.test(inStore1) && prOK && inStore2===2 || console.log(inStore1, await pkgStat(page,'prayers-en')));
   await ctx.setOffline(true);
-  await page.click('.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
-  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
+  await clk(page, '.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
+  await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
   const offStat = await page.$eval('#prPage .prrow[data-entry="psalm-50"] .prst', e=>e.textContent);
-  await page.click('#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv',{timeout:5000}).catch(()=>{});
+  await clk(page, '#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv',{timeout:5000}).catch(()=>{});
   const offRead = await page.evaluate(()=>document.querySelectorAll('#prText .prv').length);
   check('with no connection: the prayer book opens, Psalm 50 shows as saved on this device and reads in full', offStat==='In the app · saved on this device' && offRead===19 || console.log(offStat, offRead));
   await ctx.close();
@@ -1562,7 +1608,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     'reader:prPos':JSON.stringify({'psalm-50':{k:'0.12',t:5}}), 'pref:prReader':JSON.stringify({size:3,lead:'relaxed',theme:'dark'}), 'pref:prShortcuts':JSON.stringify(['small-compline']) };
   await page.addInitScript(s=>{ if(!sessionStorage.getItem('seeded')){ for(const k in s) localStorage.setItem(k,s[k]); sessionStorage.setItem('seeded','1'); } }, prSeed);
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-  await page.click('#setBtn'); await page.click('#backupBtn');
+  await clk(page, '#setBtn'); await clk(page, '#backupBtn');
   const bkTxt = await page.textContent('#backupBody');
   check('Save a backup warns that the file holds the names in the commemoration lists', /and the 2 names in your commemoration lists\. Anyone who has the file can read them/.test(bkTxt) && /1 favourite prayer/.test(bkTxt));
   const [dl2] = await Promise.all([ page.waitForEvent('download'), page.click('#bkDownload') ]);
@@ -1587,10 +1633,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.goBack().catch(()=>{}); await page.waitForTimeout(150);
   await page.setInputFiles('#restoreFile', { name:'b.json', mimeType:'application/json', buffer: fs.readFileSync(dl2Path) });
   await page.waitForSelector('#restoreSheet:not(.hidden)',{timeout:5000});
-  await page.click('#restoreBody .opt[data-mode="replace"]'); await page.click('#bkRestoreGo');
+  await clk(page, '#restoreBody .opt[data-mode="replace"]'); await clk(page, '#bkRestoreGo');
   await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#bkReplaceYes') ]); await page.waitForSelector('.reading',{timeout:5000});
   const rep = await page.evaluate(()=>({ cm:JSON.parse(localStorage.getItem('user:commem')), fav:localStorage.getItem('user:prFav'), rd:JSON.parse(localStorage.getItem('pref:prReader')) }));
-  await page.click('#setBtn');
+  await clk(page, '#setBtn');
   await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#undoBtn') ]); await page.waitForSelector('.reading',{timeout:5000});
   const und = await page.evaluate(()=>({ cm:JSON.parse(localStorage.getItem('user:commem')), fav:localStorage.getItem('user:prFav') }));
   check('Replace makes the lists and prayer records match the backup; Undo puts back what was here', rep.cm.living.map(x=>x.name).join('|')==='Xenia Testname' && rep.fav==='["psalm-50"]' && rep.rd.lead==='relaxed' &&
@@ -1606,13 +1652,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     const over = [];
     const ov = async label => { const o=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth); if(o>0) over.push(label+':'+o); };
     await ov('library');
-    for(const [cat, entry] of [['daily','morning-prayers'],['communion','communion-canons'],['compline','small-compline'],['commem','commem-lists']]){
-      await page.click(`#prCats1 .lrow[data-cat="${cat}"]`); await page.waitForSelector('#prPage .prrow'); await ov(cat);
-      await page.click(`#prPage .prrow[data-entry="${entry}"]`); await page.waitForTimeout(250); await ov(entry);
+    for(const [cat, entry] of [['daily','morning-prayers'],['communion','communion-canons'],['daily','small-compline'],['canons','akathist-joy'],['needs','commem-lists']]){
+      await clk(page, `#prCats1 .lrow[data-cat="${cat}"]`); await page.waitForSelector('#prPage .prrow'); await ov(cat);
+      await clk(page, `#prPage .prrow[data-entry="${entry}"]`); await page.waitForTimeout(250); await ov(entry);
       await page.goBack(); await page.waitForTimeout(120); await page.goBack(); await page.waitForTimeout(120);
     }
-    await page.click('#prCats2 .lrow[data-cat="external"]'); await page.waitForTimeout(150); await ov('external'); await page.goBack(); await page.waitForTimeout(120);
-    await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv');
+    await clk(page, '#prCats2 .lrow[data-cat="external"]'); await page.waitForTimeout(150); await ov('external'); await page.goBack(); await page.waitForTimeout(120);
+    await clk(page, '#prCats1 .lrow[data-cat="daily"]'); await clk(page, '#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv');
     const rov = await page.evaluate(()=>{ const r=document.getElementById('prReader'); return { o:r.scrollWidth - r.clientWidth, col:document.getElementById('prText').getBoundingClientRect().width }; });
     if(rov.o>0) over.push('reader:'+rov.o);
     check(`prayer book on ${vp[2]} ${vp[0]}×${vp[1]}${vp[0]===344?' (dark)':''}: library, sections, prayers, lists and reader fit without sideways scrolling; the reading column stays readable`, over.length===0 && rov.col<=680 || console.log(over, rov));
@@ -1630,13 +1676,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.evaluate(s=>{ localStorage.clear(); for(const k in s) localStorage.setItem(k,s[k]); }, liveSeed);
   await page.goto(pvBase+'preview/',{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
   await page.evaluate(()=>{ localStorage.setItem('dr-preview:pref:theme','dark'); });
-  await page.click('.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
-  await page.click('#prCats1 .lrow[data-cat="commem"]'); await page.click('#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
+  await clk(page, '.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
+  await clk(page, '#prCats1 .lrow[data-cat="needs"]'); await clk(page, '#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
   const pvFirst = await page.$$eval('#cmList .cmname', n=>n.map(x=>x.textContent).join('|'));
-  await page.fill('#cmName','Preview Testname'); await page.click('#cmAddBtn'); await page.waitForTimeout(100);
-  await page.click('.tab[data-tab="calendar"]');         // version 38: a meal plan made in the review copy
+  await page.fill('#cmName','Preview Testname'); await clk(page, '#cmAddBtn'); await page.waitForTimeout(100);
+  await clk(page, '.tab[data-tab="calendar"]');         // version 38: a meal plan made in the review copy
   await page.evaluate(()=>{ const t=new Date(); window.__selectDay(new Date(t.getFullYear(), t.getMonth(), t.getDate()+2)); });
-  await page.click('#mealHead'); await page.fill('#mealD','Preview supper'); await page.click('#dpDate'); await page.waitForTimeout(500);
+  await clk(page, '#mealHead'); await page.fill('#mealD','Preview supper'); await clk(page, '#dpDate'); await page.waitForTimeout(500);
   await page.waitForTimeout(4800);                       // housekeeping runs 5 seconds after opening
   const pv = await page.evaluate(k=>{ const all={}; for(let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); all[key]=localStorage.getItem(key); } return { all, old:all[k] }; }, dayKey(addDays(t0,-40)));
   const liveKeysSame = Object.keys(liveSeed).every(k=>pv.all[k]===liveSeed[k]);
@@ -1684,11 +1730,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
         return { order: r('#date')<r('#tdSeason') && r('#tdSeason')<r('#summary') && r('#summary')<r('#fastWrap') && r('#fastWrap')<r('#readings'),
           wd:q('#date .wd').textContent, os:q('#altdate').textContent, season:q('#tdSeason').textContent, lit:q('#litText').textContent,
           code:q('#fastDot').textContent, txt:q('#fastText').textContent, exc:q('#fastExc').textContent, note:q('#fastNote').textContent,
-          week:!!q('#fastWrap #fastWeek'), cal:!!q('#dayCard #calBtn'), share:!!q('#dayCard #shareBtn'), ret:q('#today').classList.contains('hidden') }; });
-      check('v38 date card, in order: the civil and Old Style dates, then the season and feast, then the fast (code S, in words, the season, and the note on the general rule)',
+          week:!!q('#fastMore #fastWeek'), cal:!!q('#fastMore #calBtn'), share:!!q('#fastMore #shareBtn'), ret:q('#today').classList.contains('hidden'),
+          closed:q('#fastMore').classList.contains('hidden') && q('#fastInfoBtn').getAttribute('aria-expanded')==='false' && q('#fastInfoBtn').getAttribute('aria-controls')==='fastMore' }; });
+      check('v39 the day, in order: the civil and Old Style dates, the season and feast, then the fast in one line (code S, in words); its details — the season, the general-rule note, this week, the calendar, sharing — open from (i), closed at first',
         card.order && card.wd==='Wednesday' && /^3 December, Old Style/.test(card.os.replace(/ /g,' ')) && /^Nativity Fast — Day 19 of 40$/.test(card.season) && card.lit==='Red' &&
         card.code==='S' && card.txt==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && card.exc==='Nativity Fast' && /spiritual father/.test(card.note) &&
-        card.week && card.cal && card.share && card.ret || console.log(card));
+        card.week && card.cal && card.share && card.ret && card.closed || console.log(card));
     }
     await ctx.close();
   }
@@ -1749,7 +1796,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       document.querySelectorAll('#wkRows .wrow').forEach((r,i)=>{
         const d=new Date(mon.getFullYear(), mon.getMonth(), mon.getDate()+i), fi=window.__fastInfo(d);
         const lv=(r.className.match(/lv-(\w+)/)||[])[1], code=r.querySelector('.sw').textContent, wl=r.querySelector('.wl').textContent;
-        if(lv!==fi.lv || code!==fi.code || wl!==(fi.lv==='free' ? fi.label : fi.short) || r.getAttribute('aria-label').indexOf(window.__fastLine(fi))<0) bad.push('week '+d.toDateString());
+        if(lv!==fi.lv || code!==fi.code || wl!==(fi.lv==='free' ? fi.label : fi.short) || r.querySelector('.wmain').getAttribute('aria-label').indexOf(window.__fastLine(fi))<0) bad.push('week '+d.toDateString());
       });
     }
     const sel=new Date(2026,11,19); window.__selectDay(sel);
@@ -1785,7 +1832,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     stat:document.getElementById('mealStat').textContent, journal:!document.getElementById('dpJournal').classList.contains('hidden') }));
   check('v38 meal plan: shown for a day ahead, closed until opened, “Nothing planned”; the fasting note (for days already lived) is not offered for that day',
     m0.box && !m0.body && m0.stat==='Nothing planned' && !m0.journal);
-  await page.click('#mealHead');
+  await clk(page, '#mealHead');
   const m1 = await page.evaluate(()=>({ body:!document.getElementById('mealBody').classList.contains('hidden'), rule:document.getElementById('mealRule').textContent,
     labels:[...document.querySelectorAll('#mealBody .mlab')].map(l=>l.textContent).join(','), priv:document.getElementById('mealPriv').textContent }));
   check('v38 meal plan opened: Breakfast, Lunch, Dinner and Notes, with the day’s general rule beside them (Fri 18 Dec: wine and oil, for St Sabbas)',
@@ -1793,27 +1840,35 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('v38 meal plan never judges a meal: it says the app does not check what is planned, and nothing is marked as keeping or breaking the fast',
     /does not check what you plan to eat/.test(m1.priv) && !/compl|suitable|allowed meal|breaks the fast|keeps the fast/i.test(await page.textContent('#mealBox')));
   await page.fill('#mealB','Oats with water'); await page.fill('#mealL','Bean soup'); await page.fill('#mealD','Stuffed peppers'); await page.fill('#mealN','Guests at six');
-  await page.click('#dpDate'); await page.waitForTimeout(500);
+  await clk(page, '#dpDate'); await page.waitForTimeout(500);
   const m2 = await page.evaluate(()=>({ meals:JSON.parse(localStorage.getItem('user:meals')), log:localStorage.getItem('user:fastlog'), notes:localStorage.getItem('user:fastnotes'),
     stat:document.getElementById('mealStat').textContent,
     cell:(()=>{ const c=[...document.querySelectorAll('#calGrid .cd:not(.om)')].find(x=>x.querySelector('.n').textContent==='18'); return { icon:!!c.querySelector('.mlk'), aria:c.getAttribute('aria-label') }; })() }));
   check('v38 a plan is saved as typed, on this device only, and marked in the month (icon and label); the fasting notes are untouched',
     JSON.stringify(m2.meals['2026-12-18'])===JSON.stringify({b:'Oats with water',l:'Bean soup',d:'Stuffed peppers',n:'Guests at six'}) && m2.meals['2026-12-12'].b==='Bread and olives' &&
     m2.log==='{"2026-12-11":"k"}' && m2.notes==='{"2026-12-11":"A quiet day"}' && m2.stat==='Breakfast · Lunch · Dinner · Notes' && m2.cell.icon && /meal plan/.test(m2.cell.aria) || console.log(m2));
-  await page.click('#calSeg button[data-pane="week"]');
+  await clk(page, '#calSeg button[data-pane="week"]');
   const wk38 = await page.evaluate(()=>{ const rows=[...document.querySelectorAll('#wkRows .wrow')];
     return { n:rows.length, meal:rows[4].querySelector('.wmeal') ? rows[4].querySelector('.wmeal').textContent : '', sum:document.getElementById('wkSum').textContent,
+      chips:[...document.querySelectorAll('#wkSum .wkchip')].map(c=>c.getAttribute('aria-label')).join('|'),
+      mealBtn:rows[4].querySelector('.wmealbtn') ? rows[4].querySelector('.wmealbtn').textContent+' | '+rows[4].querySelector('.wmealbtn').getAttribute('aria-expanded') : '',
+      mealShut:!!rows[4].querySelector('.wmeal.hidden'),
       first:rows[0].querySelector('.wd small').textContent+' '+rows[0].querySelector('.wd b').textContent, os:rows[0].querySelector('.wx small').textContent }; });
-  check('v38 week planner (14–20 Dec): Monday to Sunday with civil and Old Style dates, the fast in words, a summary with the feasts and exceptions, and the week’s meal plans',
-    wk38.n===7 && wk38.first==='Mon 14' && /^1 December OS · Nativity Fast$/.test(wk38.os) && wk38.meal==='Breakfast: Oats with waterLunch: Bean soupDinner: Stuffed peppersNotes: Guests at six' &&
-    /^This week · Nativity FastSStrict fast — 2 daysWOWine & oil — 2 daysFFish, wine & oil — 3 daysFeasts and exceptions/.test(wk38.sum) &&
+  check('v39 week planner (14–20 Dec): Monday to Sunday with civil and Old Style dates, the fast in words, a summary (codes and counts, the words in each label) with the feasts and exceptions',
+    wk38.n===7 && wk38.first==='Mon 14' && /^1 December OS · Nativity Fast$/.test(wk38.os) &&
+    /^This week · Nativity FastS2 daysWO2 daysF3 daysFeasts and exceptions/.test(wk38.sum) && wk38.chips==='Strict fast: 2 days|Wine & oil: 2 days|Fish, wine & oil: 3 days' &&
     /Thu, 17 Dec: Fish, wine & oil — for the Great Martyr Barbara/.test(wk38.sum) && /Sat, 19 Dec: Fish, wine & oil — for St Nicholas the Wonderworker/.test(wk38.sum) || console.log(wk38));
-  await page.click('#wkMealsSw');
+  await clk(page, '#wkRows .wrow:nth-child(5) .wmealbtn');
+  const wkOpen = await page.evaluate(()=>{ const r=document.querySelectorAll('#wkRows .wrow')[4]; return { open:!r.querySelector('.wmeal').classList.contains('hidden'), exp:r.querySelector('.wmealbtn').getAttribute('aria-expanded') }; });
+  check('v39 a day’s meal plan in the week: one short line, its details closed until tapped, then shown in place (breakfast, lunch, dinner, notes)',
+    wk38.mealShut && /^Breakfast · Lunch · Dinner · Notes/.test(wk38.mealBtn) && /\| false$/.test(wk38.mealBtn) && wkOpen.open && wkOpen.exp==='true' &&
+    wk38.meal==='Breakfast: Oats with waterLunch: Bean soupDinner: Stuffed peppersNotes: Guests at six' || console.log(wk38, wkOpen));
+  await clk(page, '#wkMealsSw');
   const wkOff = await page.evaluate(()=>({ meals:document.querySelectorAll('#wkRows .wmeal').length, made:[...document.querySelectorAll('#wkRows .wnote')].map(x=>x.textContent).join('|'), pref:localStorage.getItem('pref:weekMeals') }));
-  await page.click('#wkMealsSw');
+  await clk(page, '#wkMealsSw');
   check('v38 the week’s meal plans can be hidden (each planned day then says only “Meal plan made”), and the choice is remembered', wkOff.meals===0 && /Meal plan made/.test(wkOff.made) && wkOff.pref==='0');
   // a past day: its plan can be seen, copied or cleared, not edited; a past day without a plan offers none
-  await page.click('#calSeg button[data-pane="month"]');
+  await clk(page, '#calSeg button[data-pane="month"]');
   await page.evaluate(()=>window.__selectDay(new Date(2026,11,12)));
   const past = await page.evaluate(()=>({ box:!document.getElementById('mealBox').classList.contains('hidden'), stat:document.getElementById('mealStat').textContent,
     dis:[...document.querySelectorAll('#mealBody .minp')].every(i=>i.disabled), val:document.getElementById('mealB').value, copy:!document.getElementById('mealCopy').disabled, journal:!document.getElementById('dpJournal').classList.contains('hidden') }));
@@ -1824,49 +1879,57 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
 
   // 16e. Copying a plan to another day, and repeating it on several, with each day's rule shown
   await page.evaluate(()=>window.__selectDay(new Date(2026,11,18)));
-  await page.click('#mealCopy'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
+  await clk(page, '#mealCopy'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
   const pk0 = await page.evaluate(()=>{ const c=k=>document.querySelector('#mpGrid .cd[data-day="'+k+'"]');
     return { src:c('2026-12-18').disabled, past:c('2026-12-15').disabled, today:c('2026-12-16').disabled, code:c('2026-12-23').querySelector('.fc').textContent, go:document.getElementById('mpGo').disabled }; });
-  await page.click('#mpGrid .cd[data-day="2026-12-23"]');
+  await clk(page, '#mpGrid .cd[data-day="2026-12-23"]');
   const pk1 = await page.evaluate(()=>({ sel:document.getElementById('mpSel').textContent, go:document.getElementById('mpGo').textContent, conflict:!document.getElementById('mpConflict').classList.contains('hidden') }));
   check('v38 copy: the plan’s own day and past days cannot be chosen; each day shows its code; the chosen day’s rule is given in words, with a note that it is stricter than the plan’s day',
     pk0.src && pk0.past && !pk0.today && pk0.code==='S' && pk0.go && pk1.sel==='SWed, 23 Dec — Strict fast — no meat, dairy, eggs, fish, wine or oilA stricter rule than Fri, 18 Dec (wine & oil)' &&
     pk1.go==='Copy to Wed, 23 Dec' && !pk1.conflict || console.log(pk0, pk1));
-  await page.click('#mpGo'); await page.waitForTimeout(300);
+  await clk(page, '#mpGo'); await page.waitForTimeout(300);
   const cp = await page.evaluate(()=>({ m:JSON.parse(localStorage.getItem('user:meals')), toast:document.getElementById('toast').textContent, sheet:!document.getElementById('mealPickSheet').classList.contains('hidden') }));
   check('v38 copy: the plan is copied exactly to that day, and nothing else changes', JSON.stringify(cp.m['2026-12-23'])===JSON.stringify(cp.m['2026-12-18']) && Object.keys(cp.m).length===3 && cp.toast==='Plan copied to 1 day' && !cp.sheet || console.log(cp));
   // a different plan on 23 Dec, then repeat 18 Dec's on 20, 23 and 25 Dec, keeping the plans already there
   await page.evaluate(()=>{ const m=JSON.parse(localStorage.getItem('user:meals')); m['2026-12-23']={d:'Soup only'}; localStorage.setItem('user:meals', JSON.stringify(m)); window.__selectDay(new Date(2026,11,18)); });
-  await page.click('#mealRepeat'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
-  for(const k of ['2026-12-20','2026-12-23','2026-12-25']) await page.click(`#mpGrid .cd[data-day="${k}"]`);
+  await clk(page, '#mealRepeat'); await page.waitForSelector('#mealPickSheet:not(.hidden)');
+  for(const k of ['2026-12-20','2026-12-23','2026-12-25']) await clk(page, `#mpGrid .cd[data-day="${k}"]`);
   const rp0 = await page.evaluate(()=>({ n:document.querySelectorAll('#mpSel .mps').length, conflict:!document.getElementById('mpConflict').classList.contains('hidden'), go:document.getElementById('mpGo').textContent,
     has:document.getElementById('mpSel').textContent }));
-  await page.click('#mpConflict .opt[data-mode="keep"]'); await page.click('#mpGo'); await page.waitForTimeout(300);
+  await clk(page, '#mpConflict .opt[data-mode="keep"]'); await clk(page, '#mpGo'); await page.waitForTimeout(300);
   const rp1 = await page.evaluate(()=>({ m:JSON.parse(localStorage.getItem('user:meals')), toast:document.getElementById('toast').textContent }));
   check('v38 repeat: several days chosen; a day that already has a plan is pointed out and the reader chooses to keep it or replace it',
     rp0.n===3 && rp0.conflict && rp0.go==='Repeat on 3 days' && /Already has a plan/.test(rp0.has) || console.log(rp0));
   check('v38 repeat, keeping existing plans: 20 and 25 Dec get the plan, 23 Dec keeps its own', JSON.stringify(rp1.m['2026-12-20'])===JSON.stringify(rp1.m['2026-12-18']) &&
     JSON.stringify(rp1.m['2026-12-25'])===JSON.stringify(rp1.m['2026-12-18']) && rp1.m['2026-12-23'].d==='Soup only' && rp1.toast==='Plan copied to 2 days · 1 kept their own' || console.log(rp1));
-  await page.click('#mealRepeat'); await page.click('#mpGrid .cd[data-day="2026-12-23"]'); await page.click('#mpGo'); await page.waitForTimeout(200);
-  check('v38 repeat, replacing: 23 Dec now has the plan (replace is the default)', JSON.stringify((await page.evaluate(()=>JSON.parse(localStorage.getItem('user:meals'))))['2026-12-23'])===JSON.stringify(rp1.m['2026-12-18']));
+  // version 39: plans already there are kept unless the reader chooses to replace them
+  await clk(page, '#mealRepeat'); await clk(page, '#mpGrid .cd[data-day="2026-12-23"]');
+  const rpDef = await page.evaluate(()=>({ shown:!document.getElementById('mpConflict').classList.contains('hidden'), first:document.querySelector('#mpConflict .opt').getAttribute('data-mode'),
+    active:[...document.querySelectorAll('#mpConflict .opt.active')].map(o=>o.getAttribute('data-mode')).join(',') }));
+  await clk(page, '#mpGo'); await page.waitForTimeout(250);
+  const rpKeep = await page.evaluate(()=>({ m:JSON.parse(localStorage.getItem('user:meals'))['2026-12-23'], toast:document.getElementById('toast').textContent }));
+  check('v39 repeat: “Keep the plans already there” comes first and is chosen; left as it is, 23 Dec keeps its own plan and the app says nothing changed',
+    rpDef.shown && rpDef.first==='keep' && rpDef.active==='keep' && JSON.stringify(rpKeep.m)==='{"d":"Soup only"}' && rpKeep.toast==='Nothing changed — those days keep their plans' || console.log(rpDef, rpKeep));
+  await clk(page, '#mealRepeat'); await clk(page, '#mpGrid .cd[data-day="2026-12-23"]'); await clk(page, '#mpConflict .opt[data-mode="replace"]'); await clk(page, '#mpGo'); await page.waitForTimeout(200);
+  check('v39 repeat, replacing only when chosen: with “Replace them” chosen, 23 Dec now has the plan', JSON.stringify((await page.evaluate(()=>JSON.parse(localStorage.getItem('user:meals'))))['2026-12-23'])===JSON.stringify(rp1.m['2026-12-18']));
   // clearing asks a second time
   await page.evaluate(()=>window.__selectDay(new Date(2026,11,25)));
-  await page.click('#mealClear');
+  await clk(page, '#mealClear');
   const cl0 = await page.evaluate(()=>({ txt:document.getElementById('mealClear').textContent, still:!!JSON.parse(localStorage.getItem('user:meals'))['2026-12-25'] }));
-  await page.click('#mealClear'); await page.waitForTimeout(150);
+  await clk(page, '#mealClear'); await page.waitForTimeout(150);
   const cl1 = await page.evaluate(()=>({ gone:!JSON.parse(localStorage.getItem('user:meals'))['2026-12-25'], stat:document.getElementById('mealStat').textContent, others:Object.keys(JSON.parse(localStorage.getItem('user:meals'))).length }));
   check('v38 clear: the first tap asks again (“Tap again to clear”), the second clears that day only', cl0.txt==='Tap again to clear' && cl0.still && cl1.gone && cl1.stat==='Nothing planned' && cl1.others===4 || console.log(cl0, cl1));
 
   // 16f. Sharing and printing a week or a month
   await page.evaluate(()=>window.__selectDay(new Date(2026,11,16)));
-  await page.click('#calSeg button[data-pane="week"]');
-  await page.click('#weekShare'); await page.waitForSelector('#calShareSheet:not(.hidden)');
+  await clk(page, '#calSeg button[data-pane="week"]');
+  await clk(page, '#weekShare'); await page.waitForSelector('#calShareSheet:not(.hidden)');
   const sh0 = await page.evaluate(()=>({ meals:document.getElementById('csMeals').getAttribute('aria-checked'), sub:document.getElementById('csMealsSub').textContent }));
-  await page.click('#csText'); await page.waitForTimeout(200);
+  await clk(page, '#csText'); await page.waitForTimeout(200);
   const txtNo = await page.evaluate(()=>(window.__shared||{}).text||'');
-  await page.click('#weekShare'); await page.click('#csMeals'); await page.click('#csText'); await page.waitForTimeout(200);
+  await clk(page, '#weekShare'); await clk(page, '#csMeals'); await clk(page, '#csText'); await page.waitForTimeout(200);
   const txtYes = await page.evaluate(()=>(window.__shared||{}).text||'');
-  await page.click('#weekShare');
+  await clk(page, '#weekShare');
   const sh1 = await page.evaluate(()=>document.getElementById('csMeals').getAttribute('aria-checked'));
   await page.keyboard.press('Escape'); await page.waitForTimeout(150);
   check('v38 sharing a week: meal plans are left out unless chosen, every time the sheet opens', sh0.meals==='false' && /Your plans for 2 days are private/.test(sh0.sub) && sh1==='false' || console.log(sh0, sh1));
@@ -1877,7 +1940,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const imgs = await page.evaluate(()=>{ const a=window.__schedImage('week',false), b=window.__schedImage('month',true); return { a:[a.width,a.height], b:[b.width,b.height] }; });
   check('v38 the week and the month as images (1080 wide, as tall as their content)', imgs.a[0]===1080 && imgs.a[1]>1400 && imgs.b[0]===1080 && imgs.b[1]>1600 || console.log(imgs));
   await page.evaluate(()=>{ window.print=()=>{ window.__printed=(window.__printed||0)+1; }; });
-  await page.click('#weekShare'); await page.click('#csPrint'); await page.waitForTimeout(600);
+  await clk(page, '#weekShare'); await clk(page, '#csPrint'); await page.waitForTimeout(600);
   const pr0 = await page.evaluate(()=>({ n:window.__printed, rows:document.querySelectorAll('#printArea tbody tr').length, th:[...document.querySelectorAll('#printArea th')].map(t=>t.textContent).join('|'),
     codes:[...document.querySelectorAll('#printArea .pcode')].map(c=>c.textContent).join(''), text:document.getElementById('printArea').textContent, screen:getComputedStyle(document.getElementById('printArea')).display }));
   await page.emulateMedia({media:'print'});
@@ -1886,18 +1949,18 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('v38 print: a plain table of the week (date, Old Style, the rule with its code, the reason), the key and the general-rule note; meal plans left out',
     pr0.n===1 && pr0.rows===7 && pr0.th==='Date|Old Style|Fasting — the general rule|Feast or reason' && pr0.codes==='SWOSFWOFF' && /Key: S strict fast/.test(pr0.text) && /not a personal rule/.test(pr0.text) && !/Oats/.test(pr0.text) || console.log(pr0));
   check('v38 print layout: only the printed page is printed (the app, its tabs and sheets are hidden), and it is invisible on screen', prM.area==='block' && prM.shell==='none' && prM.tabs==='none' && pr0.screen==='none' || console.log(prM, pr0.screen));
-  await page.click('#calSeg button[data-pane="month"]');
-  await page.click('#monthShare'); await page.click('#csMeals'); await page.click('#csPrint'); await page.waitForTimeout(600);
+  await clk(page, '#calSeg button[data-pane="month"]');
+  await clk(page, '#monthShare'); await clk(page, '#csMeals'); await clk(page, '#csPrint'); await page.waitForTimeout(600);
   const pr1 = await page.evaluate(()=>({ rows:document.querySelectorAll('#printArea tbody tr').length, th:[...document.querySelectorAll('#printArea th')].map(t=>t.textContent).pop(), h:document.querySelector('#printArea h1').textContent, text:document.getElementById('printArea').textContent }));
   check('v38 print a month with meal plans chosen: all 31 days of December 2026, with a meal-plan column', pr1.rows===31 && pr1.th==='Meal plan' && pr1.h==='Fasting calendar — December 2026' && /Breakfast: Oats with water/.test(pr1.text) || console.log(pr1));
   // the month: legend, today, fasting periods ahead
   const mon = await page.evaluate(()=>({ tod:document.querySelectorAll('#calGrid .cd.tod').length, todN:(document.querySelector('#calGrid .cd.tod .n')||{}).textContent,
     fp:[...document.querySelectorAll('#fpList .fprow')].map(r=>r.querySelector('b').textContent+' | '+[...r.querySelectorAll('small')].map(s=>s.textContent).join(' | ')),
     fpShown:!document.getElementById('fastPeriods').classList.contains('hidden') }));
-  check('v38 month: today highlighted; the fasting periods ahead with their first and last days (Nativity Fast now, then the Eve of Theophany, Great Lent, the Apostles’ Fast)',
-    mon.tod===1 && mon.todN==='16' && mon.fpShown && mon.fp[0]==='Nativity Fast | Sat, 28 Nov 2026 – Wed, 6 Jan 2027 · 40 days | Now · day 19 of 40' &&
-    mon.fp[1]==='Eve of Theophany | Mon, 18 Jan 2027 · Strict fast | Begins in 33 days' && mon.fp[2]==='Great Lent & Holy Week | Mon, 15 Mar 2027 – Sat, 1 May 2027 · 48 days | Begins in 89 days' &&
-    /^Apostles’ Fast \| Mon, 28 June 2027 – Sun, 11 July 2027 · 14 days/.test(mon.fp[3]) || console.log(mon));
+  check('v39 month: today highlighted; the fasting periods ahead, one line each, with their first and last days (Nativity Fast now, then the Eve of Theophany, Great Lent, the Apostles’ Fast)',
+    mon.tod===1 && mon.todN==='16' && mon.fpShown && mon.fp.length===4 && mon.fp[0]==='Nativity Fast | 28 Nov 2026 – 6 Jan 2027 · 40 days · now, day 19 of 40' &&
+    mon.fp[1]==='Eve of Theophany | Mon, 18 Jan 2027 · Strict fast · in 33 days' && mon.fp[2]==='Great Lent & Holy Week | 15 Mar – 1 May 2027 · 48 days · in 89 days' &&
+    /^Apostles’ Fast \| 28 June – 11 July 2027 · 14 days · in \d+ days$/.test(mon.fp[3]) || console.log(mon));
   await ctx.close();
 
   // 16g. Customise Today: existing choices are kept; prayers and resources can be moved; the prayers can come first; the readings can open by themselves
@@ -1908,30 +1971,30 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     short:document.querySelectorAll('#tdShortcuts .prshort').length, shortAfter:!!(document.getElementById('readings').compareDocumentPosition(document.getElementById('tdShortcuts')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
   check('v38 keeps a v37 reader’s choices as they were (hidden sections, prayer shortcuts) and writes no new setting until one is changed; the readings start closed',
     keep.hide==='["notes"]' && keep.sc==='["small-compline"]' && keep.order===null && keep.auto===null && keep.first===null && keep.open===0 && keep.short===1 && keep.shortAfter || console.log(keep));
-  await page.click('#customiseBtn');
-  await page.click('#custList .ordbtn[data-grp="hymns"][data-move="up"]'); await page.click('#custList .ordbtn[data-grp="hymns"][data-move="up"]');
+  await clk(page, '#customiseBtn');
+  for(let i=0;i<3;i++) await clk(page, '#custList .ordbtn[data-grp="hymns"][data-move="up"]');
   const mv = await page.evaluate(()=>{ const f=(a,b)=>!!(document.getElementById(a).compareDocumentPosition(document.getElementById(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
     return { pref:localStorage.getItem('pref:todayOrder'), dom:f('tdHymns','tdMorning') && f('quoteCard','tdHymns'), rows:[...document.querySelectorAll('#custList .ordrow')].map(r=>r.querySelector('.ordbtn').getAttribute('data-grp')).join(','),
       upOff:document.querySelector('#custList .ordbtn[data-grp="hymns"][data-move="up"]').disabled, focus:(document.activeElement||{}).getAttribute && document.activeElement.getAttribute('data-grp') }; });
-  check('v38 Customise: troparia moved to the top of prayers and resources — on Today they now come first, still after the day’s readings, saints and Wisdom; the order is remembered',
-    mv.pref==='["hymns","prayers","shortcuts","notes","more"]' && mv.dom && mv.rows==='hymns,prayers,shortcuts,notes,more' && mv.upOff && mv.focus==='hymns' || console.log(mv));
-  await page.click('#custList .switch[data-pref="prayersFirst"]');
+  check('v39 Customise: troparia moved to the top of “More for today” — there they now come first, still after the day’s readings, saints and Wisdom; the order is remembered',
+    mv.pref==='["hymns","others","prayers","shortcuts","notes","more"]' && mv.dom && mv.rows==='hymns,others,prayers,shortcuts,notes,more' && mv.upOff && mv.focus==='hymns' || console.log(mv));
+  await clk(page, '#custList .switch[data-pref="prayersFirst"]');
   const pf = await page.evaluate(()=>{ const f=(a,b)=>!!(document.getElementById(a).compareDocumentPosition(document.getElementById(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
     return { pref:localStorage.getItem('pref:prayersFirst'), before:f('tdMorning','readings') && f('tdShortcuts','readings') && f('dayCard','tdMorning'), hymnsAfter:f('quoteCard','tdHymns') }; });
-  await page.click('#custList .switch[data-pref="prayersFirst"]');
+  await clk(page, '#custList .switch[data-pref="prayersFirst"]');
   const pf2 = await page.evaluate(()=>({ pref:localStorage.getItem('pref:prayersFirst'), after:!!(document.getElementById('readings').compareDocumentPosition(document.getElementById('tdMorning')) & Node.DOCUMENT_POSITION_FOLLOWING) }));
   check('v38 Customise: “Prayers above the readings” puts Morning and Evening Prayers and the shortcuts straight after the date card; turned off, they return below',
     pf.pref==='1' && pf.before && pf.hymnsAfter && pf2.pref==='0' && pf2.after || console.log(pf, pf2));
-  await page.click('#custList .switch[data-pref="autoOpen"]');
+  await clk(page, '#custList .switch[data-pref="autoOpen"]');
   await page.goBack(); await page.waitForTimeout(150);
   await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
   const ao = await page.evaluate(()=>({ open:[...document.querySelectorAll('#readings .reading')].map(r=>r.classList.contains('open')).join(','), others:document.getElementById('otherCard').classList.contains('open'),
     pref:localStorage.getItem('pref:autoOpen'), txt:document.querySelectorAll('#readings .reading.open .body .v').length }));
   check('v38 “Open the Epistle and Gospel automatically”: after reopening, both show their text at once; the other readings stay closed', ao.pref==='1' && ao.open==='true,true' && !ao.others && ao.txt===14 || console.log(ao));
-  await page.click('#readings .reading .head');
-  await page.click('#langSeg button[data-lang="par"]'); await page.waitForTimeout(300);
+  await clk(page, '#readings .reading .head');
+  await clk(page, '#langSeg button[data-lang="par"]'); await page.waitForTimeout(300);
   const ao2 = await page.evaluate(()=>[...document.querySelectorAll('#readings .reading')].map(r=>r.classList.contains('open')).join(','));
-  await page.click('#langSeg button[data-lang="en"]');
+  await clk(page, '#langSeg button[data-lang="en"]');
   check('v38 with that choice on, a reading the reader closes stays closed when the language changes', ao2==='false,true' || console.log(ao2));
   await ctx.close();
 
@@ -1958,10 +2021,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   fs.writeFileSync(bfile, JSON.stringify({format:'daily-readings-backup', version:1, created:'2026-12-01T10:00:00.000Z', app:'38', data:{ meals:{'2027-01-05':{l:'Kutia'}}, bookmarks:[] }}));
   await tab(page,'settings'); await page.setInputFiles('#restoreFile', bfile); await page.waitForSelector('#restoreSheet:not(.hidden)');
   const rsTxt = await page.textContent('#restoreBody');
-  await page.click('#restoreBody .opt[data-mode="replace"]'); await page.click('#bkRestoreGo'); await page.click('#bkReplaceYes');
+  await clk(page, '#restoreBody .opt[data-mode="replace"]'); await clk(page, '#bkRestoreGo'); await clk(page, '#bkReplaceYes');
   await page.waitForFunction(()=>!!localStorage.getItem('backup:undo'),{timeout:5000}).catch(()=>{}); await page.waitForTimeout(1200); await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});
   const afterRs = await page.evaluate(()=>({ meals:localStorage.getItem('user:meals'), undo:!!localStorage.getItem('backup:undo') }));
-  await tab(page,'settings'); await page.click('#undoBtn'); await page.waitForTimeout(1200); await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});
+  await tab(page,'settings'); await clk(page, '#undoBtn'); await page.waitForTimeout(1200); await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});
   const afterUndo = await page.evaluate(()=>({ meals:localStorage.getItem('user:meals'), bm:JSON.parse(localStorage.getItem('user:bookmarks')||'[]').length }));
   check('v38 restore (replace) puts the backup’s meal plans in place of this device’s, after saying how many it holds; undo brings the device’s plans back',
     /1 day of meal plans/.test(rsTxt) && afterRs.meals==='{"2027-01-05":{"l":"Kutia"}}' && afterRs.undo && afterUndo.meals==='{"2026-12-18":{"b":"Oats"},"2026-12-19":{"d":"Fish"}}' && afterUndo.bm===1 || console.log(rsTxt, afterRs, afterUndo));
@@ -2007,8 +2070,8 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const pre = await page.evaluate(async n=>{ const c=await caches.open(n); return (await c.keys()).map(r=>new URL(r.url).pathname); }, APP_CACHE);
   check('service worker installs (cache named for version and build) and keeps the app, fonts, sayings, package list and source registry',
     ctl && keys1.includes(APP_CACHE) && new RegExp('^orthodox-readings-v'+VER+'-[0-9a-f]{10}$').test(APP_CACHE) && ['index.html','fathers.json','packages.json','data/sources.json','fonts/literata-latin-400-normal.woff2'].every(f=>pre.some(p=>p==='/daily-readings/'+f)));
-  await page.click('#setBtn'); await page.waitForSelector('#pkg-nt-kjv .pkbtn:not(.hidden)',{timeout:8000});
-  await page.click('#pkg-nt-kjv .pkbtn'); await page.click('#pkg-nt-rp .pkbtn');
+  await clk(page, '#setBtn'); await page.waitForSelector('#pkg-nt-kjv .pkbtn:not(.hidden)',{timeout:8000});
+  await clk(page, '#pkg-nt-kjv .pkbtn'); await clk(page, '#pkg-nt-rp .pkbtn');
   const swSaved = (await waitPkg(page,'nt-kjv',/^Saved on this device/,60000)) && (await waitPkg(page,'nt-rp',/^Saved on this device/,90000));
   const ntCounts = await page.evaluate(async()=>({ t:(await (await caches.open('orthodox-readings-texts-1')).keys()).length, g:(await (await caches.open('orthodox-readings-greek-1')).keys()).length }));
   check('with the service worker in charge: the New Testament in English and Greek saved in full (27 books, 260 chapters)', swSaved && ntCounts.t>=27 && ntCounts.g===260);
@@ -2033,13 +2096,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('with no connection: the app opens, today’s saved readings show with an “offline” notice, the New Testament reads in both languages',
     offApp.tabs && offApp.reading===3 && offApp.banner && /^You’re offline\. Showing the copy of /.test(offApp.btxt) && offApp.chip && offRd.en===48 && offRd.gk===48);
   // version 38: the calendar, the week planner and meal plans need no connection, and a plan made offline is kept
-  await page.click('.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
+  await clk(page, '.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
   const offCal = await page.evaluate(()=>{ const t=new Date(), d=new Date(t.getFullYear(), t.getMonth(), t.getDate()+3); window.__selectDay(d);
     return { cells:document.querySelectorAll('#calGrid .cd').length, lv:document.querySelectorAll('#calGrid .cd[class*="lv-"]').length, legend:document.querySelectorAll('#calLegend .lgi').length,
       meal:!document.getElementById('mealBox').classList.contains('hidden'), k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') }; });
-  await page.click('#mealHead'); await page.fill('#mealB','Porridge (planned offline)'); await page.click('#dpDate'); await page.waitForTimeout(500);
+  await clk(page, '#mealHead'); await page.fill('#mealB','Porridge (planned offline)'); await clk(page, '#dpDate'); await page.waitForTimeout(500);
   await page.reload({waitUntil:'domcontentloaded'}); await page.waitForSelector('.tabs',{timeout:8000}).catch(()=>{});
-  await page.click('.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
+  await clk(page, '.tab[data-tab="calendar"]'); await page.waitForTimeout(200);
   const offMeal = await page.evaluate(k=>{ const p=k.split('-'); window.__selectDay(new Date(+p[0],+p[1]-1,+p[2])); document.querySelector('#calSeg button[data-pane="week"]').click();
     return { saved:(JSON.parse(localStorage.getItem('user:meals')||'{}')[k]||{}).b, week:[...document.querySelectorAll('#wkRows .wmeal')].map(x=>x.textContent).join('|'), rows:document.querySelectorAll('#wkRows .wrow').length }; }, offCal.k);
   check('v38 with no connection: the month and the week work out every day’s fast on the device, and a meal plan made offline is kept after reopening',
@@ -2053,9 +2116,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await page.goto(swBase,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
     await swReady(page);
     await page.waitForFunction(()=>document.querySelectorAll('.reading .ver').length && [...document.querySelectorAll('.reading .ver')].every(b=>b.textContent==='NKJV'),{timeout:6000}).catch(()=>{});
-    await page.click('#langSeg button[data-lang="par"]');
+    await clk(page, '#langSeg button[data-lang="par"]');
     await page.evaluate(()=>{ localStorage.setItem('user:bookmarks', JSON.stringify([{b:43,c:3,v:16,s:'For God',t:1}])); localStorage.setItem('user:fastlog', JSON.stringify({'2026-07-22':'k'})); localStorage.setItem('pref:theme','dark'); });
-    await page.click('#setBtn'); await page.click('#ntOffBtn');
+    await clk(page, '#setBtn'); await clk(page, '#ntOffBtn');
     await page.waitForFunction(()=>/^Saved —/.test(document.getElementById('ntOffLbl').textContent),{timeout:60000}).catch(()=>{});
     const before = await page.evaluate(()=>{ const o={}; for(const k of Object.keys(localStorage)) o[k]=localStorage.getItem(k); return o; });
     const k34 = await cacheKeys(page);
@@ -2073,7 +2136,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     check('v34 phone: every preference and personal record kept and honoured (Parallel, dark theme, bookmark, fasting note)',
       personalKeys.length>=5 && personalKeys.every(k=>after[k]===before[k]) && ui.lang==='par' && ui.theme==='dark' || console.log(personalKeys.filter(k=>after[k]!==before[k])));
     check('v34 phone: the NKJV gives way to the KJV, and the NKJV copies v34 kept are cleared', ui.badges==='KJV,KJV,KJV' && Object.keys(before).some(k=>/^nkjv:/.test(k)) && !Object.keys(after).some(k=>/^nkjv:/.test(k)));
-    await page.click('#setBtn'); await page.waitForTimeout(1500);
+    await clk(page, '#setBtn'); await page.waitForTimeout(1500);
     check('v34 phone: the New Testament saved by v34 is recognised as on this device — nothing to download again', /^On this device|^Saved on this device/.test(await pkgStat(page,'nt-kjv')) && /^On this device|^Saved on this device/.test(await pkgStat(page,'nt-rp')));
     await ctx.setOffline(true); await page.reload({waitUntil:'domcontentloaded'}); await page.waitForSelector('.tabs',{timeout:8000}).catch(()=>{});
     await page.waitForSelector('.reading',{timeout:8000}).catch(()=>{});

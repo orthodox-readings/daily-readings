@@ -403,6 +403,131 @@
   .srow .sval{font:600 .9rem/1.3 var(--sans);color:var(--gold-ink);text-align:right;max-width:46%}
   @media (max-width:420px){ .srow .sval{max-width:none;text-align:left;flex-basis:100%} }
   .about .srcitem .sline a{overflow-wrap:anywhere}
+  /* ---------- Prayer book: the library ---------- */
+  .prhome,.prpagebox{display:flex;flex-direction:column;gap:14px}
+  .prcont{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;width:100%}
+  .prcont .ltxt small{color:var(--muted2)}
+  .prsearch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;color:var(--muted2)}
+  .prsearch:focus-within{border-color:var(--gold)}
+  .prsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;padding:9px 0;outline:none}
+  .prsearch input::-webkit-search-cancel-button{display:none}
+  .prsearch .ibtn{width:36px;height:36px}
+  .prrow .ltxt .prst{white-space:normal}
+  .prrow.none .ltxt{color:var(--muted2);font-weight:500}
+  .prrow.none .licon{opacity:.55}
+  .prfavmark{color:var(--gold-ink);font-weight:600;margin-left:6px}
+  .prback{align-self:flex-start;margin:-6px 0 -8px -2px}
+  .prstat{margin:-6px 2px 0;font:600 .8rem/1.4 var(--sans);color:var(--muted2)}
+  .prstat.in::before{content:"✓ ";color:var(--k-free)}
+  .prstat.ext::before{content:"↗ ";color:var(--gold-ink)}
+  .prstat.none::before{content:"– "}
+  .pract{display:flex;flex-direction:column;gap:8px}
+  .pract .btn{width:100%}
+  .pract .btn svg.i{width:18px;height:18px}
+  .pract .prby{margin:-2px 0 6px;font-size:.78rem;color:var(--muted2);line-height:1.45}
+  .prwhy{margin:0;padding:11px 13px;border-radius:12px;background:var(--tint);font-size:.86rem;line-height:1.55}
+  .prnote{margin:0 2px;font:400 .95rem/1.6 var(--serif);color:var(--ink)}
+  .prseason{border-left:3px solid var(--gold)}
+  .prseason .prq{font:italic 1.02rem/1.55 var(--serif);margin:8px 0 2px}
+  .prseason .prby,.prby{font-size:.8rem;color:var(--muted2);margin:0 0 6px}
+  .proutline .note{margin:4px 0 6px}
+  .prol{margin:0;padding:0;list-style:none;counter-reset:pro}
+  .prol li{counter-increment:pro;position:relative;padding:9px 0 9px 30px;border-top:1px solid var(--line);font:400 .95rem/1.5 var(--serif)}
+  .prol li:first-child{border-top:0}
+  .prol li::before{content:counter(pro);position:absolute;left:0;top:10px;width:22px;text-align:right;font:600 .74rem/1.4 var(--sans);color:var(--gold-ink);font-variant-numeric:tabular-nums}
+  .prol li .linkbtn{display:block;padding:4px 0 0;min-height:30px;font-family:var(--sans)}
+  .prcmbox{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--tint);font-family:var(--sans)}
+  .prcmbox .note{margin:0}
+  .prcmnames{margin:0;padding:0;list-style:none}
+  .prcmnames li{font:500 .95rem/1.5 var(--serif);padding:2px 0}
+  .prcmnames li small{display:block;font:400 .78rem var(--sans);color:var(--muted2)}
+  .prsrc summary{cursor:pointer;font-weight:600;font-size:.9rem;list-style:none}
+  .prsrc summary::-webkit-details-marker{display:none}
+  .prsrc summary::after{content:" +";color:var(--muted)}
+  .prsrc[open] summary::after{content:" –"}
+  .prsrcitem{border-top:1px solid var(--line);padding:10px 0 2px;font-size:.82rem;line-height:1.5;color:var(--muted2)}
+  .prsrcitem:first-child{border-top:0;margin-top:8px}
+  .prsrcitem b{color:var(--ink);font-size:.86rem}
+  .prsrcitem p{margin:2px 0 6px;overflow-wrap:anywhere}
+  .prpast{margin-top:2px}
+  button.erow{width:100%;text-align:left}               /* Today's prayer rows are buttons now (they open the prayer book) */
+  .tdshort{display:flex;flex-direction:column;gap:14px}
+  .prshortchoices{margin-top:12px}
+  .prshortchoices .eyebrow{padding:8px 0 2px}
+  .prshortchoices .srow .sl{flex:1;min-width:0;font-weight:600;font-size:.94rem;line-height:1.3}
+  .prshortchoices .srow .sl small{display:block;font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
+
+  /* ---------- commemoration lists ---------- */
+  .cmseg{margin:0}
+  .cmcard{padding:8px 16px 16px}
+  .cmlist{margin:0;padding:0;list-style:none}
+  .cmrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+  .cmrow:first-child{border-top:0}
+  .cmname{flex:1;min-width:140px;font:500 1.02rem/1.4 var(--serif);overflow-wrap:anywhere}
+  .cmname small{display:block;font:400 .8rem var(--sans);color:var(--muted2)}
+  .cmacts{display:flex;gap:6px;flex-wrap:wrap}
+  .cmbtn{min-width:38px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:.8rem;font-weight:600;color:var(--accent)}
+  .cmbtn[disabled]{opacity:.35;cursor:default}
+  .cmrow .pkconfirm{flex-basis:100%}
+  .cmin{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .cmin:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .cmrow .cmin{flex-basis:100%}
+  .cmadd{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .cmread{width:100%}
+
+  /* ---------- the prayer reader ---------- */
+  html.rdopen,html.rdopen body{overflow:hidden}
+  .prreader{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    --prs:1.12;--prlh:1.7;--prpad:22px;--prhead:var(--burg);--prrub:var(--gold-ink)}
+  .prbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top,0px) + 6px) max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));transition:opacity .2s}
+  .prbt{flex:1;min-width:0;text-align:center;padding:0 4px}
+  .prbt b{display:block;font:500 1rem/1.25 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prbt small{display:block;font-size:.72rem;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prfavb.on{color:var(--gold-ink)}
+  .prfavb.on svg{fill:currentColor}
+  .prtext{max-width:680px;margin:0 auto;padding:18px max(var(--prpad),env(safe-area-inset-right,0px)) 36px max(var(--prpad),env(safe-area-inset-left,0px));
+    font:400 calc(1.06rem * var(--prs))/var(--prlh) var(--serif);outline:none}
+  .prhead{text-align:center;margin:6px 0 18px}
+  .prt{font:500 calc(1.5rem * var(--prs))/1.25 var(--serif);color:var(--prhead);margin:0;text-wrap:balance}
+  .prsub{margin:6px 0 0;font:italic calc(.95rem * var(--prs))/1.4 var(--serif);color:var(--muted2)}
+  .prh{font:500 calc(1.12rem * var(--prs))/1.3 var(--serif);color:var(--prhead);text-align:center;margin:1.6em 0 .7em;text-wrap:balance}
+  .prsec:first-of-type .prh{margin-top:.4em}
+  .prh3{font:600 calc(.78rem * var(--prs))/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--prrub);text-align:center;margin:1.4em 0 .6em}
+  .prp{margin:0 0 .75em}
+  .prv{margin:0 0 .5em;padding-left:1.1em;text-indent:-1.1em}
+  .prsup{margin:0 0 1em;text-align:center;font:italic calc(.9rem * var(--prs))/1.5 var(--serif);color:var(--muted2)}
+  .prr{margin:.7em 0;font:italic calc(.92rem * var(--prs))/1.5 var(--serif);color:var(--prrub)}
+  .prref{margin:.5em 0 .8em;font-style:italic;color:var(--prhead)}
+  .prhy{margin:0 0 .9em}
+  .prlab{display:block;font:600 calc(.7rem * var(--prs))/1.4 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--prrub);margin-bottom:.15em}
+  .prwho{font:600 .72em/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--prrub);margin-right:.5em}
+  .prcm{margin:.6em 0 1em;padding:.5em 0 .5em .9em;border-left:2px solid var(--gold)}
+  .prcmh{margin:0 0 .3em;font:600 .72em var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--prrub)}
+  .k-commemoration .prp{font-size:1.1em;margin-bottom:.55em}
+  .prend{text-align:center;color:var(--gold);margin:1.4em 0 1.2em;font-size:1.1rem}
+  .prabout{border-top:1px solid var(--line);margin-top:.6em;padding-top:.4em;font:400 .84rem/1.6 var(--sans);color:var(--muted2)}
+  .prabout .prh{font-size:1rem;margin:.8em 0 .6em}
+  .prabl{margin:0 0 .55em;overflow-wrap:anywhere}
+  .prabl b{color:var(--ink);font-weight:600}
+  .prabl a{color:var(--accent)}
+  .prpastr{margin-top:1em;font-style:italic}
+  .prfoot{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;background:var(--bg);border-top:1px solid var(--line);
+    padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:opacity .2s}
+  .prfoot .btn{flex:1;min-width:0}
+  .prfoot .btn[disabled]{opacity:.35;pointer-events:none}
+  .prreader.calm .prbar,.prreader.calm .prfoot{opacity:0;pointer-events:none}
+  #prTocBody .arow.cur{color:var(--accent)}
+  #prSetSheet .srow{padding:11px 0}
+  #prSetSheet .srow:first-of-type{border-top:0}
+  /* The reader's own page colour, when it differs from the app's */
+  .prreader[data-prtheme="light"]{--bg:#FAF7EF;--card:#FFFFFF;--ink:#302B25;--muted:#79736A;--muted2:#6A645B;--line:#E5DFD4;--burg:#641E28;--gold:#C5A46D;--gold-ink:#86672C;
+    --accent:#641E28;--accent-fill:#641E28;--on-accent:#FFF9EE;--tint:#F4EFE3;--tint2:#EFE8D8;--prhead:#641E28;--prrub:#86672C;color-scheme:light}
+  .prreader[data-prtheme="dark"]{--bg:#15110F;--card:#1F1A17;--ink:#EEE7DB;--muted:#A69D90;--muted2:#A69D90;--line:#342C27;--burg:#7C2B37;--gold:#C5A46D;--gold-ink:#CDAE7B;
+    --accent:#D9B98A;--accent-fill:#7C2B37;--on-accent:#FFF6E8;--tint:#29221E;--tint2:#322A25;--prhead:#DDA9AF;--prrub:#CDAE7B;color-scheme:dark}
+  :root[data-theme="dark"] .prreader:not([data-prtheme]){--prhead:#DDA9AF}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prreader:not([data-prtheme]){--prhead:#DDA9AF} }
+  @media (min-width:960px){ .prreader{left:0} }
   /* ---------- sheets ---------- */
   .scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
   .sheet{background:var(--card);width:100%;max-width:560px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;
@@ -519,6 +644,11 @@
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M12 4v10.500M12 4h6v3h-6"/><circle cx="9.500" cy="16.500" r="3"/></symbol>
   <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 9h6M9 12.500h6M9 16h3.500"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M8 11.500l4 4 4-4M5 20h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6"/><path d="M15 15l5 5"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M13.500 4.500H19.500V10.500M19.500 4.500l-8 8M17 14v4.500a1.500 1.500 0 0 1-1.500 1.500h-9A1.500 1.500 0 0 1 5 18.500v-9A1.500 1.500 0 0 1 6.500 8H11"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 6.500h10M9 12h10M9 17.500h10"/><circle cx="5" cy="6.500" r=".9"/><circle cx="5" cy="12" r=".9"/><circle cx="5" cy="17.500" r=".9"/></symbol>
+  <symbol id="i-toc" viewBox="0 0 24 24"><path d="M5 6h14M5 10.500h14M5 15h9M5 19.500h9"/></symbol>
+  <symbol id="i-aa" viewBox="0 0 24 24"><path d="M3.500 18l4.500-12 4.500 12M5.200 13.500h5.600M14 18l3-8 3 8M15 15.500h4"/></symbol>
 </svg>
 
 <div class="shell">
@@ -587,10 +717,10 @@
           <span class="seg sm" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
         </div>
 
-        <a class="card erow" id="tdMorning" data-sec="prayers" href="https://www.myrrh-bearers.org/morning.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+        <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
           <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-          <span class="ltxt">Morning Prayers<small>Holy Myrrh-bearers · opens their website</small></span><span class="larr">›</span>
-        </a>
+          <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
+        </button>
 
         <div class="rctl hidden" id="readingsCtl">
           <span class="seg" id="langSeg" role="group" aria-label="Language">
@@ -630,10 +760,15 @@
           <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar — the one Jordanville shows on its website · opens for this date</small></span><span class="larr">›</span>
         </a>
 
-        <a class="card erow" id="tdEvening" data-sec="prayers" href="https://www.myrrh-bearers.org/evening.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+        <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
           <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
-          <span class="ltxt">Evening Prayers<small>Prayers before sleep · Holy Myrrh-bearers</small></span><span class="larr">›</span>
-        </a>
+          <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
+        </button>
+        <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
+          <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+          <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
+        </button>
+        <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
 
         <!-- C. Wisdom of the Fathers -->
         <section class="card quote hidden" id="quoteCard" data-sec="wisdom">
@@ -763,32 +898,72 @@
     </section>
     <button class="focusx" id="focusExit" aria-label="Leave distraction-free reading"><svg class="i"><use href="#i-x"/></svg></button>
 
-    <!-- ======================= PRAYER ======================= -->
+    <!-- ======================= PRAYER: the prayer book ======================= -->
     <section class="view" id="view-prayer" hidden>
-      <h2 class="vtitle">Prayer</h2>
-      <p class="vsub">Prayers and reading for the day</p>
-      <section class="card rows" id="prayersCard">
-        <p class="eyebrow">Daily prayers</p>
-        <a class="lrow" id="prayersLink" href="https://www.myrrh-bearers.org/morning.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Daily Orthodox prayers · Holy Myrrh-bearers</small></span><span class="larr">›</span></a>
-        <a class="lrow" id="prayersAltLink" href="https://www.myrrh-bearers.org/evening.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Daily Orthodox prayers · Holy Myrrh-bearers</small></span><span class="larr">›</span></a>
-      </section>
-      <section class="card rows" id="linksCard">
-        <p class="eyebrow" id="studyFor">For this day</p>
-        <a class="lrow" id="theophanLink" href="https://orthochristian.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-pen"/></svg></span><span class="ltxt">A Thought for the Day · St Theophan<small id="theophanSub">On the day’s Gospel and Epistle</small></span><span class="larr">›</span></a>
-        <a class="lrow" id="prologueLink" href="https://www.myrrh-bearers.org/prologue.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Prologue of Ohrid<small>St Nikolai — lives, reflection &amp; homily</small></span><span class="larr">›</span></a>
-        <a class="lrow" id="troparLink" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-cal"/></svg></span><span class="ltxt">Holy Trinity Calendar<small>Saints, troparia &amp; readings for this date · the calendar shown on Jordanville’s website</small></span><span class="larr">›</span></a>
-        <a class="lrow" id="dioceseLink" href="https://www.rocor.org.au/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-cal"/></svg></span><span class="ltxt">Diocesan Calendar<small>ROCOR · Australia and New Zealand — services and readings</small></span><span class="larr">›</span></a>
-        <span id="azbykaCard" class="hidden" style="display:block"><a class="lrow" id="azbykaLink" href="https://azbyka.ru/worships/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-note"/></svg></span><span class="ltxt">Full Service Texts<small>Church Slavonic · azbyka.ru</small></span><span class="larr">›</span></a></span>
-      </section>
-      <section class="card rows">
-        <p class="eyebrow">For reflection</p>
-        <button class="lrow" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Saved sayings of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
-      </section>
-      <section class="card rows">
-        <p class="eyebrow">The parish</p>
-        <button class="lrow" id="supportLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button>
-      </section>
-      <p class="note">The prayer and study rows open the source’s own website. A full prayer book inside the app is the next stage of development. A personal rule of prayer is best kept with the guidance of your spiritual father.</p>
+      <div id="prHome" class="prhome">
+        <h2 class="vtitle">Prayer</h2>
+        <p class="vsub">A prayer book in the tradition of the Russian Orthodox Church Outside of Russia</p>
+
+        <button class="card prcont hidden" id="prContinue">
+          <span class="licon"><svg class="i"><use href="#i-mark"/></svg></span>
+          <span class="ltxt"><span id="prContTitle"></span><small id="prContSub">Continue where you left off</small></span><span class="larr">›</span>
+        </button>
+
+        <div class="prsearch" role="search">
+          <svg class="i"><use href="#i-search"/></svg>
+          <input type="search" id="prSearch" placeholder="Search the prayer book" autocomplete="off" enterkeyhint="search" aria-label="Search the prayer book">
+          <button class="ibtn hidden" id="prSearchClear" aria-label="Clear the search"><svg class="i"><use href="#i-x"/></svg></button>
+        </div>
+        <section class="card rows hidden" id="prResults" aria-live="polite"></section>
+
+        <section class="card rows" id="prayersCard">
+          <p class="eyebrow">For now</p>
+          <button class="lrow" id="prayersLink" data-pr="morning-prayers"><span class="licon"><svg class="i"><use href="#i-candle"/></svg></span><span class="ltxt"><span id="prayersTitle">Morning Prayers</span><span class="tag" id="prayersTag">Now</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
+          <button class="lrow" id="prayersAltLink" data-pr="evening-prayers"><span class="licon"><svg class="i"><use href="#i-moon"/></svg></span><span class="ltxt"><span id="prayersAltTitle">Prayers Before Sleep</span><small>Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span></button>
+          <div id="prSeasonRows"></div>
+        </section>
+
+        <section class="card rows hidden" id="prFavCard"><p class="eyebrow">Favourites</p><div id="prFavList"></div></section>
+        <section class="card rows hidden" id="prRecentCard"><p class="eyebrow">Recently opened</p><div id="prRecentList"></div></section>
+
+        <section class="card rows" id="prLibCard">
+          <p class="eyebrow">The prayer book</p>
+          <div id="prCats1"></div>
+          <button class="lrow prcat" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
+          <div id="prCats2"></div>
+        </section>
+
+        <section class="card rows">
+          <p class="eyebrow">The parish</p>
+          <button class="lrow" id="supportLink"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support Holy Dormition, Corrimal<small>Bank details for a direct gift to the parish</small></span><span class="larr">›</span></button>
+        </section>
+        <p class="note" id="prPastoral">Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.</p>
+      </div>
+
+      <!-- a category, an entry or the commemoration lists (75-prayer-book.js) -->
+      <div id="prPage" class="prpagebox" hidden></div>
+
+      <!-- External Orthodox Resources: links for the day and other websites -->
+      <div id="prExternal" class="prpagebox" hidden>
+        <button class="linkbtn prback" id="prExtBack">‹ Prayer book</button>
+        <h2 class="vtitle">External Orthodox Resources</h2>
+        <p class="vsub">These open other websites, so they need a connection</p>
+        <section class="card rows" id="linksCard">
+          <p class="eyebrow" id="studyFor">For this day</p>
+          <a class="lrow" id="theophanLink" href="https://orthochristian.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-pen"/></svg></span><span class="ltxt">A Thought for the Day · St Theophan<small id="theophanSub">On the day’s Gospel and Epistle</small></span><span class="larr">›</span></a>
+          <a class="lrow" id="prologueLink" href="https://www.myrrh-bearers.org/prologue.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Prologue of Ohrid<small>St Nikolai — lives, reflection &amp; homily</small></span><span class="larr">›</span></a>
+          <a class="lrow" id="troparLink" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-cal"/></svg></span><span class="ltxt">Holy Trinity Calendar<small>Saints, troparia &amp; readings for this date · the calendar shown on Jordanville’s website</small></span><span class="larr">›</span></a>
+          <a class="lrow" id="dioceseLink" href="https://www.rocor.org.au/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-cal"/></svg></span><span class="ltxt">Diocesan Calendar<small>ROCOR · Australia and New Zealand — services and readings</small></span><span class="larr">›</span></a>
+          <span id="azbykaCard" class="hidden" style="display:block"><a class="lrow" id="azbykaLink" href="https://azbyka.ru/worships/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-note"/></svg></span><span class="ltxt">Full Service Texts<small>Church Slavonic · azbyka.ru</small></span><span class="larr">›</span></a></span>
+        </section>
+        <section class="card rows" id="prBooksCard">
+          <p class="eyebrow">Prayer books and service texts</p>
+          <a class="lrow" href="https://orthodox-europe.org/english/liturgics/prayers/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-ext"/></svg></span><span class="ltxt">Personal Prayers<small>ROCOR Diocese of Great Britain and Western Europe — morning and evening prayers, Holy Communion, akathists</small></span><span class="larr">›</span></a>
+          <a class="lrow" href="https://new.orthodox.net/services/small-compline.pdf" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-ext"/></svg></span><span class="ltxt">Small Compline (PDF)<small>St Nicholas Orthodox Church, McKinney, Texas (ROCOR)</small></span><span class="larr">›</span></a>
+          <a class="lrow" href="https://holytrinitypublications.com/product/prayer-book/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">The Jordanville Prayer Book<small>Holy Trinity Publications — the printed prayer book of ROCOR</small></span><span class="larr">›</span></a>
+        </section>
+        <p class="note">The prayer and study rows open the source’s own website.</p>
+      </div>
     </section>
 
     <!-- ======================= SETTINGS ======================= -->
@@ -837,13 +1012,13 @@
         <p class="eyebrow">Offline reading</p>
         <p class="note setnote">Save texts on this device to read them without a connection — at church, travelling or at a monastery.</p>
         <div id="pkgList"></div>
-        <p class="note setnote">Not yet available offline: the prayer book, the Psalter and the Old Testament — planned for later stages. The New King James Version cannot be saved: its licence does not allow it.</p>
+        <p class="note setnote">The prayer book’s contents are always on this device; save its texts here to read them without a connection. Prayers whose complete text is on another website (the ROCOR diocese’s, for now) need a connection. Not yet available offline: the Psalter and the Old Testament — planned for later stages. The New King James Version cannot be saved: its licence does not allow it.</p>
         <p class="note setnote" id="storageLbl"></p>
       </section>
 
       <section class="card set">
         <p class="eyebrow">Backup and restore</p>
-        <p class="note setnote">Your bookmarks, highlights, fasting notes, saved sayings, reading position and settings stay on this device. Save a backup file to keep them safe or move them to another phone.</p>
+        <p class="note setnote">Your bookmarks, highlights, fasting notes, saved sayings, favourite prayers, commemoration lists, reading places and settings stay on this device. Save a backup file to keep them safe or move them to another phone. Nothing is sent anywhere, and no account is needed.</p>
         <div class="srow">
           <span class="sl">Save a backup<small id="backupSub">The file holds your private notes and records. Keep it somewhere safe.</small></span>
           <button class="btn soft" id="backupBtn"><svg class="i"><use href="#i-down"/></svg>Save</button>
@@ -966,6 +1141,8 @@
   <div class="shead"><h3>Customise Today</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <p class="note" style="margin:0 0 6px">The date, season, fast and the Epistle and Gospel always appear. Choose the rest.</p>
   <div id="custList"></div>
+  <div id="custShortcuts"></div>
+  <p class="note" style="margin:10px 0 0">Shortcuts open the prayer book. Nothing is counted or scored.</p>
 </div></div>
 
 <div class="scrim hidden" id="savedQuotesSheet"><div class="sheet" role="dialog" aria-label="Saved sayings">
@@ -986,12 +1163,64 @@
   <div id="restoreBody"></div>
 </div></div>
 
+<!-- ======================= the prayer reader (77-prayer-reader.js) ======================= -->
+<div class="prreader" id="prReader" hidden role="dialog" aria-modal="true" aria-label="Prayer">
+  <div class="prbar" id="prBar">
+    <button class="ibtn" id="prClose" aria-label="Close the prayer"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="prbt"><b id="prRTitle"></b><small id="prRWhere"></small></div>
+    <button class="ibtn" id="prTocBtn" aria-label="Contents"><svg class="i"><use href="#i-toc"/></svg></button>
+    <button class="ibtn" id="prAaBtn" aria-label="Reading settings"><svg class="i"><use href="#i-aa"/></svg></button>
+    <button class="ibtn prfavb" id="prFavBtn" aria-label="Add to favourite prayers" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg></button>
+  </div>
+  <article class="prtext" id="prText" tabindex="-1"></article>
+  <div class="prfoot hidden" id="prFoot">
+    <button class="btn ghost" id="prPrev">‹ Previous</button>
+    <button class="btn ghost" id="prNext">Next ›</button>
+  </div>
+</div>
+
+<div class="scrim hidden" id="prTocSheet"><div class="sheet" role="dialog" aria-label="Contents">
+  <div class="grab"></div>
+  <div class="shead"><h3>Contents</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="prTocBody"></div>
+</div></div>
+
+<div class="scrim hidden" id="prSetSheet"><div class="sheet" role="dialog" aria-label="Reading settings">
+  <div class="grab"></div>
+  <div class="shead"><h3>Reading settings</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="srow">
+    <span class="sl">Text size<small id="prSizeLbl">112%</small></span>
+    <span class="seg" id="prSizeSeg" role="group" aria-label="Text size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Line spacing</span>
+    <span class="seg wide" id="prLeadSeg" role="group" aria-label="Line spacing"><button data-lead="compact">Compact</button><button data-lead="normal">Normal</button><button data-lead="relaxed">Relaxed</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Margins</span>
+    <span class="seg wide" id="prMarginSeg" role="group" aria-label="Margins"><button data-margin="narrow">Narrow</button><button data-margin="normal">Normal</button><button data-margin="wide">Wide</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Page</span>
+    <span class="seg wide" id="prThemeSeg" role="group" aria-label="Page colour"><button data-prtheme="app">As the app</button><button data-prtheme="light">Light</button><button data-prtheme="dark">Dark</button></span>
+  </div>
+  <div class="srow">
+    <span class="sl">Keep the screen on<small id="prAwakeLbl">While a prayer is open, the screen stays on.</small></span>
+    <button class="switch" id="prAwakeSw" role="switch" aria-checked="false" aria-label="Keep the screen on"><span></span></button>
+  </div>
+  <div class="srow" id="prFsRow">
+    <span class="sl">Full screen<small>Hides the phone’s own bars while you read.</small></span>
+    <button class="btn soft" id="prFsBtn">Full screen</button>
+  </div>
+  <p class="note" style="margin-top:8px">Tap the text to hide or show the controls. The text never scrolls by itself.</p>
+</div></div>
+
 <div class="toast hidden" id="toast" role="status"></div>
 <script>
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "36", APP_BUILD = "823edba0ed";
+  var APP_VERSION = "37", APP_BUILD = "2d6f2f831f";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -1001,19 +1230,61 @@
   // ΛΟΓΟΣ (Logos), the separate Greek-learning app: set its published address here to show a link in Settings.
   // Leave it empty until that app is actually available.
   var LOGOS_URL = "";
-  // Storage shim: real localStorage where available, in-memory fallback where it's blocked
-  // (sandboxed previews, some private-browsing modes) so the app always boots.
+  // Saved data. The live app and the review copy (/preview/) are on the same website, so the browser gives them
+  // one shared localStorage. The review copy therefore keeps every key under its own prefix (tools/make_preview.py
+  // sets STORE_NS), and neither ever reads, changes or clears the other's data. The live app uses no prefix and
+  // leaves the review copy's keys alone. Where localStorage is blocked (sandboxed previews, some private-browsing
+  // modes) an in-memory store is used so the app always opens.
+  var STORE_NS = "";
+  var PREVIEW_NS = "dr-preview:";
   var store = (function(){
-    try{ var t="__probe"; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }
-    catch(e){
+    var ls=null;
+    try{ var t="__probe"; localStorage.setItem(t,t); localStorage.removeItem(t); ls=localStorage; }catch(e){}
+    if(!ls){
       var m = {};
       return {
         getItem: function(k){ return Object.prototype.hasOwnProperty.call(m,k) ? m[k] : null; },
         setItem: function(k,v){ m[k] = String(v); },
-        removeItem: function(k){ delete m[k]; }
+        removeItem: function(k){ delete m[k]; },
+        keys: function(){ return Object.keys(m); },
+        shared: false
       };
     }
+    var api = {
+      getItem: function(k){ return ls.getItem(STORE_NS+k); },
+      setItem: function(k,v){ ls.setItem(STORE_NS+k, v); },
+      removeItem: function(k){ ls.removeItem(STORE_NS+k); },
+      keys: function(){                            // this copy's own keys, without its prefix
+        var out=[];
+        try{
+          for(var i=0;i<ls.length;i++){
+            var k=ls.key(i)||"";
+            if(STORE_NS){ if(k.indexOf(STORE_NS)===0) out.push(k.slice(STORE_NS.length)); }
+            else if(k.indexOf(PREVIEW_NS)!==0) out.push(k);
+          }
+        }catch(e){}
+        return out;
+      },
+      shared: true
+    };
+    // The review copy starts with a copy of the live app's settings, records and saved days, so it can be
+    // tried with real data. Only the first time; after that the two never touch each other's keys.
+    if(STORE_NS){
+      try{
+        if(ls.getItem(STORE_NS+"__copied")===null){
+          var live=[];
+          for(var j=0;j<ls.length;j++){ var lk=ls.key(j)||""; if(lk.indexOf(PREVIEW_NS)!==0 && /^(pref|user|reader|day):/.test(lk)) live.push(lk); }
+          live.forEach(function(lk){ var v=ls.getItem(lk); if(v!==null && ls.getItem(STORE_NS+lk)===null) ls.setItem(STORE_NS+lk, v); });
+          ls.setItem(STORE_NS+"__copied", String(Date.now()));
+        }
+      }catch(e){}
+    }
+    return api;
   })();
+  // sessionStorage (used only to carry a message across a reload) is kept apart in the same way
+  function sessGet(k){ try{ return sessionStorage.getItem(STORE_NS+k); }catch(e){ return null; } }
+  function sessSet(k,v){ try{ sessionStorage.setItem(STORE_NS+k, v); }catch(e){} }
+  function sessDel(k){ try{ sessionStorage.removeItem(STORE_NS+k); }catch(e){} }
   function jget(k, def){ try{ var r=store.getItem(k); return r ? JSON.parse(r) : def; }catch(e){ return def; } }
   function jset(k, v){ try{ store.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -1026,6 +1297,9 @@
   //   reader:pos · user:bookmarks · user:highlights · user:fastlog
   // New in v35: pref:todayHide (Today sections hidden) · pref:reviewQuotes ("1" = include sayings awaiting review)
   //   user:fastnotes (private note per fast day) · user:favQuotes (saved sayings) · pkg:<cache prefix><package>
+  // New in v37 (the prayer book): user:prFav (favourite prayers) · user:prRecent (recently opened) · reader:prPos
+  //   (place in each prayer) · pref:prReader (prayer reader settings) · pref:prShortcuts (prayer shortcuts on Today)
+  //   · user:commem (private commemoration lists — names never leave the device except in a backup file)
   //   All user:*, pref:* and reader:* items go into a backup; day:* and pkg:* are working copies, not personal data.
   function initialLang(){
     var l = store.getItem("pref:lang");
@@ -1096,6 +1370,12 @@
     if(L.pushed){ expectPop.push(Date.now()); try{ history.back(); }catch(e){ expectPop.pop(); } }
   }
   function closeLayer(){ dropLayer(true); }
+  // Closes every top layer of the given kinds at once (one history step back for all of them)
+  function dropLayers(kinds, run){
+    var n=0;
+    while(layers.length && kinds.indexOf(topKind())>-1){ var L=layers.pop(); if(run) L.close(); if(L.pushed) n++; }
+    if(n){ expectPop.push(Date.now()); try{ history.go(-n); }catch(e){ expectPop.pop(); } }
+  }
   function topKind(){ return layers.length ? layers[layers.length-1].kind : ""; }
   window.addEventListener("popstate", function(){
     var now=Date.now();
@@ -1120,7 +1400,11 @@
   var TABS=["today","calendar","scripture","prayer","settings"], scrollMem={};
   function showTab(name, fromLayer){
     if(TABS.indexOf(name)<0) return;
-    if(name===state.tab){ window.scrollTo(0,0); return; }
+    if(name===state.tab){
+      if(name==="prayer" && !fromLayer) prHome();      // the Prayer tab, tapped again, returns to the library
+      window.scrollTo(0,0); return;
+    }
+    if(state.tab==="prayer") dropLayers(["prpage","reader"], true);   // leaving the prayer book closes its pages
     scrollMem[state.tab]=window.pageYOffset||0;
     var prev=state.tab; state.tab=name;
     TABS.forEach(function(t){ el("view-"+t).hidden = (t!==name); document.body.classList.toggle("tab-"+t, t===name); });
@@ -1131,7 +1415,7 @@
     });
     if(name==="calendar"){ syncCalToDay(false); renderCalendar(); }
     if(name==="scripture") ensureReader();
-    if(name==="prayer") renderPrayersLink();
+    if(name==="prayer"){ if(!PR.stack.length) prShowOnly("home"); prRenderHome(); prCheckPresent().then(function(){ if(state.tab==="prayer" && !PR.stack.length) prRenderHome(); }); prunePrayerCache(); }
     if(name==="settings") renderSettings();
     window.scrollTo(0, scrollMem[name]||0);
     if(fromLayer) return;
@@ -1140,7 +1424,7 @@
   }
   each(".tab", function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); }); });
   el("setBtn").addEventListener("click", function(){ showTab("settings"); });
-  el("toPrayer").addEventListener("click", function(){ showTab("prayer"); });
+  el("toPrayer").addEventListener("click", function(){ showTab("prayer"); prOpenCategory("external"); });
 
   // ---------- theme ----------
   function effectiveTheme(){
@@ -1400,7 +1684,7 @@
   // The date, season, fast and the Epistle and Gospel always show. A section with nothing to show for the day
   // (no service notes, say) stays hidden whatever the choice.
   var TODAY_SECTIONS = [
-    {id:"prayers", name:"Morning and evening prayers", sub:"Links to the day’s prayers"},
+    {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
     {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others"},
     {id:"saints",  name:"Saints of the Day", sub:"Commemorations and Lives of the Saints"},
     {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
@@ -1435,6 +1719,7 @@
       });
       row.appendChild(lab); row.appendChild(sw); box.appendChild(row);
     });
+    prCustomise(el("custShortcuts"));     // shortcuts to the prayer book (75-prayer-book.js)
   }
   function openCustomise(){ renderCustomise(); openSheet("customiseSheet"); }
   // ---------- Paschalion + feast & fast tracker (Old Calendar, civil dates, valid 1900–2099) ----------
@@ -1992,16 +2277,7 @@
     return ((Math.floor(diff/7)-1)%8)+1;
   }
 
-  // ---------- Daily prayers (Holy Myrrh-bearers): the prayers for this time of day come first ----------
-  function renderPrayersLink(){
-    var evening = new Date().getHours() >= 16, base="https://www.myrrh-bearers.org/";
-    el("prayersTitle").textContent = evening ? "Prayers Before Sleep" : "Morning Prayers";
-    el("prayersLink").setAttribute("href", base + (evening ? "evening.htm" : "morning.htm"));
-    el("prayersLink").querySelector("use").setAttribute("href", evening ? "#i-moon" : "#i-candle");
-    el("prayersAltTitle").textContent = evening ? "Morning Prayers" : "Prayers Before Sleep";
-    el("prayersAltLink").setAttribute("href", base + (evening ? "morning.htm" : "evening.htm"));
-    el("prayersAltLink").querySelector("use").setAttribute("href", evening ? "#i-candle" : "#i-moon");
-  }
+  // (The daily prayers for this time of day — the Prayer tab and Today — are in 75-prayer-book.js.)
 
   // ---------- ROCOR commemorations the upstream data lacks ----------
   // The day's data comes from orthocal.info, whose Slavic tradition is maintained against the OCA's calendar. Kept here,
@@ -3057,11 +3333,849 @@
 
   // Saving the New Testament for reading offline is now in Settings → Offline reading (85-offline.js).
 
+  // ---------- The prayer book: library, entries, commemoration lists, Today links ----------
+  // prayers/catalogue.json is made by tools/build.py from data/prayers/ and ships with the app, so the library
+  // always opens offline. Each entry is one of:
+  //   included     the full text is in the app (prayers/texts/<id>.<hash>.json), with its source and licence
+  //   external     the complete text is on its publisher's website and opens there; the app shows what it contains
+  //   unavailable  not yet in the app, and no approved text has been found that the app may use or link to
+  //   tool         a personal tool (the commemoration lists)
+  // Nothing in the prayer book is written by the app: prayer words come only from the texts, and every note
+  // about a text comes from data/prayers/library.json, where each one gives its source.
+  var PR = { cat:null, byId:{}, wait:null, present:{}, texts:{}, stack:[], homeScroll:0, sources:null, sWait:null };
+  var PR_ICON = { candle:"#i-candle", cross:"#i-cross", moon:"#i-moon", scroll:"#i-scroll", note:"#i-note", pen:"#i-pen",
+                  list:"#i-list", heart:"#i-heart", book:"#i-book", ext:"#i-ext" };
+  function prLoad(){
+    if(PR.cat) return Promise.resolve(PR.cat);
+    if(PR.wait) return PR.wait;
+    PR.wait = fetchJSONWithRepair("prayers/catalogue.json").then(function(j){
+      if(!j || j.format!=="daily-readings-prayer-catalogue" || !Array.isArray(j.entries) || !Array.isArray(j.categories)) throw new Error("catalogue");
+      PR.cat=j; PR.byId={};
+      j.entries.forEach(function(e){ PR.byId[e.id]=e; });
+      return j;
+    });
+    PR.wait.catch(function(){ PR.wait=null; });
+    return PR.wait;
+  }
+  function prE(id){ return PR.byId[id] || null; }
+  function prCat(id){ return PR.cat ? (PR.cat.categories.filter(function(c){ return c.id===id; })[0] || null) : null; }
+  function prIn(catId){ return PR.cat ? PR.cat.entries.filter(function(e){ return e.cat===catId || (e.also||[]).indexOf(catId)>-1; }) : []; }
+  function prSourcesLoad(){
+    if(PR.sources) return Promise.resolve(PR.sources);
+    if(!PR.sWait) PR.sWait = fetchJSONWithRepair("data/sources.json").then(function(j){
+      PR.sources={}; ((j && j.sources) || []).forEach(function(s){ PR.sources[s.id]=s; }); return PR.sources;
+    }).catch(function(){ PR.sWait=null; return {}; });
+    return PR.sWait;
+  }
+
+  // ----- the reader's own records (all on this device; see 87-backup.js for what a backup holds) -----
+  function prIdOK(x){ return typeof x==="string" && /^[a-z0-9-]{1,60}$/.test(x); }
+  function prFavs(){ var a=jget("user:prFav", []); return Array.isArray(a) ? a.filter(prIdOK) : []; }
+  function prIsFav(id){ return prFavs().indexOf(id)>-1; }
+  function prToggleFav(id){
+    var a=prFavs(), i=a.indexOf(id);
+    if(i>-1) a.splice(i,1); else a.push(id);
+    jset("user:prFav", a); return i<0;
+  }
+  function prRecents(){ var a=jget("user:prRecent", []); return Array.isArray(a) ? a.filter(function(r){ return r && prIdOK(r.id) && typeof r.t==="number"; }) : []; }
+  function prTouch(id){
+    var a=prRecents().filter(function(r){ return r.id!==id; });
+    a.unshift({id:id, t:Date.now()}); jset("user:prRecent", a.slice(0,8));
+  }
+  function prPositions(){ var m=jget("reader:prPos", {}); return (m && typeof m==="object" && !Array.isArray(m)) ? m : {}; }
+  function prPos(id){ var p=prPositions()[id]; return (p && typeof p.k==="string" && /^\d+\.\d+$/.test(p.k)) ? p : null; }
+  function prSetPos(id, k){
+    var m=prPositions(); m[id]={k:k, t:Date.now()};
+    var ks=Object.keys(m);
+    if(ks.length>100){ ks.sort(function(a,b){ return (m[a].t||0)-(m[b].t||0); }); delete m[ks[0]]; }
+    jset("reader:prPos", m);
+  }
+  function prShortcuts(){ var a=jget("pref:prShortcuts", []); return Array.isArray(a) ? a.filter(prIdOK) : []; }
+
+  // ----- private commemoration lists: names stay on this device; the app never sends them anywhere -----
+  var CM_MAX=500, CM_NAME=80, CM_NOTE=120;
+  function cmClean(a){
+    return (Array.isArray(a) ? a : []).filter(function(x){ return x && typeof x.name==="string" && x.name.trim(); }).slice(0, CM_MAX)
+      .map(function(x){ return { name:x.name.trim().slice(0,CM_NAME), note:(typeof x.note==="string" ? x.note.trim().slice(0,CM_NOTE) : "") }; });
+  }
+  function cmLists(){
+    var o=jget("user:commem", null), ok=(o && typeof o==="object" && !Array.isArray(o));
+    return { living: cmClean(ok ? o.living : []), departed: cmClean(ok ? o.departed : []) };
+  }
+  function cmSave(o){ jset("user:commem", {living:cmClean(o.living), departed:cmClean(o.departed)}); }
+  function cmCount(){ var o=cmLists(); return o.living.length+o.departed.length; }
+
+  // ----- seasons: notes taken from ROCOR sources (library.json); nothing is substituted automatically -----
+  function prDaysFromPascha(d){ var t=dayOnly(d); return Math.round((t - paschaCivil(t.getFullYear()))/86400000); }
+  function prSeasonsOn(d){
+    if(!PR.cat) return [];
+    var diff=prDaysFromPascha(d), dow=dayOnly(d).getDay();
+    return (PR.cat.seasons||[]).filter(function(s){
+      return diff>=s.from && diff<=s.to && (!s.weekdays || !s.weekdays.length || s.weekdays.indexOf(dow)>-1);
+    });
+  }
+
+  // ----- what is on this device -----
+  function prCheckPresent(){
+    if(!PR.cat || !cachesOK()) return Promise.resolve();
+    return caches.open(PRAYER_CACHE).then(function(c){
+      return Promise.all(PR.cat.entries.filter(function(e){ return e.file; }).map(function(e){
+        return c.match(absURL(e.file)).then(function(h){ PR.present[e.id]=!!h; });
+      }));
+    }).catch(function(){});
+  }
+  // Copies of earlier versions of a text (each text's file name carries a hash of its words) are removed
+  function prunePrayerCache(){
+    if(!cachesOK()) return Promise.resolve();
+    return prLoad().then(function(cat){
+      var keep={}; cat.entries.forEach(function(e){ if(e.file) keep[absURL(e.file)]=1; });
+      return caches.open(PRAYER_CACHE).then(function(c){
+        return c.keys().then(function(reqs){
+          return Promise.all(reqs.filter(function(r){ return !keep[r.url.split("?")[0]]; }).map(function(r){ return c.delete(r); }));
+        });
+      });
+    }).catch(function(){});
+  }
+
+  // ----- a text in the app: read from the device (or fetched once), checked against its hash -----
+  function prBytesText(buf){
+    var t=decodeUTF8(buf);
+    return t!==null ? Promise.resolve(t) : new Response(buf).text();
+  }
+  function prLoadText(e){
+    if(PR.texts[e.id]) return Promise.resolve(PR.texts[e.id]);
+    // From the offline store first when there is one (the service worker does the same; this also covers a page
+    // the service worker does not yet control), then from the network. Every copy is checked against the hash in
+    // the catalogue before it is shown; a copy that fails is removed and fetched again, never shown.
+    function fromStore(){
+      if(!cachesOK()) return Promise.reject(new Error("no store"));
+      return caches.open(PRAYER_CACHE).then(function(c){ return c.match(absURL(e.file)); }).then(function(hit){
+        if(!hit) throw new Error("not stored"); return hit;
+      });
+    }
+    function get(fresh){
+      var src = fresh ? fetch(e.file, FRESH) : fromStore().catch(function(){ return fetch(e.file); });
+      var text;
+      return src.then(function(r){
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        return r.arrayBuffer();
+      }).then(function(buf){
+        return sha256hex(buf).then(function(h){
+          if(h && e.sha256 && h!==e.sha256) throw new Error("checksum");
+          return prBytesText(buf);
+        });
+      }).then(function(t){
+        text=t;
+        var doc=JSON.parse(t);
+        if(!doc || doc.format!=="daily-readings-prayer" || doc.id!==e.id || !Array.isArray(doc.sections)) throw new Error("format");
+        if(fresh && cachesOK()) caches.open(PRAYER_CACHE).then(function(c){
+          return c.put(absURL(e.file), new Response(text, {headers:{"Content-Type":"application/json"}}));
+        }).catch(function(){});
+        return doc;
+      });
+    }
+    return get(false).catch(function(){
+      return dropCached(e.file).then(function(){ return get(true); });
+    }).then(function(doc){ PR.texts[e.id]=doc; setTimeout(prCheckPresent, 1500); return doc; });
+  }
+
+  // ----- small builders -----
+  function prIconUse(name){ var s=document.createElementNS("http://www.w3.org/2000/svg","svg"); s.setAttribute("class","i");
+    var u=document.createElementNS("http://www.w3.org/2000/svg","use"); u.setAttribute("href", PR_ICON[name]||"#i-book"); s.appendChild(u); return s; }
+  function prLicon(name){ var s=mk("span","licon"); s.appendChild(prIconUse(name)); return s; }
+  function prStatusText(e){
+    if(e.status==="included") return PR.present[e.id] ? "In the app · saved on this device" : "In the app";
+    if(e.status==="external") return "Complete text: "+(e.links && e.links[0] ? e.links[0].by : "another website")+" (online)";
+    if(e.status==="tool"){ var n=cmCount(); return n ? plural(n,"name")+" · on this phone only" : "Kept on this phone only"; }
+    return "Not yet in the app";
+  }
+  function prMark(e){ return e.status==="included" ? "in" : (e.status==="external" ? "ext" : (e.status==="tool" ? "tool" : "none")); }
+  function prEntryRow(e, extra){
+    var c=prCat(e.cat), row=mk("button","lrow prrow "+prMark(e)); row.setAttribute("data-entry", e.id);
+    row.appendChild(prLicon(e.status==="external" ? "ext" : (c ? c.icon : "book")));
+    var t=mk("span","ltxt"); t.appendChild(document.createTextNode(e.title));
+    if(prIsFav(e.id)){ var h=mk("span","prfavmark","♡"); h.setAttribute("aria-label","favourite"); t.appendChild(h); }
+    t.appendChild(mk("small","prst", extra || prStatusText(e)));
+    row.appendChild(t); row.appendChild(mk("span","larr","›"));
+    row.addEventListener("click", function(){ prOpenEntry(e.id); });
+    return row;
+  }
+  function prBack(label){
+    var b=mk("button","linkbtn prback","‹ "+(label||"Prayer book"));
+    b.addEventListener("click", function(){ closeLayer(); });
+    return b;
+  }
+  function prPastoral(){
+    var p=mk("p","note prpast");
+    if(PR.cat){ p.appendChild(mk("span","",PR.cat.pastoral)); p.appendChild(document.createTextNode(" ")); p.appendChild(mk("span","",PR.cat.aid)); }
+    return p;
+  }
+
+  // ----- pages inside the Prayer tab: each one is a layer, so the phone's Back button returns from it -----
+  function prShowOnly(which){
+    el("prHome").hidden = which!=="home"; el("prPage").hidden = which!=="page"; el("prExternal").hidden = which!=="external";
+  }
+  function prPush(render){
+    if(PR.stack.length) PR.stack[PR.stack.length-1].scroll = window.pageYOffset||0; else PR.homeScroll = window.pageYOffset||0;
+    PR.stack.push({render:render, scroll:0});
+    render(); window.scrollTo(0,0);
+    pushLayer(prPop, "prpage");
+  }
+  function prPop(){
+    PR.stack.pop();
+    if(PR.stack.length){ var top=PR.stack[PR.stack.length-1]; top.render(); window.scrollTo(0, top.scroll||0); }
+    else { prShowOnly("home"); prRenderHome(); window.scrollTo(0, PR.homeScroll||0); }
+  }
+  function prHome(){
+    if(PR.stack.length) dropLayers(["prpage"], true);
+    PR.stack=[]; prShowOnly("home"); prRenderHome();
+  }
+  function prPage(){ prShowOnly("page"); var pg=el("prPage"); pg.innerHTML=""; return pg; }
+
+  // ----- the library (Prayer tab home) -----
+  function prRenderHome(){
+    renderPrayersLink();
+    renderSavedQuotesSub();
+    if(!PR.cat){
+      prLoad().then(function(){ prCheckPresent().then(prRenderHome); renderTodayPrayers(); },
+        function(){ el("prCats1").innerHTML=""; el("prCats1").appendChild(mk("p","empty","The prayer book’s contents could not be opened. Connect to the internet once, then try again.")); });
+      return;
+    }
+    // Continue: the text read most recently in the reader
+    var cont=null;
+    prRecents().some(function(r){ var e=prE(r.id); if(e && e.status==="included" && prPos(e.id)){ cont=e; return true; } return false; });
+    var cb=el("prContinue");
+    show(cb, !!cont);
+    if(cont){
+      el("prContTitle").textContent = cont.title;
+      el("prContSub").textContent = "Continue where you left off"+(PR.present[cont.id] ? " · saved on this device" : "");
+      cb.setAttribute("data-entry", cont.id);
+    }
+    // Favourites and recently opened
+    var favs=prFavs().map(prE).filter(Boolean), fl=el("prFavList"); fl.innerHTML="";
+    favs.forEach(function(e){ fl.appendChild(prEntryRow(e)); });
+    show(el("prFavCard"), favs.length>0);
+    var rec=prRecents().map(function(r){ return prE(r.id); }).filter(function(e){ return e && favs.indexOf(e)<0; }).slice(0,4), rl=el("prRecentList"); rl.innerHTML="";
+    rec.forEach(function(e){ rl.appendChild(prEntryRow(e)); });
+    show(el("prRecentCard"), rec.length>0);
+    // The categories, in the order of the brief; Saved Wisdom of the Fathers keeps its own row (30-wisdom-lives.js)
+    var c1=el("prCats1"), c2=el("prCats2"); c1.innerHTML=""; c2.innerHTML="";
+    PR.cat.categories.forEach(function(c){
+      if(c.special==="wisdom") return;
+      var row=mk("button","lrow prcat"); row.setAttribute("data-cat", c.id);
+      row.appendChild(prLicon(c.icon));
+      var t=mk("span","ltxt",c.title); t.appendChild(mk("small","",prCatLine(c))); row.appendChild(t);
+      row.appendChild(mk("span","larr","›"));
+      row.addEventListener("click", function(){ prOpenCategory(c.id); });
+      (c.special==="external" ? c2 : c1).appendChild(row);
+    });
+    el("prPastoral").textContent = PR.cat.pastoral+" "+PR.cat.aid;
+  }
+  function prCatLine(c){
+    if(c.special==="favourites"){ var n=prFavs().filter(prE).length; return n ? plural(n,"prayer")+" marked" : c.sub; }
+    if(c.special==="external") return c.sub;
+    var es=prIn(c.id).filter(function(e){ return e.status!=="tool"; });
+    var inn=es.filter(function(e){ return e.status==="included"; }).length, ext=es.filter(function(e){ return e.status==="external"; }).length;
+    var bits=[];
+    if(inn) bits.push(inn+" in the app");
+    if(ext) bits.push(ext+" online");
+    if(es.length-inn-ext) bits.push((es.length-inn-ext)+" not yet available");
+    if(c.id==="commem"){ var n=cmCount(); bits.unshift(n ? plural(n,"name")+" in your lists" : "Your lists are empty"); }
+    return bits.join(" · ") || c.sub;
+  }
+
+  // ----- a category -----
+  function prOpenCategory(id){
+    if(!PR.cat){ prLoad().then(function(){ prOpenCategory(id); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
+    var c=prCat(id); if(!c) return;
+    if(c.special==="wisdom"){ el("savedQuotesLink").click(); return; }
+    prPush(function(){ prRenderCategory(c); });
+  }
+  function prRenderCategory(c){
+    if(c.special==="external"){ prShowOnly("external"); return; }
+    var pg=prPage();
+    pg.appendChild(prBack());
+    pg.appendChild(mk("h2","vtitle",c.title));
+    pg.appendChild(mk("p","vsub",c.sub));
+    if(c.special==="favourites"){
+      var favs=prFavs().map(prE).filter(Boolean), card=mk("section","card rows");
+      if(!favs.length) card.appendChild(mk("p","empty","No favourites yet. Tap ♡ Favourite on any prayer to keep it here."));
+      favs.forEach(function(e){ card.appendChild(prEntryRow(e)); });
+      pg.appendChild(card); pg.appendChild(prPastoral()); return;
+    }
+    (c.notes||[]).forEach(function(n){ pg.appendChild(mk("p","prnote",n)); });
+    var list=prIn(c.id);
+    var groups = (c.groups && c.groups.length) ? c.groups : [{id:null, title:""}];
+    groups.forEach(function(g){
+      var es=list.filter(function(e){ return g.id===null || e.group===g.id; });
+      if(!es.length) return;
+      var card=mk("section","card rows");
+      if(g.title) card.appendChild(mk("p","eyebrow",g.title));
+      es.forEach(function(e){ card.appendChild(prEntryRow(e)); });
+      pg.appendChild(card);
+    });
+    if(c.id==="commem") pg.appendChild(mk("p","note","These lists are for your own prayers at home. They are not the commemoration at the Divine Liturgy: to ask for names to be remembered there, give them to the priest in the way your parish does."));
+    pg.appendChild(prPastoral());
+  }
+
+  // ----- an entry -----
+  function prOpenEntry(id, viaToday){
+    if(!PR.cat){ prLoad().then(function(){ prOpenEntry(id, viaToday); }).catch(function(){ toast("The prayer book could not be opened"); }); return; }
+    var e=prE(id); if(!e) return;
+    prTouch(e.id);
+    if(e.status==="included"){ openPrayer(e); return; }
+    if(e.status==="tool"){ prPush(function(){ cmRender(); }); return; }
+    prPush(function(){ prRenderEntry(e); });
+  }
+  function prOpenFromToday(id){ showTab("prayer"); prOpenEntry(id, true); }
+  function prFavButton(e){
+    var b=mk("button","btn ghost prfav"), on=prIsFav(e.id);
+    function paint(){ on=prIsFav(e.id); b.textContent = on ? "♥ In favourites" : "♡ Favourite"; b.setAttribute("aria-pressed", on ? "true" : "false"); }
+    paint();
+    b.addEventListener("click", function(){ var now=prToggleFav(e.id); paint(); toast(now ? "Added to your favourite prayers" : "Removed from your favourites"); });
+    return b;
+  }
+  function prRenderEntry(e){
+    var pg=prPage(), c=prCat(e.cat);
+    pg.appendChild(prBack(c ? c.title : "Prayer book"));
+    pg.appendChild(mk("h2","vtitle",e.title));
+    if(e.sub) pg.appendChild(mk("p","vsub",e.sub));
+    var st=mk("p","prstat "+prMark(e), prStatusText(e)); pg.appendChild(st);
+
+    // Seasonal notes, when one applies today
+    prSeasonsOn(startOfToday()).forEach(function(s){
+      if(s.entry!==e.id && (s.applies||[]).indexOf(e.id)<0) return;
+      var box=mk("section","card prseason");
+      box.appendChild(mk("p","eyebrow",s.title));
+      box.appendChild(mk("p","prq","“"+s.quote+"”"));
+      box.appendChild(mk("p","prby","— "+s.by));
+      if(s.entry!==e.id && prE(s.entry)){
+        var go=mk("button","linkbtn","Open "+prE(s.entry).title+" ›");
+        go.addEventListener("click", function(){ prOpenEntry(s.entry); }); box.appendChild(go);
+      }
+      box.appendChild(mk("p","note","The app does not change the order of prayers for the season; this note is for your guidance."));
+      pg.appendChild(box);
+    });
+
+    var act=mk("section","card pract");
+    if(e.status==="external"){
+      (e.links||[]).forEach(function(l, i){
+        var a=mk("a","btn"+(i ? " ghost" : ""), i ? l.label : "Open the complete text"); a.href=l.url; a.target="_blank"; a.rel="noopener noreferrer"; a.setAttribute("referrerpolicy","no-referrer");
+        a.appendChild(prIconUse("ext")); act.appendChild(a);
+        act.appendChild(mk("p","prby",l.label+" · "+l.by+" · needs a connection"));
+      });
+    }
+    act.appendChild(prFavButton(e));
+    pg.appendChild(act);
+
+    if(e.why) pg.appendChild(mk("p","prwhy",e.why));
+    (e.notes||[]).forEach(function(n){ pg.appendChild(mk("p","prnote",n)); });
+
+    if(e.scripture && e.scripture.length){
+      var sc=mk("section","card rows");
+      sc.appendChild(mk("p","eyebrow","In the Gospel"));
+      e.scripture.forEach(function(r){
+        var row=mk("button","lrow"); row.appendChild(prLicon("book"));
+        var t=mk("span","ltxt",r.ref); t.appendChild(mk("small","","Opens in the app’s Scripture reader · King James Version")); row.appendChild(t);
+        row.appendChild(mk("span","larr","›"));
+        row.addEventListener("click", function(){ openReader(r.b, r.c, r.v, true); });
+        sc.appendChild(row);
+      });
+      pg.appendChild(sc);
+    }
+
+    if(e.outline){
+      var ol=mk("section","card proutline");
+      ol.appendChild(mk("p","eyebrow","What it contains"));
+      ol.appendChild(mk("p","note",e.outline.by));
+      var list=mk("ol","prol");
+      e.outline.items.forEach(function(it){
+        var li=mk("li"); li.appendChild(mk("span","prolx",it.x));
+        if(it.part && prE(it.part)){
+          var pb=mk("button","linkbtn","In the app: "+prE(it.part).title+" ›");
+          pb.addEventListener("click", function(){ prOpenEntry(it.part); }); li.appendChild(pb);
+        }
+        if(it.commem) li.appendChild(cmInline(it.commem));
+        list.appendChild(li);
+      });
+      ol.appendChild(list);
+      pg.appendChild(ol);
+    }
+
+    if(e.related && e.related.length){
+      var rel=mk("section","card rows"); rel.appendChild(mk("p","eyebrow","See also"));
+      e.related.map(prE).filter(Boolean).forEach(function(r){ rel.appendChild(prEntryRow(r)); });
+      pg.appendChild(rel);
+    }
+    if(e.sources && e.sources.length){
+      var src=mk("details","card prsrc"); src.appendChild(mk("summary","","Sources and permissions"));
+      var holder=mk("div"); src.appendChild(holder); pg.appendChild(src);
+      prSourcesLoad().then(function(S){
+        e.sources.forEach(function(id){
+          var s=S[id]; if(!s) return;
+          var b=mk("div","prsrcitem"); b.appendChild(mk("b","",s.title));
+          if(s.author) b.appendChild(mk("p","",s.author));
+          if(s.licence) b.appendChild(mk("p","","Licence: "+s.licence));
+          if(s.status) b.appendChild(mk("p","","In this app: "+s.status));
+          holder.appendChild(b);
+        });
+      });
+    }
+    pg.appendChild(prPastoral());
+  }
+
+  // ----- commemoration lists -----
+  var CM = { list:"living", edit:-1, confirm:-1 };
+  function cmInline(which){
+    var o=cmLists()[which], box=mk("div","prcmbox");
+    if(o.length){
+      var ul=mk("ul","prcmnames"); o.forEach(function(x){ var li=mk("li","",x.name); if(x.note) li.appendChild(mk("small","",x.note)); ul.appendChild(li); });
+      box.appendChild(ul);
+    } else box.appendChild(mk("p","note", which==="living" ? "Your list of the living is empty." : "Your list of the departed is empty."));
+    var b=mk("button","linkbtn", o.length ? "Your list · edit ›" : "Add names ›");
+    b.addEventListener("click", function(){ CM.list=which; prPush(function(){ cmRender(); }); });
+    box.appendChild(b);
+    return box;
+  }
+  function cmRender(){
+    var pg=prPage(), lists=cmLists(), arr=lists[CM.list];
+    pg.appendChild(prBack());
+    pg.appendChild(mk("h2","vtitle","My Commemoration Lists"));
+    pg.appendChild(mk("p","vsub","The names you remember in prayer"));
+    pg.appendChild(mk("p","warn","These names stay on this phone. Daily Readings never sends them to any server or person. They leave the phone only in a backup file, if you choose to save one."));
+    var seg=mk("div","seg wide cmseg"); seg.setAttribute("role","group"); seg.setAttribute("aria-label","Which list");
+    [["living","The living ("+lists.living.length+")"],["departed","The departed ("+lists.departed.length+")"]].forEach(function(x){
+      var b=mk("button",x[0]===CM.list ? "active" : "",x[1]); b.setAttribute("data-list",x[0]);
+      b.addEventListener("click", function(){ CM.list=x[0]; CM.edit=-1; CM.confirm=-1; cmRender(); });
+      seg.appendChild(b);
+    });
+    pg.appendChild(seg);
+    var card=mk("section","card cmcard"), ol=mk("ol","cmlist"); ol.id="cmList";
+    if(!arr.length) card.appendChild(mk("p","empty", CM.list==="living" ? "No names yet. Add the living you pray for: family, godparents, your spiritual father, those who asked for your prayers." : "No names yet. Add the departed you pray for."));
+    arr.forEach(function(x, i){
+      var li=mk("li","cmrow");
+      if(CM.edit===i){
+        var n=mk("input","cmin"); n.value=x.name; n.maxLength=CM_NAME; n.setAttribute("aria-label","Name");
+        var t=mk("input","cmin cmnote"); t.value=x.note; t.maxLength=CM_NOTE; t.placeholder="Note (optional)"; t.setAttribute("aria-label","Note");
+        var sv=mk("button","btn soft","Save"), cn=mk("button","btn ghost","Cancel");
+        sv.addEventListener("click", function(){ var v=n.value.trim(); if(!v){ n.focus(); return; } arr[i]={name:v, note:t.value.trim()}; cmSave(lists); CM.edit=-1; cmRender(); });
+        cn.addEventListener("click", function(){ CM.edit=-1; cmRender(); });
+        li.appendChild(n); li.appendChild(t); var acts=mk("div","cmacts"); acts.appendChild(sv); acts.appendChild(cn); li.appendChild(acts);
+      } else {
+        var nm=mk("span","cmname",x.name); if(x.note) nm.appendChild(mk("small","",x.note)); li.appendChild(nm);
+        var a=mk("div","cmacts");
+        var btn=function(label, aria, fn, dis){ var b=mk("button","cmbtn",label); b.setAttribute("aria-label", aria+" — "+x.name); if(dis) b.disabled=true; b.addEventListener("click", fn); a.appendChild(b); };
+        btn("↑","Move up", function(){ var y=arr[i-1]; arr[i-1]=arr[i]; arr[i]=y; cmSave(lists); cmRender(); }, i===0);
+        btn("↓","Move down", function(){ var y=arr[i+1]; arr[i+1]=arr[i]; arr[i]=y; cmSave(lists); cmRender(); }, i===arr.length-1);
+        btn("Edit","Edit", function(){ CM.edit=i; CM.confirm=-1; cmRender(); });
+        btn("Remove","Remove", function(){ CM.confirm=i; cmRender(); });
+        li.appendChild(a);
+        if(CM.confirm===i){
+          var cf=mk("div","pkconfirm"); cf.appendChild(mk("span","","Remove “"+x.name+"” from this list?"));
+          var y=mk("button","btn soft","Remove"), k=mk("button","btn ghost","Keep");
+          y.addEventListener("click", function(){ arr.splice(i,1); cmSave(lists); CM.confirm=-1; cmRender(); toast("Removed from your list"); });
+          k.addEventListener("click", function(){ CM.confirm=-1; cmRender(); });
+          cf.appendChild(y); cf.appendChild(k); li.appendChild(cf);
+        }
+      }
+      ol.appendChild(li);
+    });
+    card.appendChild(ol);
+    var add=mk("form","cmadd"); add.id="cmAdd";
+    var an=mk("input","cmin"); an.id="cmName"; an.maxLength=CM_NAME; an.placeholder= CM.list==="living" ? "Name (e.g. as at baptism)" : "Name"; an.setAttribute("aria-label","Name to add"); an.autocomplete="off";
+    var ad=mk("input","cmin cmnote"); ad.id="cmNote"; ad.maxLength=CM_NOTE; ad.placeholder="Note (optional — just for you)"; ad.setAttribute("aria-label","Note"); ad.autocomplete="off";
+    var ab=mk("button","btn","Add to the list"); ab.type="submit"; ab.id="cmAddBtn";
+    add.appendChild(an); add.appendChild(ad); add.appendChild(ab);
+    add.addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var v=an.value.trim(); if(!v){ an.focus(); return; }
+      if(arr.length>=CM_MAX){ toast("This list is full ("+CM_MAX+" names)"); return; }
+      arr.push({name:v, note:ad.value.trim()}); cmSave(lists); cmRender();
+      var again=el("cmName"); if(again) again.focus();
+    });
+    card.appendChild(add);
+    pg.appendChild(card);
+    if(arr.length){
+      var rd=mk("button","btn ghost cmread","Read the names"); rd.id="cmRead";
+      rd.addEventListener("click", function(){ openNamesReader(CM.list); });
+      pg.appendChild(rd);
+    }
+    pg.appendChild(mk("p","note","These lists are for your own prayers at home. They are not the commemoration at the Divine Liturgy: to ask for names to be remembered there, give them to the priest in the way your parish does."));
+    pg.appendChild(mk("p","note","Where a prayer in the app has a place for names, your list is shown there. In the Morning Prayers they belong at “For the Living” and “For the Departed”."));
+  }
+
+  // ----- search: titles, what each entry contains, and the words of the texts in the app -----
+  function prNorm(s){
+    s=String(s||"").toLowerCase();
+    try{ s=s.normalize("NFD").replace(/[̀-ͯ]/g,""); }catch(e){}
+    return s.replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();
+  }
+  function prHay(e){
+    var c=prCat(e.cat), bits=[e.title, e.sub, c && c.title, e.why].concat(e.notes||[]);
+    if(e.outline) e.outline.items.forEach(function(i){ bits.push(i.x); });
+    (e.also||[]).forEach(function(a){ var k=prCat(a); if(k) bits.push(k.title); });
+    return prNorm(bits.filter(Boolean).join(" "));
+  }
+  var prSearchT=null, prTextsAsked=false;
+  function prSearch(){
+    var q=prNorm(el("prSearch").value), box=el("prResults");
+    show(el("prSearchClear"), q.length>0);
+    if(!q || !PR.cat){ box.innerHTML=""; show(box,false); return; }
+    var words=q.split(" "), out=[];
+    PR.cat.entries.forEach(function(e){
+      var hay=prHay(e), snip=null;
+      var doc=PR.texts[e.id];
+      if(doc){
+        var all=[];
+        doc.sections.forEach(function(s){ all.push(s.title); s.items.forEach(function(it){ if(it.x) all.push(it.x); }); });
+        hay+=" "+prNorm(all.join(" "));
+        all.some(function(line){ var n=prNorm(line); if(words.every(function(w){ return n.indexOf(w)>-1; }) && line!==e.title){ snip=line; return true; } return false; });
+      }
+      if(words.every(function(w){ return hay.indexOf(w)>-1; })) out.push({e:e, snip:snip});
+    });
+    box.innerHTML="";
+    box.appendChild(mk("p","eyebrow", out.length ? (out.length===1 ? "1 result" : out.length+" results") : "No results"));
+    if(!out.length) box.appendChild(mk("p","empty","Nothing in the prayer book matches “"+el("prSearch").value.trim()+"”."));
+    out.slice(0,25).forEach(function(r){ box.appendChild(prEntryRow(r.e, r.snip ? "“"+(r.snip.length>90 ? r.snip.slice(0,88)+"…" : r.snip)+"”" : null)); });
+    show(box, true);
+  }
+  el("prSearch").addEventListener("input", function(){ clearTimeout(prSearchT); prSearchT=setTimeout(prSearch, 120); });
+  el("prSearch").addEventListener("focus", function(){
+    prLoad().then(function(cat){
+      if(prTextsAsked) return; prTextsAsked=true;
+      Promise.all(cat.entries.filter(function(e){ return e.file; }).map(function(e){ return prLoadText(e).catch(function(){}); })).then(prSearch);
+    }).catch(function(){});
+  });
+  el("prSearch").addEventListener("keydown", function(ev){ if(ev.key==="Escape" && el("prSearch").value){ ev.stopPropagation(); el("prSearch").value=""; prSearch(); } });
+  el("prSearchClear").addEventListener("click", function(){ el("prSearch").value=""; prSearch(); el("prSearch").focus(); });
+  el("prContinue").addEventListener("click", function(){ var id=el("prContinue").getAttribute("data-entry"); if(id) prOpenEntry(id); });
+  el("prExtBack").addEventListener("click", function(){ closeLayer(); });
+
+  // ----- the prayers for this time of day: on the Prayer tab and on Today -----
+  function renderPrayersLink(){
+    var evening = new Date().getHours() >= 16;
+    var first = evening ? "evening-prayers" : "morning-prayers", second = evening ? "morning-prayers" : "evening-prayers";
+    el("prayersTitle").textContent = evening ? "Prayers Before Sleep" : "Morning Prayers";
+    el("prayersLink").setAttribute("data-pr", first);
+    el("prayersLink").querySelector("use").setAttribute("href", evening ? "#i-moon" : "#i-candle");
+    el("prayersAltTitle").textContent = evening ? "Morning Prayers" : "Prayers Before Sleep";
+    el("prayersAltLink").setAttribute("data-pr", second);
+    el("prayersAltLink").querySelector("use").setAttribute("href", evening ? "#i-candle" : "#i-moon");
+    var sr=el("prSeasonRows"); sr.innerHTML="";
+    prSeasonsOn(startOfToday()).forEach(function(s){
+      var e=prE(s.entry); if(!e) return;
+      var row=mk("button","lrow"); row.appendChild(prLicon("candle"));
+      var t=mk("span","ltxt",e.title); t.appendChild(mk("span","tag",s.title)); t.appendChild(mk("small","","“"+s.quote+"” — "+s.by)); row.appendChild(t);
+      row.appendChild(mk("span","larr","›"));
+      row.addEventListener("click", function(){ prOpenEntry(e.id); });
+      sr.appendChild(row);
+    });
+    renderTodayPrayers();
+  }
+  function renderTodayPrayers(){
+    var ss=prSeasonsOn(state.date);
+    var bright=ss.filter(function(s){ return (s.applies||[]).indexOf("morning-prayers")>-1; })[0];
+    el("tdMorningSub").textContent = bright ? bright.short : "Prayer book · the complete text from the ROCOR diocese";
+    el("tdEveningSub").textContent = bright ? bright.short : "Prayers before sleep · prayer book";
+    var row=el("tdSeasonal"), s=ss[0], e=s ? prE(s.entry) : null;
+    row.setAttribute("data-has", e ? "1" : "");
+    if(e){ el("tdSeasonalTitle").textContent=e.title; el("tdSeasonalSub").textContent=s.title+" · "+(e.status==="included" ? "in the prayer book" : "the text opens online"); row.setAttribute("data-pr", e.id); }
+    var box=el("tdShortcuts"); box.innerHTML="";
+    prShortcuts().map(prE).filter(Boolean).forEach(function(x){
+      var b=mk("button","card erow prshort"); b.setAttribute("data-pr", x.id);
+      var ic=prLicon(x.cat==="compline" ? "moon" : "cross"); b.appendChild(ic);
+      var t=mk("span","ltxt",x.title); t.appendChild(mk("small","","Prayer book shortcut")); b.appendChild(t);
+      b.appendChild(mk("span","larr","›"));
+      b.addEventListener("click", function(){ prOpenFromToday(x.id); });
+      box.appendChild(b);
+    });
+    box.setAttribute("data-has", box.childNodes.length ? "1" : "");
+    show(box, box.childNodes.length>0);
+  }
+  ["prayersLink","prayersAltLink","tdMorning","tdEvening","tdSeasonal"].forEach(function(id){
+    el(id).addEventListener("click", function(){
+      var pr=el(id).getAttribute("data-pr"); if(!pr) return;
+      if(/^td/.test(id)) prOpenFromToday(pr); else prOpenEntry(pr);
+    });
+  });
+  // Customise Today: shortcuts to prayers the reader uses often (none until chosen; no counts, streaks or scores)
+  function prCustomise(box){
+    prLoad().then(function(cat){
+      var list=cat.entries.filter(function(e){ return e.shortcut; });
+      box.innerHTML="";
+      if(!list.length) return;
+      var wrap=mk("div","prshortchoices");
+      wrap.appendChild(mk("p","eyebrow","Prayer book shortcuts on Today"));
+      list.forEach(function(e){
+        var row=mk("div","srow"), lab=mk("span","sl",e.title); lab.appendChild(mk("small","",e.sub||""));
+        var sw=mk("button","switch"); sw.setAttribute("role","switch"); sw.setAttribute("aria-label", "Shortcut on Today: "+e.title);
+        sw.setAttribute("data-shortcut", e.id); sw.setAttribute("aria-checked", prShortcuts().indexOf(e.id)>-1 ? "true" : "false"); sw.appendChild(mk("span"));
+        sw.addEventListener("click", function(){
+          var a=prShortcuts().filter(function(x){ return x!==e.id; }), on=sw.getAttribute("aria-checked")!=="true";
+          if(on) a.push(e.id);
+          jset("pref:prShortcuts", a); sw.setAttribute("aria-checked", on ? "true" : "false");
+          renderTodayPrayers(); applyTodayLayoutSafe();
+        });
+        row.appendChild(lab); row.appendChild(sw); wrap.appendChild(row);
+      });
+      box.appendChild(wrap);
+    }).catch(function(){});
+  }
+  // The catalogue is small and part of the app: load it early so Today can show seasonal notes and shortcuts
+  setTimeout(function(){ prLoad().then(function(){ renderTodayPrayers(); applyTodayLayoutSafe(); }).catch(function(){}); }, 0);
+  // ---------- The prayer reader ----------
+  // A quiet full-screen page for one text: serif type, the reader's own size, spacing, margins and light or dark,
+  // headings and rubrics set apart from the words of the prayer, contents, previous and next section, the place
+  // remembered, and the screen kept awake if asked. Nothing scrolls by itself.
+  var RD_SIZES=[90,100,112,125,140,160], RD_LEADS={compact:1.45, normal:1.7, relaxed:1.95}, RD_MARGINS={narrow:12, normal:22, wide:40};
+  var RD = { open:false, entry:null, doc:null, plain:false, wake:null, saveT:null, cur:0, lastK:"" };
+  var HYMN_LABEL = { troparion:"Troparion", kontakion:"Kontakion", ikos:"Ikos", irmos:"Irmos", theotokion:"Theotokion", sessional:"Sessional hymn" };
+  function rdPrefs(){
+    var p=jget("pref:prReader", {}); if(!p || typeof p!=="object") p={};
+    return {
+      size: (typeof p.size==="number" && p.size>=0 && p.size<RD_SIZES.length) ? Math.floor(p.size) : 2,
+      lead: RD_LEADS[p.lead] ? p.lead : "normal",
+      margin: RD_MARGINS[p.margin] ? p.margin : "normal",
+      theme: (p.theme==="light" || p.theme==="dark") ? p.theme : "app",
+      awake: p.awake===true
+    };
+  }
+  function rdSetPref(k, v){ var p=rdPrefs(); p[k]=v; jset("pref:prReader", p); rdApply(); }
+  function rdApply(){
+    var p=rdPrefs(), box=el("prReader");
+    box.style.setProperty("--prs", String(RD_SIZES[p.size]/100));
+    box.style.setProperty("--prlh", String(RD_LEADS[p.lead]));
+    box.style.setProperty("--prpad", RD_MARGINS[p.margin]+"px");
+    if(p.theme==="app") box.removeAttribute("data-prtheme"); else box.setAttribute("data-prtheme", p.theme);
+    el("prSizeLbl").textContent = RD_SIZES[p.size]+"%";
+    each("#prLeadSeg button", function(b){ b.classList.toggle("active", b.getAttribute("data-lead")===p.lead); });
+    each("#prMarginSeg button", function(b){ b.classList.toggle("active", b.getAttribute("data-margin")===p.margin); });
+    each("#prThemeSeg button", function(b){ b.classList.toggle("active", b.getAttribute("data-prtheme")===p.theme); });
+    var canWake = ("wakeLock" in navigator);
+    el("prAwakeSw").setAttribute("aria-checked", p.awake && canWake ? "true" : "false");
+    el("prAwakeSw").disabled = !canWake;
+    el("prAwakeLbl").textContent = canWake ? "While a prayer is open, the screen stays on." : "This browser cannot keep the screen on.";
+    if(RD.open) rdWake(p.awake);
+    var fsOK = !!(document.fullscreenEnabled && box.requestFullscreen);
+    show(el("prFsRow"), fsOK);
+    el("prFsBtn").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen";
+  }
+  function rdWake(on){
+    if(!("wakeLock" in navigator)) return;
+    if(on && !RD.wake && document.visibilityState==="visible"){
+      RD.wake = "asking";
+      navigator.wakeLock.request("screen").then(function(lock){
+        if(!RD.open || !rdPrefs().awake){ lock.release().catch(function(){}); RD.wake=null; return; }
+        RD.wake=lock; lock.addEventListener("release", function(){ if(RD.wake===lock) RD.wake=null; });
+      }).catch(function(){ RD.wake=null; });
+    } else if(!on && RD.wake && RD.wake!=="asking"){
+      try{ RD.wake.release(); }catch(e){}
+      RD.wake=null;
+    }
+  }
+  document.addEventListener("visibilitychange", function(){ if(document.visibilityState==="visible" && RD.open && rdPrefs().awake){ RD.wake=null; rdWake(true); } });
+
+  // ----- rendering a text: the words exactly as in the file; the app adds only labels for its structure -----
+  function rdItem(it){
+    if(it.t==="heading") return mk("h3","prh3",it.x);
+    if(it.t==="commemoration") return rdNames(it.list);
+    var cls = {text:"prp", verse:"prv", title:"prsup", rubric:"prr", refrain:"prref"}[it.t] || (HYMN_LABEL[it.t] ? "prhy" : "prp");
+    var p=mk("p",cls);
+    if(HYMN_LABEL[it.t]) p.appendChild(mk("span","prlab", HYMN_LABEL[it.t]+(it.tone ? " · Tone "+it.tone : "")));
+    if(it.who) p.appendChild(mk("span","prwho", it.who));
+    p.appendChild(document.createTextNode(it.x));
+    return p;
+  }
+  function rdNames(which){
+    var o=cmLists()[which], box=mk("div","prcm");
+    box.appendChild(mk("p","prcmh", which==="living" ? "Your list: the living" : "Your list: the departed"));
+    if(o.length){ var ul=mk("ul","prcmnames"); o.forEach(function(x){ var li=mk("li","",x.name); if(x.note) li.appendChild(mk("small","",x.note)); ul.appendChild(li); }); box.appendChild(ul); }
+    else box.appendChild(mk("p","prr","Your list is empty. Add names in Prayer → Prayers for the Living and the Departed."));
+    return box;
+  }
+  function rdAbout(doc, e){
+    var d=mk("section","prabout"); d.id="prAbout";
+    d.appendChild(mk("h2","prh","About this text"));
+    function line(k, v){ if(!v) return; var p=mk("p","prabl"); p.appendChild(mk("b","",k+": ")); p.appendChild(document.createTextNode(v)); d.appendChild(p); }
+    line("Edition", doc.edition); line("Translator", doc.translator); line("Tradition", doc.tradition); line("Numbering", doc.numbering);
+    if(doc.source){
+      var p=mk("p","prabl"); p.appendChild(mk("b","","Source: "));
+      var a=mk("a","",doc.source.name); a.href=doc.source.url; a.target="_blank"; a.rel="noopener noreferrer"; p.appendChild(a); d.appendChild(p);
+    }
+    if(doc.licence){ line("Licence", doc.licence.statement); line("Attribution", doc.licence.attribution); }
+    if(doc.review){ line("Checked", doc.review.text); line("Clergy review", doc.review.clergy); }
+    (doc.notes||[]).forEach(function(n){ d.appendChild(mk("p","prabl",n)); });
+    if(doc.version) line("Version", doc.version + (e && e.sha256 ? " · file "+e.sha256.slice(0,10) : ""));
+    if(PR.cat) d.appendChild(mk("p","prabl prpastr", PR.cat.pastoral+" "+PR.cat.aid));
+    return d;
+  }
+  function rdRender(doc, e){
+    var box=el("prText"); box.innerHTML="";
+    box.setAttribute("lang", doc.lang||"en");
+    var hd=mk("header","prhead"); hd.appendChild(mk("h1","prt",doc.title));
+    if(doc.subtitle && !RD.plain) hd.appendChild(mk("p","prsub",doc.subtitle));
+    box.appendChild(hd);
+    var single = doc.sections.length===1 && doc.sections[0].title===doc.title;
+    doc.sections.forEach(function(s, si){
+      var sec=mk("section","prsec k-"+s.kind); sec.id="prs-"+si; sec.setAttribute("data-s", String(si));
+      if(!single) sec.appendChild(mk("h2","prh", s.title));
+      s.items.forEach(function(it, ii){ var n=rdItem(it); n.setAttribute("data-k", si+"."+ii); sec.appendChild(n); });
+      box.appendChild(sec);
+    });
+    box.appendChild(mk("p","prend","✣"));
+    if(!RD.plain) box.appendChild(rdAbout(doc, e));
+    var many = doc.sections.length>1;
+    show(el("prFoot"), many);
+    show(el("prTocBtn"), many || !RD.plain);
+  }
+  function rdSections(){ return Array.prototype.slice.call(el("prText").querySelectorAll(".prsec")); }
+  function rdBarH(){ var b=el("prBar"); return el("prReader").classList.contains("calm") ? 0 : b.getBoundingClientRect().height; }
+  function rdWhere(){
+    var sc=el("prReader"), top=sc.scrollTop + rdBarH() + 4, items=el("prText").querySelectorAll("[data-k]"), k="", si=0;
+    for(var i=0;i<items.length;i++){
+      if(items[i].offsetTop + items[i].offsetHeight > top){ k=items[i].getAttribute("data-k"); break; }
+    }
+    if(!k && items.length) k=items[items.length-1].getAttribute("data-k");
+    si = k ? parseInt(k.split(".")[0],10) : 0;
+    // At the very end, a short last section cannot reach the top of the screen: it counts as the current one
+    // once it is in view
+    if(sc.scrollTop>0 && sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 2){
+      rdSections().forEach(function(sec, i){ if(sec.offsetTop < sc.scrollTop + sc.clientHeight - 40) si=Math.max(si, i); });
+    }
+    return {k:k, s:si};
+  }
+  function rdPaint(){
+    if(!RD.doc) return;
+    var w=rdWhere(), n=RD.doc.sections.length;
+    RD.cur=w.s;
+    el("prRWhere").textContent = n>1 ? RD.doc.sections[w.s].title+" · "+(w.s+1)+" of "+n : (RD.doc.subtitle||"");
+    el("prPrev").disabled = (w.s===0 && el("prReader").scrollTop<4);
+    el("prNext").disabled = (w.s>=n-1);
+    if(!RD.plain && RD.entry && w.k && w.k!==RD.lastK){
+      RD.lastK=w.k; clearTimeout(RD.saveT);
+      var id=RD.entry.id, k=w.k;
+      RD.saveT=setTimeout(function(){ prSetPos(id, k); }, 300);
+    }
+  }
+  el("prReader").addEventListener("scroll", function(){ if(!RD.paintQ){ RD.paintQ=true; requestAnimationFrame(function(){ RD.paintQ=false; rdPaint(); }); } }, {passive:true});
+  function rdGoSection(i){
+    var secs=rdSections(); if(!secs.length) return;
+    i=Math.max(0, Math.min(secs.length-1, i));
+    var sc=el("prReader");
+    sc.scrollTop = i===0 && RD.cur===0 ? 0 : Math.max(0, secs[i].offsetTop - rdBarH() - 6);
+    rdPaint();
+  }
+  el("prPrev").addEventListener("click", function(){
+    var secs=rdSections(), sc=el("prReader"), w=rdWhere();
+    var startOfCur = secs[w.s] ? secs[w.s].offsetTop - rdBarH() - 6 : 0;
+    if(sc.scrollTop > startOfCur + 30) rdGoSection(w.s); else rdGoSection(w.s-1);
+  });
+  el("prNext").addEventListener("click", function(){ rdGoSection(rdWhere().s+1); });
+
+  // ----- opening and closing -----
+  function rdShow(doc, e, opts){
+    opts=opts||{};
+    RD.open=true; RD.doc=doc; RD.entry=e||null; RD.plain=!!opts.plain; RD.lastK="";
+    var box=el("prReader");
+    box.classList.remove("calm");
+    el("prRTitle").textContent = doc.title;
+    show(el("prFavBtn"), !!e && !RD.plain);
+    if(e) rdPaintFav();
+    rdApply(); rdRender(doc, e);
+    box.hidden=false; document.documentElement.classList.add("rdopen");
+    box.scrollTop=0;
+    var pos = (!RD.plain && e) ? prPos(e.id) : null;
+    if(pos){
+      var t=el("prText").querySelector('[data-k="'+pos.k+'"]');
+      if(t){ box.scrollTop = Math.max(0, t.offsetTop - rdBarH() - 8); RD.lastK=pos.k; if(pos.k!=="0.0") toast("Continuing where you left off"); }
+    }
+    rdPaint();
+    if(rdPrefs().awake) rdWake(true);
+    pushLayer(rdClose, "reader");
+    try{ el("prText").focus({preventScroll:true}); }catch(err){}
+  }
+  function rdClose(){
+    if(RD.entry && !RD.plain){ var w=rdWhere(); if(w.k) prSetPos(RD.entry.id, w.k); }
+    clearTimeout(RD.saveT);
+    RD.open=false; rdWake(false);
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){});
+    el("prReader").hidden=true; document.documentElement.classList.remove("rdopen");
+    if(state.tab==="prayer" && !PR.stack.length) prRenderHome();
+  }
+  function openPrayer(e){
+    var box=el("prReader");
+    prLoadText(e).then(function(doc){ rdShow(doc, e); }).catch(function(){
+      toast(navigator.onLine===false ? "“"+e.title+"” is not on this device yet. Save the prayer book in Settings → Offline reading." : "“"+e.title+"” could not be opened. Try again.");
+    });
+    return box;
+  }
+  // The names in a commemoration list, large and plain, for the time of prayer
+  function openNamesReader(which){
+    var o=cmLists()[which];
+    var title = which==="living" ? "For the Living" : "For the Departed";
+    var doc={ title:title, lang:"en", sections:[{ id:"n", title:title, kind:"commemoration",
+      items:o.map(function(x){ return {t:"text", x:x.name + (x.note ? " — "+x.note : "")}; }) }] };
+    rdShow(doc, null, {plain:true});
+  }
+  el("prClose").addEventListener("click", function(){ closeLayer(); });
+  // A tap on the text hides or shows the controls (distraction-free); links and buttons keep working
+  el("prText").addEventListener("click", function(ev){
+    if(ev.target.closest && ev.target.closest("a,button,input,summary")) return;
+    var sel = window.getSelection ? String(window.getSelection()) : "";
+    if(sel) return;
+    el("prReader").classList.toggle("calm");
+  });
+
+  // ----- favourites, contents, reading settings -----
+  function rdPaintFav(){
+    var on=RD.entry && prIsFav(RD.entry.id), b=el("prFavBtn");
+    b.classList.toggle("on", !!on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "Remove from favourite prayers" : "Add to favourite prayers");
+  }
+  el("prFavBtn").addEventListener("click", function(){
+    if(!RD.entry) return;
+    var on=prToggleFav(RD.entry.id); rdPaintFav();
+    toast(on ? "Added to your favourite prayers" : "Removed from your favourites");
+  });
+  el("prTocBtn").addEventListener("click", function(){
+    var body=el("prTocBody"); body.innerHTML="";
+    var w=rdWhere();
+    var top=mk("button","arow first"); top.appendChild(mk("span","","Beginning"));
+    top.addEventListener("click", function(){ closeLayer(); el("prReader").scrollTop=0; rdPaint(); });
+    body.appendChild(top);
+    RD.doc.sections.forEach(function(s, i){
+      var b=mk("button","arow"+(i===w.s ? " cur" : "")); b.appendChild(mk("span","",s.title));
+      if(i===w.s) b.setAttribute("aria-current","true");
+      b.addEventListener("click", function(){ closeLayer(); rdGoSection(i); });
+      body.appendChild(b);
+    });
+    if(!RD.plain){
+      var ab=mk("button","arow"); ab.appendChild(mk("span","","About this text — source, licence, checks"));
+      ab.addEventListener("click", function(){ closeLayer(); var a=el("prAbout"); if(a) el("prReader").scrollTop=Math.max(0,a.offsetTop-rdBarH()-6); rdPaint(); });
+      body.appendChild(ab);
+    }
+    openSheet("prTocSheet");
+  });
+  el("prAaBtn").addEventListener("click", function(){ rdApply(); openSheet("prSetSheet"); });
+  each("#prSizeSeg button", function(b){ b.addEventListener("click", function(){
+    var p=rdPrefs(); rdSetPref("size", Math.max(0, Math.min(RD_SIZES.length-1, p.size + (b.getAttribute("data-sz")==="+" ? 1 : -1))));
+  }); });
+  each("#prLeadSeg button", function(b){ b.addEventListener("click", function(){ rdSetPref("lead", b.getAttribute("data-lead")); }); });
+  each("#prMarginSeg button", function(b){ b.addEventListener("click", function(){ rdSetPref("margin", b.getAttribute("data-margin")); }); });
+  each("#prThemeSeg button", function(b){ b.addEventListener("click", function(){ rdSetPref("theme", b.getAttribute("data-prtheme")); }); });
+  el("prAwakeSw").addEventListener("click", function(){ if(!("wakeLock" in navigator)) return; rdSetPref("awake", !rdPrefs().awake); });
+  el("prFsBtn").addEventListener("click", function(){
+    var box=el("prReader");
+    if(document.fullscreenElement){ if(document.exitFullscreen) document.exitFullscreen().catch(function(){}); }
+    else if(box.requestFullscreen){ box.requestFullscreen().catch(function(){ toast("Full screen is not available here"); }); }
+    setTimeout(rdApply, 300);
+  });
+  document.addEventListener("fullscreenchange", function(){ if(RD.open) rdApply(); });
   // ---------- Settings view ----------
   function renderSettings(){
     paintPrefs(); paintTheme(); applyScale(); renderInstallRow();
     var days=0;
-    try{ for(var i=0;i<localStorage.length;i++){ if(/^day:julian:/.test(localStorage.key(i)||"")) days++; } }catch(e){}
+    (store.keys ? store.keys() : []).forEach(function(k){ if(/^day:julian:/.test(k)) days++; });
     var d=deviceData();
     el("dataLbl").textContent = plural(days,"day")+" of readings · "+countsText(d)+". Kept on this device only.";
     el("reviewQuotesSw").setAttribute("aria-checked", state.reviewQuotes ? "true" : "false");
@@ -3134,7 +4248,7 @@
   var PK = { list:null, state:{}, queue:[], running:null, present:{} };
   function pkgKey(id){ return "pkg:"+CACHE_PREFIX+id; }
   function pkgRecord(id){ var r=jget(pkgKey(id), null); return (r && typeof r==="object") ? r : null; }
-  function pkgCache(p){ return p.cache==="greek" ? GREEK_CACHE : TEXT_CACHE; }
+  function pkgCache(p){ return p.cache==="greek" ? GREEK_CACHE : (p.cache==="prayers" ? PRAYER_CACHE : TEXT_CACHE); }
   function pkgTotal(p){ return p.kind==="days" ? p.days : p.files.length; }
   function fmtBytes(n){ if(n < 1048576) return Math.max(1, Math.round(n/1024))+" KB"; return (n/1048576).toFixed(1).replace(/\.0$/,"")+" MB"; }
   function textsOK(){ return cachesOK() && ("serviceWorker" in navigator); }
@@ -3201,11 +4315,27 @@
   }
 
   // ----- bundled texts -----
-  function storeFile(cache, f){
+  // SHA-256 of a file's bytes, in hex; null where the browser cannot work it out (an insecure page)
+  function sha256hex(buf){
+    try{ if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null); }catch(e){ return Promise.resolve(null); }
+    return crypto.subtle.digest("SHA-256", buf).then(function(h){
+      var a=new Uint8Array(h), out=""; for(var i=0;i<a.length;i++) out+=("0"+a[i].toString(16)).slice(-2); return out;
+    }, function(){ return null; });
+  }
+  function decodeUTF8(buf){ return (typeof TextDecoder!=="undefined") ? new TextDecoder("utf-8").decode(buf) : null; }
+  // Only complete, readable files are kept. Where the package lists each file's checksum (the prayer book), the
+  // file must match it exactly, so a damaged or altered prayer text is never kept.
+  function storeFile(cache, f, want){
     return fetch(f, FRESH).then(function(r){
       if(!r.ok) throw new Error("HTTP "+r.status);
       var copy=r.clone();
-      return r.text().then(function(t){ JSON.parse(t); return cache.put(absURL(f), copy); });   // only complete, readable files are kept
+      return r.arrayBuffer().then(function(buf){
+        return (want ? sha256hex(buf) : Promise.resolve(null)).then(function(h){
+          if(want && h && h!==want) throw new Error("checksum");
+          var t=decodeUTF8(buf); if(t!==null) JSON.parse(t);
+          return cache.put(absURL(f), copy);
+        });
+      });
     });
   }
   function filesPresent(p){
@@ -3225,7 +4355,7 @@
       }) : Promise.resolve(p.files.slice());
       return pick.then(function(todo){
         st.total=todo.length; st.done=0; paintPkgProgress(p);
-        return pool(todo, 6, function(f){ return storeFile(cache, f); }, function(n){ st.done=n; paintPkgProgress(p); });
+        return pool(todo, 6, function(f){ return storeFile(cache, f, p.sha ? p.sha[f] : null); }, function(n){ st.done=n; paintPkgProgress(p); });
       }).then(function(){
         // Check the whole package, file by file, before calling it saved
         return Promise.all(p.files.map(function(f){ return cache.match(absURL(f)).then(function(h){ return h ? 0 : 1; }); }));
@@ -3245,6 +4375,7 @@
       var total=pkgTotal(p);
       if(res.missing===0){
         jset(pkgKey(p.id), p.kind==="days" ? {t:Date.now()} : {v:p.version, t:Date.now(), n:total});
+        if(p.cache==="prayers") prunePrayerCache();
         st.failed=false; st.msg="";
         askPersist();
         toast("Saved on this device: "+(p.kind==="days" ? "the coming 30 days" : p.name+(p.sub ? " ("+p.sub.replace(/ \(.*\)$/,"")+")" : "")));
@@ -3411,6 +4542,9 @@
   // The file format is documented in docs/BACKUP-FORMAT.md. A backup holds only the reader's own records and
   // settings — never saved days, offline texts or anything about the device — and the app never sends it
   // anywhere: the reader chooses where the file goes.
+  // App version 37 adds the prayer book's records to the file — favourite prayers, recently opened, the place in each
+  // prayer, reader settings, Today shortcuts and the commemoration lists — as new fields within format version 1, as
+  // docs/BACKUP-FORMAT.md allows: apps 35 and 36 ignore them, and their own files restore here unchanged.
   var BK_FORMAT = "daily-readings-backup", BK_VERSION = 1;
   var BK_CHOICES = {
     "pref:lang":["en","par","grc"], "pref:greek":["0","1"], "pref:theme":["auto","light","dark"],
@@ -3418,7 +4552,8 @@
   };
   // Every storage key a restore may change (and the undo snapshot keeps)
   var BK_KEYS = ["pref:lang","pref:greek","pref:theme","pref:scale","pref:gkEd","pref:txt","pref:todayHide","pref:reviewQuotes",
-                 "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes"];
+                 "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes",
+                 "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem"];
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   function isInt(n, lo, hi){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n && n>=lo && n<=hi; }
   function okVerse(x){ return !!x && typeof x==="object" && isInt(x.b,40,66) && isInt(x.c,1,ntInfo(x.b)[2]) && isInt(x.v,1,200); }
@@ -3430,6 +4565,61 @@
   }
   function isMap(o){ return !!o && typeof o==="object" && !Array.isArray(o); }
   function plural(n, w){ return n+" "+w+(n===1 ? "" : "s"); }
+  // ----- the prayer book's part of a backup -----
+  function emptyPrayer(){ return {favourites:[], recent:[], positions:{}, reader:null, shortcuts:[]}; }
+  function devicePrayer(){
+    var rp=jget("pref:prReader", null);
+    return { favourites: prFavs(), recent: prRecents(), positions: cleanPositions(prPositions()).out,
+             reader: (rp && typeof rp==="object" && !Array.isArray(rp)) ? cleanReader(rp).out : null, shortcuts: prShortcuts() };
+  }
+  function cleanPositions(m){
+    var out={}, bad=0;
+    if(!isMap(m)) return {out:out, bad:1};
+    Object.keys(m).forEach(function(k){
+      var v=m[k];
+      if(prIdOK(k) && isMap(v) && typeof v.k==="string" && /^\d+\.\d+$/.test(v.k)) out[k]={k:v.k, t:(typeof v.t==="number" && isFinite(v.t)) ? v.t : 0};
+      else bad++;
+    });
+    return {out:out, bad:bad};
+  }
+  function cleanReader(r){
+    var out={}, bad=0;
+    if(!isMap(r)) return {out:null, bad:1};
+    Object.keys(r).forEach(function(k){
+      var v=r[k];
+      if(k==="size" && isInt(v,0,RD_SIZES.length-1)) out.size=v;
+      else if(k==="lead" && RD_LEADS[v]) out.lead=v;
+      else if(k==="margin" && RD_MARGINS[v]) out.margin=v;
+      else if(k==="theme" && (v==="app"||v==="light"||v==="dark")) out.theme=v;
+      else if(k==="awake" && typeof v==="boolean") out.awake=v;
+      else bad++;
+    });
+    return {out:out, bad:bad};
+  }
+  function readPrayer(p, out){
+    var bad=0;
+    if(!isMap(p)) return 1;
+    if(p.favourites!=null){ if(Array.isArray(p.favourites)) p.favourites.forEach(function(x){ if(prIdOK(x)){ if(out.favourites.indexOf(x)<0) out.favourites.push(x); } else bad++; }); else bad++; }
+    if(p.recent!=null){ if(Array.isArray(p.recent)) p.recent.slice(0,20).forEach(function(r){ if(isMap(r) && prIdOK(r.id) && typeof r.t==="number" && isFinite(r.t)){ if(!out.recent.some(function(q){ return q.id===r.id; })) out.recent.push({id:r.id, t:r.t}); } else bad++; }); else bad++; }
+    if(p.positions!=null){ var cp=cleanPositions(p.positions); out.positions=cp.out; bad+=cp.bad; }
+    if(p.reader!=null){ var cr=cleanReader(p.reader); out.reader=cr.out; bad+=cr.bad; }
+    if(p.shortcuts!=null){ if(Array.isArray(p.shortcuts)) p.shortcuts.forEach(function(x){ if(prIdOK(x)){ if(out.shortcuts.indexOf(x)<0) out.shortcuts.push(x); } else bad++; }); else bad++; }
+    return bad;
+  }
+  function readCommem(c){
+    var out={living:[], departed:[]}, bad=0;
+    if(!isMap(c)) return {out:out, bad:1};
+    ["living","departed"].forEach(function(k){
+      if(c[k]==null) return;
+      if(!Array.isArray(c[k])){ bad++; return; }
+      c[k].forEach(function(x){
+        if(isMap(x) && typeof x.name==="string" && x.name.trim() && out[k].length<CM_MAX)
+          out[k].push({name:x.name.trim().slice(0,CM_NAME), note:(typeof x.note==="string" ? x.note.trim().slice(0,CM_NOTE) : "")});
+        else bad++;
+      });
+    });
+    return {out:out, bad:bad};
+  }
 
   // What is on this device now, in the backup's shape
   function deviceData(){
@@ -3441,13 +4631,16 @@
       settings: settings,
       reader: okVerse(rp) ? {b:rp.b, c:rp.c, v:rp.v||1} : null,
       bookmarks: savedList("user:bookmarks"), highlights: savedList("user:highlights"),
-      fastlog: isMap(fl) ? fl : {}, fastnotes: isMap(fn) ? fn : {}, savedSayings: Array.isArray(fq) ? fq : []
+      fastlog: isMap(fl) ? fl : {}, fastnotes: isMap(fn) ? fn : {}, savedSayings: Array.isArray(fq) ? fq : [],
+      prayer: devicePrayer(), commemorations: cmLists()
     };
   }
+  function namesIn(d){ return d.commemorations ? d.commemorations.living.length + d.commemorations.departed.length : 0; }
   function countsText(d){
     var parts=[plural(d.bookmarks.length,"bookmark"), plural(d.highlights.length,"highlight"),
                plural(Object.keys(d.fastlog).length,"fasting note"), plural(Object.keys(d.fastnotes).length,"written note"),
-               plural(d.savedSayings.length,"saved saying")];
+               plural(d.savedSayings.length,"saved saying"), plural((d.prayer||emptyPrayer()).favourites.length,"favourite prayer"),
+               plural(namesIn(d),"name")+" in the commemoration lists"];
     return parts.join(" · ");
   }
 
@@ -3457,7 +4650,8 @@
     if(typeof obj.version!=="number" || obj.version<1) return {error:"This backup file is damaged: it has no version number."};
     if(obj.version>BK_VERSION) return {error:"This backup was made by a newer version of Daily Readings. Update the app, then try again."};
     var d=obj.data; if(!isMap(d)) return {error:"This backup file is damaged: it holds no data."};
-    var out={settings:{}, reader:null, bookmarks:[], highlights:[], fastlog:{}, fastnotes:{}, savedSayings:[]}, bad=0;
+    var out={settings:{}, reader:null, bookmarks:[], highlights:[], fastlog:{}, fastnotes:{}, savedSayings:[],
+             prayer:emptyPrayer(), commemorations:{living:[], departed:[]}}, bad=0;
     if(d.settings!=null){
       if(isMap(d.settings)) Object.keys(d.settings).forEach(function(k){
         var v=d.settings[k];
@@ -3494,6 +4688,8 @@
         if(typeof x==="string" && /^q\d{3,4}$/.test(x)){ if(out.savedSayings.indexOf(x)<0) out.savedSayings.push(x); } else bad++;
       }); else bad++;
     }
+    if(d.prayer!=null) bad+=readPrayer(d.prayer, out.prayer);
+    if(d.commemorations!=null){ var rc=readCommem(d.commemorations); out.commemorations=rc.out; bad+=rc.bad; }
     var made = (typeof obj.created==="string" && !isNaN(Date.parse(obj.created))) ? new Date(obj.created) : null;
     return {data:out, bad:bad, created:made, app:(typeof obj.app==="string" ? obj.app.slice(0,12) : "")};
   }
@@ -3506,9 +4702,17 @@
     if(d.reader) jset("reader:pos", d.reader); else store.removeItem("reader:pos");
     jset("user:bookmarks", d.bookmarks); jset("user:highlights", d.highlights);
     jset("user:fastlog", d.fastlog); jset("user:fastnotes", d.fastnotes); jset("user:favQuotes", d.savedSayings);
+    var p=d.prayer||emptyPrayer();
+    jset("user:prFav", p.favourites); jset("user:prRecent", p.recent); jset("reader:prPos", p.positions);
+    if(p.reader) jset("pref:prReader", p.reader); else store.removeItem("pref:prReader");
+    jset("pref:prShortcuts", p.shortcuts);
+    jset("user:commem", d.commemorations || {living:[], departed:[]});
   }
   // Merge: the backup fills in what this device lacks. Where both hold something for the same verse or day,
-  // this device's entry is kept. Settings and reading position on this device stay as they are.
+  // this device's entry is kept. Settings and reading position on this device stay as they are. Prayer book:
+  // favourites are joined; places in prayers and recently opened are filled in where this device has none;
+  // reader settings and shortcuts stay as they are here; names in the backup's commemoration lists that are
+  // not already in this device's lists are added at the end, in the backup's order.
   function mergeData(dev, bk){
     function verses(a, b){
       var seen={}, out=[];
@@ -3520,8 +4724,26 @@
       settings: dev.settings, reader: dev.reader || bk.reader,
       bookmarks: verses(dev.bookmarks, bk.bookmarks), highlights: verses(dev.highlights, bk.highlights),
       fastlog: fill(dev.fastlog, bk.fastlog), fastnotes: fill(dev.fastnotes, bk.fastnotes),
-      savedSayings: dev.savedSayings.concat(bk.savedSayings.filter(function(x){ return dev.savedSayings.indexOf(x)<0; }))
+      savedSayings: dev.savedSayings.concat(bk.savedSayings.filter(function(x){ return dev.savedSayings.indexOf(x)<0; })),
+      prayer: mergePrayer(dev.prayer||emptyPrayer(), bk.prayer||emptyPrayer()),
+      commemorations: mergeCommem(dev.commemorations||{living:[],departed:[]}, bk.commemorations||{living:[],departed:[]})
     };
+  }
+  function mergePrayer(a, b){
+    var pos={}; Object.keys(b.positions).forEach(function(k){ pos[k]=b.positions[k]; }); Object.keys(a.positions).forEach(function(k){ pos[k]=a.positions[k]; });
+    var rec=a.recent.slice(); b.recent.forEach(function(r){ if(!rec.some(function(q){ return q.id===r.id; })) rec.push(r); });
+    rec.sort(function(x,y){ return y.t-x.t; });
+    return { favourites: a.favourites.concat(b.favourites.filter(function(x){ return a.favourites.indexOf(x)<0; })),
+             recent: rec.slice(0,8), positions: pos, reader: a.reader, shortcuts: a.shortcuts };
+  }
+  function mergeCommem(a, b){
+    var out={};
+    ["living","departed"].forEach(function(k){
+      var key=function(x){ return x.name.toLowerCase()+"\u0000"+(x.note||"").toLowerCase(); }, seen={};
+      out[k]=a[k].slice(); out[k].forEach(function(x){ seen[key(x)]=1; });
+      b[k].forEach(function(x){ if(!seen[key(x)] && out[k].length<CM_MAX){ seen[key(x)]=1; out[k].push(x); } });
+    });
+    return out;
   }
   // Before any restore, what was here is kept so the restore can be undone
   function snapshot(){
@@ -3529,7 +4751,7 @@
     jset("backup:undo", {t:Date.now(), items:items});
   }
   function reloadWith(msg){
-    try{ sessionStorage.setItem("dr:toast", msg); }catch(e){}
+    sessSet("dr:toast", msg);
     setTimeout(function(){ location.reload(); }, 300);
   }
   function undoRestore(){
@@ -3544,7 +4766,8 @@
   function backupText(){
     return JSON.stringify({
       format: BK_FORMAT, version: BK_VERSION, created: new Date().toISOString(), app: APP_VERSION,
-      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, saved sayings, reading position and settings. "+
+      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, saved sayings, favourite prayers, "+
+             "the names in the commemoration lists, reading places and settings. "+
              "Restore it in Settings → Backup and restore. The format is described in docs/BACKUP-FORMAT.md in the app's source.",
       data: deviceData()
     }, null, 1);
@@ -3570,7 +4793,9 @@
     var body=el("backupBody"); body.innerHTML="";
     var d=deviceData();
     body.appendChild(mk("p","bkcount", countsText(d)+" · your reading position and settings"));
-    body.appendChild(mk("p","warn","This file holds your private fasting notes, bookmarks and highlights. Anyone who has the file can read them. "+
+    var nm=namesIn(d);
+    body.appendChild(mk("p","warn","This file holds your private fasting notes, bookmarks and highlights"+
+      (nm ? ", and the "+plural(nm,"name")+" in your commemoration lists" : "")+". Anyone who has the file can read them. "+
       "Daily Readings does not send it anywhere — you choose where it goes."));
     var dl=mk("button","btn","Download the file"); dl.id="bkDownload";
     dl.addEventListener("click", downloadBackup); body.appendChild(dl);
@@ -3608,9 +4833,9 @@
       });
       opts.appendChild(b);
     }
-    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes and saved sayings to what is here. "+
-      "Where both hold something for the same verse or day, this device’s is kept. Settings here stay as they are.");
-    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, reading position and settings. "+
+    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes, saved sayings, favourite prayers "+
+      "and commemoration names to what is here. Where both hold something for the same verse or day, this device’s is kept. Settings here stay as they are.");
+    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, commemoration lists, reading places and settings. "+
       "Anything here that is not in the backup is removed.");
     body.appendChild(opts);
     var go=mk("button","btn","Restore"); go.id="bkRestoreGo"; body.appendChild(go);
@@ -3659,7 +4884,7 @@
       new Date(u.t).toLocaleDateString("en-AU",{day:"numeric",month:"long"})+" at "+new Date(u.t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})+".";
   }
   function bootToast(){
-    try{ var m=sessionStorage.getItem("dr:toast"); if(m){ sessionStorage.removeItem("dr:toast"); setTimeout(function(){ toast(m); }, 500); } }catch(e){}
+    var m=sessGet("dr:toast"); if(m){ sessDel("dr:toast"); setTimeout(function(){ toast(m); }, 500); }
   }
   // ---------- data ----------
   function readCache(cal,d){
@@ -3690,12 +4915,13 @@
   // If a stored file cannot be read (cut off mid-download, say), it is removed from the offline store and fetched
   // afresh; the fresh copy is stored again only once it has been read successfully.
   var APP_CACHE = CACHE_PREFIX + "v" + APP_VERSION + "-" + APP_BUILD;
-  var GREEK_CACHE = CACHE_PREFIX + "greek-1", TEXT_CACHE = CACHE_PREFIX + "texts-1";
+  var GREEK_CACHE = CACHE_PREFIX + "greek-1", TEXT_CACHE = CACHE_PREFIX + "texts-1", PRAYER_CACHE = CACHE_PREFIX + "prayers-1";
   function cachesOK(){ try{ return typeof caches!=="undefined" && !!caches.open; }catch(e){ return false; } }
   function absURL(rel){ return new URL(rel, location.href).href; }
   function cacheNameFor(rel){
     if(/^greek\//.test(rel)) return GREEK_CACHE;
     if(/^(kjv|greek-pt)\//.test(rel)) return TEXT_CACHE;
+    if(/^prayers\/texts\//.test(rel)) return PRAYER_CACHE;
     return APP_CACHE;
   }
   function dropCached(rel){
@@ -3797,12 +5023,12 @@
 
   // ---------- Housekeeping: saved days are working copies, kept from two weeks back to six weeks ahead ----------
   // (localStorage is small; v34 never cleared old days). Personal records (user:*) are never touched here.
-  // NKJV chapters saved by version 34 are cleared while the NKJV is paused — but not by the review copy, which
-  // shares this storage with the live app.
+  // NKJV chapters saved by version 34 are cleared while the NKJV is paused — by the live app only. Only this copy's
+  // own keys are looked at (store.keys): the review copy never sees the live app's, and the live app skips the review
+  // copy's.
   function pruneSaved(){
     var t=startOfToday(), lo=new Date(t.getFullYear(), t.getMonth(), t.getDate()-14), hi=new Date(t.getFullYear(), t.getMonth(), t.getDate()+45);
-    var drop=[], keys=[];
-    try{ for(var i=0;i<localStorage.length;i++) keys.push(localStorage.key(i)||""); }catch(e){}
+    var drop=[], keys=store.keys ? store.keys() : [];
     keys.forEach(function(k){
       var m=/^day:\w+:(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k);
       if(m){ var d=new Date(+m[1], +m[2]-1, +m[3]); if(d<lo || d>hi) drop.push(k); }
@@ -3976,6 +5202,10 @@
   window.__pkg = PK;
   window.__backupText = backupText;
   window.__quoteForDay = quoteForDay;
+  window.__prShowDoc = function(doc){ rdShow(doc, null, {}); };   // the prayer reader, for a test document
+  window.__prSeasonsOn = prSeasonsOn;
+  window.__prOpenEntry = prOpenEntry;
+  window.__PR = PR;
   maybeInstallBanner();
   load();              // first load (Old Calendar)
   syncTodayBtn();

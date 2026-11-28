@@ -1,6 +1,9 @@
-# ROCOR alignment — what the app follows, and why (version 36)
+# ROCOR alignment — what the app follows, and why (version 36; unchanged in version 37)
 
 The full discrepancy report (sources, every difference found, open questions) was delivered with version 36.
+Version 37 (the prayer book) changes none of these rules. The day's readings and saints still come from
+orthocal.info, whose Slavic data follows the OCA's calendar: that dependency remains, corrected only where listed
+below.
 This file is the maintainer's summary. Rules live in `src/js/20-engines.js` (fasting, colours, seasons) and
 `src/js/40-day-links.js` (ROCOR feasts and corrections to the day's data).
 

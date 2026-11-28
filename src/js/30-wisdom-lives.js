@@ -141,14 +141,5 @@
     return ((Math.floor(diff/7)-1)%8)+1;
   }
 
-  // ---------- Daily prayers (Holy Myrrh-bearers): the prayers for this time of day come first ----------
-  function renderPrayersLink(){
-    var evening = new Date().getHours() >= 16, base="https://www.myrrh-bearers.org/";
-    el("prayersTitle").textContent = evening ? "Prayers Before Sleep" : "Morning Prayers";
-    el("prayersLink").setAttribute("href", base + (evening ? "evening.htm" : "morning.htm"));
-    el("prayersLink").querySelector("use").setAttribute("href", evening ? "#i-moon" : "#i-candle");
-    el("prayersAltTitle").textContent = evening ? "Morning Prayers" : "Prayers Before Sleep";
-    el("prayersAltLink").setAttribute("href", base + (evening ? "morning.htm" : "evening.htm"));
-    el("prayersAltLink").querySelector("use").setAttribute("href", evening ? "#i-candle" : "#i-moon");
-  }
+  // (The daily prayers for this time of day — the Prayer tab and Today — are in 75-prayer-book.js.)
 

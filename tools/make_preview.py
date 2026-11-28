@@ -4,11 +4,14 @@
     python3 tools/build.py                 (first, so index.html and sw.js are current)
     python3 tools/make_preview.py OUT_DIR
 
-The copy is meant to be served at <site>/daily-readings/preview/. It differs from the live app in five ways:
+The copy is meant to be served at <site>/daily-readings/preview/. It differs from the live app in six ways:
   * a small "Preview" tag in the header, and "(Preview)" in the page title and app name;
   * its own offline storage names ("dr-preview-..."), in the page and in its service worker, so it never deletes
-    or reuses the live app's caches. (Saved data in localStorage is shared: the live app and the preview are on
-    the same website. The preview therefore leaves the live app's working copies alone — see 90-data.js.);
+    or reuses the live app's caches;
+  * its own saved data: every key it keeps in the website's shared localStorage starts "dr-preview:", so the
+    preview and the live app never read, change or clear each other's settings, records or commemoration lists.
+    The first time it opens, the preview copies the live app's settings, records and saved days into its own
+    keys (see 00-core.js), so it can be tried with real data; after that the two are independent;
   * a short script that restores the live app's offline page. Phones whose live app predates version 34 send
     their first visit to /preview/ through the live service worker, which keeps a copy of whatever page it
     fetched as the live app's offline page. The script puts the real live page back a few seconds later;
@@ -35,6 +38,7 @@ html = sub_once(html, '<p class="s">Your daily spiritual companion.</p>\n    </d
                 '<p class="s">Your daily spiritual companion.</p>\n    </div><span class="preview" title="Development version for review">Preview</span>',
                 "header subtitle")
 html = sub_once(html, 'var CACHE_PREFIX = "orthodox-readings-";', 'var CACHE_PREFIX = "dr-preview-";', "page cache prefix")
+html = sub_once(html, 'var STORE_NS = "";', 'var STORE_NS = "dr-preview:";', "page storage prefix")
 REPAIR = r'''<script>
 /* Preview copy only. A live app older than version 34 (scope /daily-readings/) answers the very first visit to
    this page and keeps a copy of it as the live app's offline page. Put the live page back in its cache. */
@@ -78,6 +82,6 @@ open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8").write(jso
 
 for f in ("fathers.json", "packages.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png"):
     shutil.copy(os.path.join(REPO, f), out)
-for d in ("greek", "greek-pt", "kjv", "fonts", "data"):
+for d in ("greek", "greek-pt", "kjv", "fonts", "data", "prayers"):
     shutil.copytree(os.path.join(REPO, d), os.path.join(out, d))
 print("preview copy written to", os.path.abspath(out))

@@ -27,12 +27,13 @@
   // If a stored file cannot be read (cut off mid-download, say), it is removed from the offline store and fetched
   // afresh; the fresh copy is stored again only once it has been read successfully.
   var APP_CACHE = CACHE_PREFIX + "v" + APP_VERSION + "-" + APP_BUILD;
-  var GREEK_CACHE = CACHE_PREFIX + "greek-1", TEXT_CACHE = CACHE_PREFIX + "texts-1";
+  var GREEK_CACHE = CACHE_PREFIX + "greek-1", TEXT_CACHE = CACHE_PREFIX + "texts-1", PRAYER_CACHE = CACHE_PREFIX + "prayers-1";
   function cachesOK(){ try{ return typeof caches!=="undefined" && !!caches.open; }catch(e){ return false; } }
   function absURL(rel){ return new URL(rel, location.href).href; }
   function cacheNameFor(rel){
     if(/^greek\//.test(rel)) return GREEK_CACHE;
     if(/^(kjv|greek-pt)\//.test(rel)) return TEXT_CACHE;
+    if(/^prayers\/texts\//.test(rel)) return PRAYER_CACHE;
     return APP_CACHE;
   }
   function dropCached(rel){
@@ -134,12 +135,12 @@
 
   // ---------- Housekeeping: saved days are working copies, kept from two weeks back to six weeks ahead ----------
   // (localStorage is small; v34 never cleared old days). Personal records (user:*) are never touched here.
-  // NKJV chapters saved by version 34 are cleared while the NKJV is paused — but not by the review copy, which
-  // shares this storage with the live app.
+  // NKJV chapters saved by version 34 are cleared while the NKJV is paused — by the live app only. Only this copy's
+  // own keys are looked at (store.keys): the review copy never sees the live app's, and the live app skips the review
+  // copy's.
   function pruneSaved(){
     var t=startOfToday(), lo=new Date(t.getFullYear(), t.getMonth(), t.getDate()-14), hi=new Date(t.getFullYear(), t.getMonth(), t.getDate()+45);
-    var drop=[], keys=[];
-    try{ for(var i=0;i<localStorage.length;i++) keys.push(localStorage.key(i)||""); }catch(e){}
+    var drop=[], keys=store.keys ? store.keys() : [];
     keys.forEach(function(k){
       var m=/^day:\w+:(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(k);
       if(m){ var d=new Date(+m[1], +m[2]-1, +m[3]); if(d<lo || d>hi) drop.push(k); }

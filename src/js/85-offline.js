@@ -11,7 +11,7 @@
   var PK = { list:null, state:{}, queue:[], running:null, present:{} };
   function pkgKey(id){ return "pkg:"+CACHE_PREFIX+id; }
   function pkgRecord(id){ var r=jget(pkgKey(id), null); return (r && typeof r==="object") ? r : null; }
-  function pkgCache(p){ return p.cache==="greek" ? GREEK_CACHE : TEXT_CACHE; }
+  function pkgCache(p){ return p.cache==="greek" ? GREEK_CACHE : (p.cache==="prayers" ? PRAYER_CACHE : TEXT_CACHE); }
   function pkgTotal(p){ return p.kind==="days" ? p.days : p.files.length; }
   function fmtBytes(n){ if(n < 1048576) return Math.max(1, Math.round(n/1024))+" KB"; return (n/1048576).toFixed(1).replace(/\.0$/,"")+" MB"; }
   function textsOK(){ return cachesOK() && ("serviceWorker" in navigator); }
@@ -78,11 +78,27 @@
   }
 
   // ----- bundled texts -----
-  function storeFile(cache, f){
+  // SHA-256 of a file's bytes, in hex; null where the browser cannot work it out (an insecure page)
+  function sha256hex(buf){
+    try{ if(!(window.crypto && crypto.subtle && crypto.subtle.digest)) return Promise.resolve(null); }catch(e){ return Promise.resolve(null); }
+    return crypto.subtle.digest("SHA-256", buf).then(function(h){
+      var a=new Uint8Array(h), out=""; for(var i=0;i<a.length;i++) out+=("0"+a[i].toString(16)).slice(-2); return out;
+    }, function(){ return null; });
+  }
+  function decodeUTF8(buf){ return (typeof TextDecoder!=="undefined") ? new TextDecoder("utf-8").decode(buf) : null; }
+  // Only complete, readable files are kept. Where the package lists each file's checksum (the prayer book), the
+  // file must match it exactly, so a damaged or altered prayer text is never kept.
+  function storeFile(cache, f, want){
     return fetch(f, FRESH).then(function(r){
       if(!r.ok) throw new Error("HTTP "+r.status);
       var copy=r.clone();
-      return r.text().then(function(t){ JSON.parse(t); return cache.put(absURL(f), copy); });   // only complete, readable files are kept
+      return r.arrayBuffer().then(function(buf){
+        return (want ? sha256hex(buf) : Promise.resolve(null)).then(function(h){
+          if(want && h && h!==want) throw new Error("checksum");
+          var t=decodeUTF8(buf); if(t!==null) JSON.parse(t);
+          return cache.put(absURL(f), copy);
+        });
+      });
     });
   }
   function filesPresent(p){
@@ -102,7 +118,7 @@
       }) : Promise.resolve(p.files.slice());
       return pick.then(function(todo){
         st.total=todo.length; st.done=0; paintPkgProgress(p);
-        return pool(todo, 6, function(f){ return storeFile(cache, f); }, function(n){ st.done=n; paintPkgProgress(p); });
+        return pool(todo, 6, function(f){ return storeFile(cache, f, p.sha ? p.sha[f] : null); }, function(n){ st.done=n; paintPkgProgress(p); });
       }).then(function(){
         // Check the whole package, file by file, before calling it saved
         return Promise.all(p.files.map(function(f){ return cache.match(absURL(f)).then(function(h){ return h ? 0 : 1; }); }));
@@ -122,6 +138,7 @@
       var total=pkgTotal(p);
       if(res.missing===0){
         jset(pkgKey(p.id), p.kind==="days" ? {t:Date.now()} : {v:p.version, t:Date.now(), n:total});
+        if(p.cache==="prayers") prunePrayerCache();
         st.failed=false; st.msg="";
         askPersist();
         toast("Saved on this device: "+(p.kind==="days" ? "the coming 30 days" : p.name+(p.sub ? " ("+p.sub.replace(/ \(.*\)$/,"")+")" : "")));

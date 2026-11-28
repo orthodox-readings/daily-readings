@@ -2,7 +2,7 @@
   function renderSettings(){
     paintPrefs(); paintTheme(); applyScale(); renderInstallRow();
     var days=0;
-    try{ for(var i=0;i<localStorage.length;i++){ if(/^day:julian:/.test(localStorage.key(i)||"")) days++; } }catch(e){}
+    (store.keys ? store.keys() : []).forEach(function(k){ if(/^day:julian:/.test(k)) days++; });
     var d=deviceData();
     el("dataLbl").textContent = plural(days,"day")+" of readings · "+countsText(d)+". Kept on this device only.";
     el("reviewQuotesSw").setAttribute("aria-checked", state.reviewQuotes ? "true" : "false");

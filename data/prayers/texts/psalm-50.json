@@ -1,0 +1,148 @@
+{
+ "format": "daily-readings-prayer",
+ "schema": 1,
+ "id": "psalm-50",
+ "lang": "en",
+ "version": "2026-11-28",
+ "title": "Psalm 50",
+ "subtitle": "Have mercy upon me, O God",
+ "category": "daily",
+ "tradition": "Holy Scripture: the Psalter of the Septuagint, the Old Testament of the Orthodox Church. Psalm 50 is read in the Morning Prayers, in Small Compline and in the Order of Preparation for Holy Communion.",
+ "numbering": "Septuagint numbering (Psalm 51 in the Hebrew Bible and the King James Version)",
+ "edition": "The Septuagint Version of the Old Testament, translated by Sir Lancelot Charles Lee Brenton (1851)",
+ "translator": "Sir Lancelot Charles Lee Brenton",
+ "source": {
+  "name": "eBible.org — Brenton English Septuagint (eng-Brenton), source files dated 4 November 2026",
+  "url": "https://ebible.org/eng-Brenton/PSA050.htm",
+  "about": "https://ebible.org/study/content/texts/eng-Brenton/about.html"
+ },
+ "licence": {
+  "status": "public-domain",
+  "statement": "Public domain. eBible.org: “Published in 1851, and now in the Public Domain.”",
+  "redistribution": "Free to copy, print and share.",
+  "attribution": "Brenton’s English Septuagint (1851), public domain; text as in the eBible.org edition."
+ },
+ "review": {
+  "status": "text-checked",
+  "text": "Compared word for word with a second digital copy of Brenton (the Ponomar project), 28 November 2026. They differ in two places, which were then looked up in three more copies (Bible Hub, StudyLight, Blue Letter Bible); those copies are divided too: the title (“gone in to Bersabee” or “gone to Bersabee”) and verse 13 (“thy Holy Spirit” or “thy holy Spirit”). The app follows eBible.org. Not yet checked against a printed copy of the 1851 edition.",
+  "clergy": "Not needed for the words of Scripture. Whether to use Brenton’s translation until the Jordanville wording can be used is a question for Fr Dionysios."
+ },
+ "notes": [
+  "The Jordanville Prayer Book uses its own translation of this psalm, so the wording here differs from what is read in church.",
+  "Brenton’s footnotes are not shown, and the words he set in italics (words supplied by the translator) are shown in plain type."
+ ],
+ "related": [
+  "morning-prayers",
+  "small-compline",
+  "communion-order"
+ ],
+ "sections": [
+  {
+   "id": "ps50",
+   "title": "Psalm 50",
+   "kind": "psalm",
+   "number": 50,
+   "items": [
+    {
+     "t": "title",
+     "x": "For the end, a Psalm of David, when Nathan the prophet came to him, when he had gone in to Bersabee."
+    },
+    {
+     "t": "verse",
+     "n": 3,
+     "x": "Have mercy upon me, O God, according to thy great mercy; and according to the multitude of thy compassions blot out my transgression."
+    },
+    {
+     "t": "verse",
+     "n": 4,
+     "x": "Wash me thoroughly from mine iniquity, and cleanse me from my sin."
+    },
+    {
+     "t": "verse",
+     "n": 5,
+     "x": "For I am conscious of mine iniquity; and my sin is continually before me."
+    },
+    {
+     "t": "verse",
+     "n": 6,
+     "x": "Against thee only have I sinned, and done evil before thee: that thou mightest be justified in thy sayings, and mightest overcome when thou art judged."
+    },
+    {
+     "t": "verse",
+     "n": 7,
+     "x": "For, behold, I was conceived in iniquities, and in sins did my mother conceive me."
+    },
+    {
+     "t": "verse",
+     "n": 8,
+     "x": "For, behold, thou lovest truth: thou hast manifested to me the secret and hidden things of thy wisdom."
+    },
+    {
+     "t": "verse",
+     "n": 9,
+     "x": "Thou shalt sprinkle me with hyssop, and I shall be purified: thou shalt wash me, and I shall be made whiter than snow."
+    },
+    {
+     "t": "verse",
+     "n": 10,
+     "x": "Thou shalt cause me to hear gladness and joy: the afflicted bones shall rejoice."
+    },
+    {
+     "t": "verse",
+     "n": 11,
+     "x": "Turn away thy face from my sins, and blot out all mine iniquities."
+    },
+    {
+     "t": "verse",
+     "n": 12,
+     "x": "Create in me a clean heart, O God; and renew a right spirit in my inward parts."
+    },
+    {
+     "t": "verse",
+     "n": 13,
+     "x": "Cast me not away from thy presence; and remove not thy Holy Spirit from me."
+    },
+    {
+     "t": "verse",
+     "n": 14,
+     "x": "Restore to me the joy of thy salvation: establish me with thy directing Spirit."
+    },
+    {
+     "t": "verse",
+     "n": 15,
+     "x": "Then will I teach transgressors thy ways; and ungodly men shall turn to thee."
+    },
+    {
+     "t": "verse",
+     "n": 16,
+     "x": "Deliver me from blood-guiltiness, O God, the God of my salvation: and my tongue shall joyfully declare thy righteousness."
+    },
+    {
+     "t": "verse",
+     "n": 17,
+     "x": "O Lord, thou shalt open my lips; and my mouth shall declare thy praise."
+    },
+    {
+     "t": "verse",
+     "n": 18,
+     "x": "For if thou desiredst sacrifice, I would have given it: thou wilt not take pleasure in whole-burnt-offerings."
+    },
+    {
+     "t": "verse",
+     "n": 19,
+     "x": "Sacrifice to God is a broken spirit: a broken and humbled heart God will not despise."
+    },
+    {
+     "t": "verse",
+     "n": 20,
+     "x": "Do good, O Lord, to Sion in thy good pleasure; and let the walls of Jerusalem be built."
+    },
+    {
+     "t": "verse",
+     "n": 21,
+     "x": "Then shalt thou be pleased with a sacrifice of righteousness, offering, and whole-burnt-sacrifices: then shall they offer calves upon thine altar."
+    }
+   ]
+  }
+ ]
+}

@@ -10,19 +10,61 @@
   // ΛΟΓΟΣ (Logos), the separate Greek-learning app: set its published address here to show a link in Settings.
   // Leave it empty until that app is actually available.
   var LOGOS_URL = "";
-  // Storage shim: real localStorage where available, in-memory fallback where it's blocked
-  // (sandboxed previews, some private-browsing modes) so the app always boots.
+  // Saved data. The live app and the review copy (/preview/) are on the same website, so the browser gives them
+  // one shared localStorage. The review copy therefore keeps every key under its own prefix (tools/make_preview.py
+  // sets STORE_NS), and neither ever reads, changes or clears the other's data. The live app uses no prefix and
+  // leaves the review copy's keys alone. Where localStorage is blocked (sandboxed previews, some private-browsing
+  // modes) an in-memory store is used so the app always opens.
+  var STORE_NS = "";
+  var PREVIEW_NS = "dr-preview:";
   var store = (function(){
-    try{ var t="__probe"; localStorage.setItem(t,t); localStorage.removeItem(t); return localStorage; }
-    catch(e){
+    var ls=null;
+    try{ var t="__probe"; localStorage.setItem(t,t); localStorage.removeItem(t); ls=localStorage; }catch(e){}
+    if(!ls){
       var m = {};
       return {
         getItem: function(k){ return Object.prototype.hasOwnProperty.call(m,k) ? m[k] : null; },
         setItem: function(k,v){ m[k] = String(v); },
-        removeItem: function(k){ delete m[k]; }
+        removeItem: function(k){ delete m[k]; },
+        keys: function(){ return Object.keys(m); },
+        shared: false
       };
     }
+    var api = {
+      getItem: function(k){ return ls.getItem(STORE_NS+k); },
+      setItem: function(k,v){ ls.setItem(STORE_NS+k, v); },
+      removeItem: function(k){ ls.removeItem(STORE_NS+k); },
+      keys: function(){                            // this copy's own keys, without its prefix
+        var out=[];
+        try{
+          for(var i=0;i<ls.length;i++){
+            var k=ls.key(i)||"";
+            if(STORE_NS){ if(k.indexOf(STORE_NS)===0) out.push(k.slice(STORE_NS.length)); }
+            else if(k.indexOf(PREVIEW_NS)!==0) out.push(k);
+          }
+        }catch(e){}
+        return out;
+      },
+      shared: true
+    };
+    // The review copy starts with a copy of the live app's settings, records and saved days, so it can be
+    // tried with real data. Only the first time; after that the two never touch each other's keys.
+    if(STORE_NS){
+      try{
+        if(ls.getItem(STORE_NS+"__copied")===null){
+          var live=[];
+          for(var j=0;j<ls.length;j++){ var lk=ls.key(j)||""; if(lk.indexOf(PREVIEW_NS)!==0 && /^(pref|user|reader|day):/.test(lk)) live.push(lk); }
+          live.forEach(function(lk){ var v=ls.getItem(lk); if(v!==null && ls.getItem(STORE_NS+lk)===null) ls.setItem(STORE_NS+lk, v); });
+          ls.setItem(STORE_NS+"__copied", String(Date.now()));
+        }
+      }catch(e){}
+    }
+    return api;
   })();
+  // sessionStorage (used only to carry a message across a reload) is kept apart in the same way
+  function sessGet(k){ try{ return sessionStorage.getItem(STORE_NS+k); }catch(e){ return null; } }
+  function sessSet(k,v){ try{ sessionStorage.setItem(STORE_NS+k, v); }catch(e){} }
+  function sessDel(k){ try{ sessionStorage.removeItem(STORE_NS+k); }catch(e){} }
   function jget(k, def){ try{ var r=store.getItem(k); return r ? JSON.parse(r) : def; }catch(e){ return def; } }
   function jset(k, v){ try{ store.setItem(k, JSON.stringify(v)); }catch(e){} }
 
@@ -35,6 +77,9 @@
   //   reader:pos · user:bookmarks · user:highlights · user:fastlog
   // New in v35: pref:todayHide (Today sections hidden) · pref:reviewQuotes ("1" = include sayings awaiting review)
   //   user:fastnotes (private note per fast day) · user:favQuotes (saved sayings) · pkg:<cache prefix><package>
+  // New in v37 (the prayer book): user:prFav (favourite prayers) · user:prRecent (recently opened) · reader:prPos
+  //   (place in each prayer) · pref:prReader (prayer reader settings) · pref:prShortcuts (prayer shortcuts on Today)
+  //   · user:commem (private commemoration lists — names never leave the device except in a backup file)
   //   All user:*, pref:* and reader:* items go into a backup; day:* and pkg:* are working copies, not personal data.
   function initialLang(){
     var l = store.getItem("pref:lang");
@@ -105,6 +150,12 @@
     if(L.pushed){ expectPop.push(Date.now()); try{ history.back(); }catch(e){ expectPop.pop(); } }
   }
   function closeLayer(){ dropLayer(true); }
+  // Closes every top layer of the given kinds at once (one history step back for all of them)
+  function dropLayers(kinds, run){
+    var n=0;
+    while(layers.length && kinds.indexOf(topKind())>-1){ var L=layers.pop(); if(run) L.close(); if(L.pushed) n++; }
+    if(n){ expectPop.push(Date.now()); try{ history.go(-n); }catch(e){ expectPop.pop(); } }
+  }
   function topKind(){ return layers.length ? layers[layers.length-1].kind : ""; }
   window.addEventListener("popstate", function(){
     var now=Date.now();
@@ -129,7 +180,11 @@
   var TABS=["today","calendar","scripture","prayer","settings"], scrollMem={};
   function showTab(name, fromLayer){
     if(TABS.indexOf(name)<0) return;
-    if(name===state.tab){ window.scrollTo(0,0); return; }
+    if(name===state.tab){
+      if(name==="prayer" && !fromLayer) prHome();      // the Prayer tab, tapped again, returns to the library
+      window.scrollTo(0,0); return;
+    }
+    if(state.tab==="prayer") dropLayers(["prpage","reader"], true);   // leaving the prayer book closes its pages
     scrollMem[state.tab]=window.pageYOffset||0;
     var prev=state.tab; state.tab=name;
     TABS.forEach(function(t){ el("view-"+t).hidden = (t!==name); document.body.classList.toggle("tab-"+t, t===name); });
@@ -140,7 +195,7 @@
     });
     if(name==="calendar"){ syncCalToDay(false); renderCalendar(); }
     if(name==="scripture") ensureReader();
-    if(name==="prayer") renderPrayersLink();
+    if(name==="prayer"){ if(!PR.stack.length) prShowOnly("home"); prRenderHome(); prCheckPresent().then(function(){ if(state.tab==="prayer" && !PR.stack.length) prRenderHome(); }); prunePrayerCache(); }
     if(name==="settings") renderSettings();
     window.scrollTo(0, scrollMem[name]||0);
     if(fromLayer) return;
@@ -149,7 +204,7 @@
   }
   each(".tab", function(b){ b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); }); });
   el("setBtn").addEventListener("click", function(){ showTab("settings"); });
-  el("toPrayer").addEventListener("click", function(){ showTab("prayer"); });
+  el("toPrayer").addEventListener("click", function(){ showTab("prayer"); prOpenCategory("external"); });
 
   // ---------- theme ----------
   function effectiveTheme(){

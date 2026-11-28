@@ -1,5 +1,71 @@
 # Daily Readings — changelog
 
+## Version 37 — the prayer book, Phase 2A (development version, for review; not live)
+
+Built on version 36. Everything in version 36 is kept: the ROCOR calendar alignment, fasting, colours, design,
+offline reading, settings and personal data. The calendar data still comes from orthocal.info, whose Slavic data
+follows the OCA's calendar; the outstanding differences remain documented (docs/ROCOR-ALIGNMENT.md).
+
+### The prayer book (Prayer tab)
+- The Prayer tab is now a **prayer book**: Daily Prayers · Holy Communion · Compline · Canons · Akathists · Prayers
+  for Various Needs · Prayers for the Living and the Departed · Favourites · Saved Wisdom of the Fathers · External
+  Orthodox Resources. It also has search, the prayers for this time of day, "Continue" (the last prayer read, at
+  its place), favourites and recently opened, and marks what is saved on the device.
+- **Only texts whose source and right to copy are established are in the app.** In this version: **Psalm 50**
+  (Brenton's Septuagint, 1851, public domain; checked against other digital copies) and **the Jesus Prayer** (one
+  sentence; wording to confirm for ROCOR). Nothing has been written, paraphrased or translated by the app or by AI.
+- The **complete Morning and Evening Prayers, the Order of Preparation for Holy Communion, the Canons for Holy
+  Communion, the Prayers of Thanksgiving, akathists and the Prayer of St Ephrem** open on the website of the
+  **ROCOR Diocese of Great Britain and Western Europe**, which says its text follows ROCOR practice as in the
+  Jordanville Prayer Book; **Small Compline** and the **Paschal Hours** open from a ROCOR parish (St Nicholas,
+  McKinney, Texas). Each page in the app says why the text is not yet included (its publisher's permission is
+  needed), shows the source's section headings, and opens the parts that are in the app (Psalm 50; your names).
+- **Holy Communion** keeps apart what comes before (the Order of Preparation), a fuller preparation that is not
+  required (the three Canons and an akathist — in the diocese's words, "not an obligation set upon faithful in the
+  parishes", for those "with their spiritual father’s approval") and what comes after (Thanksgiving).
+- The pastoral note on every page: "Personal prayer rules should be undertaken with the guidance and blessing of
+  one's spiritual father."
+
+### The prayer reader
+- A quiet full-screen reader: serif type; text size, line spacing, margins and a light or dark page of its own;
+  headings, rubrics, refrains and hymn labels in burgundy and gold, rubrics in italic so they are never mistaken for
+  the words of prayer; contents; previous and next section; the place remembered; favourites; a tap hides the
+  controls; full screen where the browser allows; "keep the screen on" where the browser allows. Nothing scrolls by
+  itself. "About this text" gives the edition, source, licence and what was checked.
+
+### Commemoration lists
+- Private lists of the living and the departed: add, edit (with an optional note), reorder, remove (after asking),
+  and "Read the names" in large type. Shown in the Morning Prayers at "For the Living" and "For the Departed". The
+  names stay on the phone: the app never sends them anywhere. They leave the phone only in a backup file, and the
+  app says so before it is saved. The page explains that these lists are not the commemoration at the Liturgy.
+
+### Today
+- Morning and Evening Prayers open the prayer book. Seasonal notes from ROCOR sources: in **Bright Week**, the
+  custom of reading the Paschal Hours in their place; on **weekdays of Great Lent**, the Prayer of St Ephrem. The app
+  notes these; it never replaces one prayer with another by itself.
+- Optional **shortcuts** on Today (Customise Today): Small Compline, the Order of Preparation, the Thanksgiving. No
+  counts, streaks, scores or badges.
+
+### Offline, backup and the review copy
+- The prayer book's contents are part of the app and always open offline. Its texts are an offline package
+  ("Prayer book — English") with size, progress, retry and versions; **each file must match its SHA-256 checksum**
+  before it is saved or shown. Text files are named by their checksum, so a corrected text never mixes with an old
+  copy. The version 35 download fixes are kept.
+- Backups now also hold favourite prayers, places in prayers, reader settings, shortcuts and the commemoration
+  lists (new fields in the same file format; backups from versions 35 and 36 restore as before). Merge, Replace and
+  Undo cover them.
+- **The review copy keeps its own saved data.** Every key it stores starts "dr-preview:"; it starts with a copy of
+  the live app's settings and records, then the two never touch each other's data.
+
+### Content architecture
+- Prayers are data, not code: `data/prayers/library.json` and `data/prayers/texts/`, checked by the build
+  (`tools/prayers/catalogue.py`) — a text without a source, licence, review note or with markup is refused. See
+  docs/PRAYER-DATA-FORMAT.md and docs/PRAYER-SOURCES.md (the source and licensing registry, the completeness
+  checklist and the steps to obtain permission). Nine prayer sources added to the registry in Settings.
+
+### Tests
+- The full version 36 suite, updated where the Prayer tab changed, plus a new section 15 for the prayer book.
+
 ## Version 36 — ROCOR alignment (development version, for review; not live)
 
 Built on version 35. Everything in version 35 is kept. The changes follow the ROCOR liturgical alignment brief; every

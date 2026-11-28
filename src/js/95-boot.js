@@ -101,6 +101,10 @@
   window.__pkg = PK;
   window.__backupText = backupText;
   window.__quoteForDay = quoteForDay;
+  window.__prShowDoc = function(doc){ rdShow(doc, null, {}); };   // the prayer reader, for a test document
+  window.__prSeasonsOn = prSeasonsOn;
+  window.__prOpenEntry = prOpenEntry;
+  window.__PR = PR;
   maybeInstallBanner();
   load();              // first load (Old Calendar)
   syncTodayBtn();

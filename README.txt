@@ -1,11 +1,11 @@
-DAILY READINGS  —  v36  (ROCOR, Old Calendar: daily readings, a home-screen web app)
+DAILY READINGS  —  v37  (ROCOR, Old Calendar: daily readings and a prayer book, a home-screen web app)
 =====================================================================================
 
 WHAT THIS IS
 Each day's Orthodox calendar as kept by the Russian Orthodox Church Outside of Russia (ROCOR),
 on the OLD CALENDAR (Julian): the season and the fast, the Epistle and Gospel in full, the
-saints and Lives of the Saints, a saying from the Fathers, and links for prayer and study. A
-New Testament reader (English and Greek) and a fasting calendar sit alongside.
+saints and Lives of the Saints, a saying from the Fathers, and a prayer book. A New Testament
+reader (English and Greek) and a fasting calendar sit alongside.
 The fasting rule (Typikon, as kept in ROCOR), the liturgical colours (ROCOR Liturgical
 Handbook), the season and the ROCOR feasts are worked out on the device. The day's readings
 and saints come live from orthocal.info, whose Slavic data follows the OCA's calendar; the
@@ -17,7 +17,9 @@ THE FIVE TABS
                 colour when the day determines one, next feast and Pascha.
              B. The daily reading: Morning Prayers, the Epistle and Gospel (English,
                 Parallel or Greek; text size), other readings of the day (folded),
-                Saints of the Day with the Lives, troparia and kontakia, Evening Prayers.
+                Saints of the Day with the Lives, troparia and kontakia, Evening Prayers
+                (both open the prayer book; seasonal notes in Bright Week and Great Lent;
+                optional prayer shortcuts).
              C. Wisdom of the Fathers: a sourced saying, its work, share and save (♡).
              D. "Customise Today" hides any of the extra sections.
              ‹ › or swipe to change day.
@@ -27,13 +29,16 @@ THE FIVE TABS
              note). The Fasting card shows the season's progress.
   Scripture  The New Testament by book and chapter: English (KJV), Greek, or both.
              Tap a verse to copy, share, bookmark or highlight it.
-  Prayer     Morning prayers / prayers before sleep, St Theophan, the Prologue of Ohrid,
-             the Holy Trinity calendar (the one Jordanville's website shows), the ROCOR
-             diocesan calendar (Australia and New Zealand), service texts (azbyka.ru), saved
-             sayings, and the parish support details.
+  Prayer     The prayer book: search; the prayers for now; Continue; favourites; ten
+             sections (Daily Prayers, Holy Communion, Compline, Canons, Akathists, Various
+             Needs, the Living and the Departed — private commemoration lists — Favourites,
+             Saved Wisdom of the Fathers, External Orthodox Resources: St Theophan, the
+             Prologue, the Holy Trinity and ROCOR diocesan calendars, azbyka.ru). Texts in
+             the app open in the prayer reader; complete texts not yet licensed open on the
+             ROCOR diocese's or a ROCOR parish's website. Parish support details.
   Settings   Theme, reading size, Customise Today, language, Greek edition, sayings
              awaiting review, OFFLINE READING (the coming 30 days; the New Testament in
-             English and in either Greek edition), BACKUP AND RESTORE, TRADITION AND
+             English and in either Greek edition; the prayer book), BACKUP AND RESTORE, TRADITION AND
              CALENDAR (ROCOR; Traditional Julian), About & sources (with the full source
              and licence registry).
 
@@ -46,7 +51,9 @@ HOW THE APP IS MADE
     src/sw.template.js       the offline service worker
     src/manifest.json        the home-screen manifest
     data/sources.json        the content source registry (Settings → About & sources)
-  Build:   python3 tools/build.py          writes index.html, sw.js, manifest.webmanifest, packages.json
+    data/prayers/            the prayer book: library.json and texts/ (docs/PRAYER-DATA-FORMAT.md)
+  Build:   python3 tools/build.py          writes index.html, sw.js, manifest.webmanifest, packages.json,
+                                           prayers/catalogue.json and prayers/texts/<id>.<hash>.json
   Check:   python3 tools/build.py --check  (fails if the built files are out of date)
   Never edit index.html or sw.js by hand. The version number is VERSION in tools/build.py; the
   build adds a hash of everything shipped, so the offline copy on every phone updates itself.
@@ -59,7 +66,12 @@ OTHER FILES
                           transcription, unaccented), one file per book
   kjv/{book}.json         English NT, King James Version (eBible.org text), one file per book
   fonts/                  Literata (SIL Open Font License) — Latin, Greek and polytonic Greek
+  prayers/                the prayer book as the app reads it (made by the build — never edit)
   docs/BACKUP-FORMAT.md   the backup file format
+  docs/PRAYER-SOURCES.md  the prayer sources and licences, completeness checklist, missing texts,
+                          and the steps to obtain permission
+  docs/PRAYER-DATA-FORMAT.md  how prayers are stored, and how to add one
+  docs/ROCOR-ALIGNMENT.md what the calendar follows for ROCOR, and the open questions
   docs/REMINDERS.md       reminders: what is and is not possible, and the recommendation
   CHANGELOG.md            what changed in each version
   test.js                 automated checks (node test.js; needs Playwright)
@@ -89,9 +101,9 @@ REVIEW COPY (preview)
   python3 tools/build.py && python3 tools/make_preview.py ../preview-build
   Publish the output as a folder called "preview/" on main and gh-pages (leave everything else
   alone). It appears at https://orthodox-readings.github.io/daily-readings/preview/ with its own
-  service worker and cache names, so it never replaces or clears the live app. NOTE: the preview
-  and the live app are on the same website, so they share saved preferences, bookmarks and notes.
-  A restore made in the preview changes them for the live app too — save a backup first.
+  service worker and cache names, so it never replaces or clears the live app. From version 37 it
+  also keeps its own saved data (every key starts "dr-preview:"): it starts with a copy of the live
+  app's settings and records, and after that nothing done in the preview changes the live app.
   Remove the folder when done.
 
 SOURCES AND LICENCES (full registry: data/sources.json, shown in Settings → About & sources)
@@ -103,3 +115,7 @@ SOURCES AND LICENCES (full registry: data/sources.json, shown in Settings → Ab
   NKJV: © 1982 Thomas Nelson — PAUSED (no permission). Not shown, not fetched.
   Sayings of the Fathers: parish selection; each names its work; adapted wording is marked; sayings
   whose source is not confirmed are left out unless the reader turns them on.
+  Prayer book: Psalm 50 from Brenton's Septuagint (1851, public domain); the Jesus Prayer (one
+  sentence, as worded by the OCA). The complete ROCOR texts (Jordanville Prayer Book; ROCOR
+  Diocese of Great Britain; St Nicholas, McKinney) are © their publishers: LINKED, not copied,
+  until permission is granted. Details: docs/PRAYER-SOURCES.md.

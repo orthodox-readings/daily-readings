@@ -2,6 +2,9 @@
   // The file format is documented in docs/BACKUP-FORMAT.md. A backup holds only the reader's own records and
   // settings — never saved days, offline texts or anything about the device — and the app never sends it
   // anywhere: the reader chooses where the file goes.
+  // App version 37 adds the prayer book's records to the file — favourite prayers, recently opened, the place in each
+  // prayer, reader settings, Today shortcuts and the commemoration lists — as new fields within format version 1, as
+  // docs/BACKUP-FORMAT.md allows: apps 35 and 36 ignore them, and their own files restore here unchanged.
   var BK_FORMAT = "daily-readings-backup", BK_VERSION = 1;
   var BK_CHOICES = {
     "pref:lang":["en","par","grc"], "pref:greek":["0","1"], "pref:theme":["auto","light","dark"],
@@ -9,7 +12,8 @@
   };
   // Every storage key a restore may change (and the undo snapshot keeps)
   var BK_KEYS = ["pref:lang","pref:greek","pref:theme","pref:scale","pref:gkEd","pref:txt","pref:todayHide","pref:reviewQuotes",
-                 "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes"];
+                 "reader:pos","user:bookmarks","user:highlights","user:fastlog","user:fastnotes","user:favQuotes",
+                 "user:prFav","user:prRecent","reader:prPos","pref:prReader","pref:prShortcuts","user:commem"];
   var ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
   function isInt(n, lo, hi){ return typeof n==="number" && isFinite(n) && Math.floor(n)===n && n>=lo && n<=hi; }
   function okVerse(x){ return !!x && typeof x==="object" && isInt(x.b,40,66) && isInt(x.c,1,ntInfo(x.b)[2]) && isInt(x.v,1,200); }
@@ -21,6 +25,61 @@
   }
   function isMap(o){ return !!o && typeof o==="object" && !Array.isArray(o); }
   function plural(n, w){ return n+" "+w+(n===1 ? "" : "s"); }
+  // ----- the prayer book's part of a backup -----
+  function emptyPrayer(){ return {favourites:[], recent:[], positions:{}, reader:null, shortcuts:[]}; }
+  function devicePrayer(){
+    var rp=jget("pref:prReader", null);
+    return { favourites: prFavs(), recent: prRecents(), positions: cleanPositions(prPositions()).out,
+             reader: (rp && typeof rp==="object" && !Array.isArray(rp)) ? cleanReader(rp).out : null, shortcuts: prShortcuts() };
+  }
+  function cleanPositions(m){
+    var out={}, bad=0;
+    if(!isMap(m)) return {out:out, bad:1};
+    Object.keys(m).forEach(function(k){
+      var v=m[k];
+      if(prIdOK(k) && isMap(v) && typeof v.k==="string" && /^\d+\.\d+$/.test(v.k)) out[k]={k:v.k, t:(typeof v.t==="number" && isFinite(v.t)) ? v.t : 0};
+      else bad++;
+    });
+    return {out:out, bad:bad};
+  }
+  function cleanReader(r){
+    var out={}, bad=0;
+    if(!isMap(r)) return {out:null, bad:1};
+    Object.keys(r).forEach(function(k){
+      var v=r[k];
+      if(k==="size" && isInt(v,0,RD_SIZES.length-1)) out.size=v;
+      else if(k==="lead" && RD_LEADS[v]) out.lead=v;
+      else if(k==="margin" && RD_MARGINS[v]) out.margin=v;
+      else if(k==="theme" && (v==="app"||v==="light"||v==="dark")) out.theme=v;
+      else if(k==="awake" && typeof v==="boolean") out.awake=v;
+      else bad++;
+    });
+    return {out:out, bad:bad};
+  }
+  function readPrayer(p, out){
+    var bad=0;
+    if(!isMap(p)) return 1;
+    if(p.favourites!=null){ if(Array.isArray(p.favourites)) p.favourites.forEach(function(x){ if(prIdOK(x)){ if(out.favourites.indexOf(x)<0) out.favourites.push(x); } else bad++; }); else bad++; }
+    if(p.recent!=null){ if(Array.isArray(p.recent)) p.recent.slice(0,20).forEach(function(r){ if(isMap(r) && prIdOK(r.id) && typeof r.t==="number" && isFinite(r.t)){ if(!out.recent.some(function(q){ return q.id===r.id; })) out.recent.push({id:r.id, t:r.t}); } else bad++; }); else bad++; }
+    if(p.positions!=null){ var cp=cleanPositions(p.positions); out.positions=cp.out; bad+=cp.bad; }
+    if(p.reader!=null){ var cr=cleanReader(p.reader); out.reader=cr.out; bad+=cr.bad; }
+    if(p.shortcuts!=null){ if(Array.isArray(p.shortcuts)) p.shortcuts.forEach(function(x){ if(prIdOK(x)){ if(out.shortcuts.indexOf(x)<0) out.shortcuts.push(x); } else bad++; }); else bad++; }
+    return bad;
+  }
+  function readCommem(c){
+    var out={living:[], departed:[]}, bad=0;
+    if(!isMap(c)) return {out:out, bad:1};
+    ["living","departed"].forEach(function(k){
+      if(c[k]==null) return;
+      if(!Array.isArray(c[k])){ bad++; return; }
+      c[k].forEach(function(x){
+        if(isMap(x) && typeof x.name==="string" && x.name.trim() && out[k].length<CM_MAX)
+          out[k].push({name:x.name.trim().slice(0,CM_NAME), note:(typeof x.note==="string" ? x.note.trim().slice(0,CM_NOTE) : "")});
+        else bad++;
+      });
+    });
+    return {out:out, bad:bad};
+  }
 
   // What is on this device now, in the backup's shape
   function deviceData(){
@@ -32,13 +91,16 @@
       settings: settings,
       reader: okVerse(rp) ? {b:rp.b, c:rp.c, v:rp.v||1} : null,
       bookmarks: savedList("user:bookmarks"), highlights: savedList("user:highlights"),
-      fastlog: isMap(fl) ? fl : {}, fastnotes: isMap(fn) ? fn : {}, savedSayings: Array.isArray(fq) ? fq : []
+      fastlog: isMap(fl) ? fl : {}, fastnotes: isMap(fn) ? fn : {}, savedSayings: Array.isArray(fq) ? fq : [],
+      prayer: devicePrayer(), commemorations: cmLists()
     };
   }
+  function namesIn(d){ return d.commemorations ? d.commemorations.living.length + d.commemorations.departed.length : 0; }
   function countsText(d){
     var parts=[plural(d.bookmarks.length,"bookmark"), plural(d.highlights.length,"highlight"),
                plural(Object.keys(d.fastlog).length,"fasting note"), plural(Object.keys(d.fastnotes).length,"written note"),
-               plural(d.savedSayings.length,"saved saying")];
+               plural(d.savedSayings.length,"saved saying"), plural((d.prayer||emptyPrayer()).favourites.length,"favourite prayer"),
+               plural(namesIn(d),"name")+" in the commemoration lists"];
     return parts.join(" · ");
   }
 
@@ -48,7 +110,8 @@
     if(typeof obj.version!=="number" || obj.version<1) return {error:"This backup file is damaged: it has no version number."};
     if(obj.version>BK_VERSION) return {error:"This backup was made by a newer version of Daily Readings. Update the app, then try again."};
     var d=obj.data; if(!isMap(d)) return {error:"This backup file is damaged: it holds no data."};
-    var out={settings:{}, reader:null, bookmarks:[], highlights:[], fastlog:{}, fastnotes:{}, savedSayings:[]}, bad=0;
+    var out={settings:{}, reader:null, bookmarks:[], highlights:[], fastlog:{}, fastnotes:{}, savedSayings:[],
+             prayer:emptyPrayer(), commemorations:{living:[], departed:[]}}, bad=0;
     if(d.settings!=null){
       if(isMap(d.settings)) Object.keys(d.settings).forEach(function(k){
         var v=d.settings[k];
@@ -85,6 +148,8 @@
         if(typeof x==="string" && /^q\d{3,4}$/.test(x)){ if(out.savedSayings.indexOf(x)<0) out.savedSayings.push(x); } else bad++;
       }); else bad++;
     }
+    if(d.prayer!=null) bad+=readPrayer(d.prayer, out.prayer);
+    if(d.commemorations!=null){ var rc=readCommem(d.commemorations); out.commemorations=rc.out; bad+=rc.bad; }
     var made = (typeof obj.created==="string" && !isNaN(Date.parse(obj.created))) ? new Date(obj.created) : null;
     return {data:out, bad:bad, created:made, app:(typeof obj.app==="string" ? obj.app.slice(0,12) : "")};
   }
@@ -97,9 +162,17 @@
     if(d.reader) jset("reader:pos", d.reader); else store.removeItem("reader:pos");
     jset("user:bookmarks", d.bookmarks); jset("user:highlights", d.highlights);
     jset("user:fastlog", d.fastlog); jset("user:fastnotes", d.fastnotes); jset("user:favQuotes", d.savedSayings);
+    var p=d.prayer||emptyPrayer();
+    jset("user:prFav", p.favourites); jset("user:prRecent", p.recent); jset("reader:prPos", p.positions);
+    if(p.reader) jset("pref:prReader", p.reader); else store.removeItem("pref:prReader");
+    jset("pref:prShortcuts", p.shortcuts);
+    jset("user:commem", d.commemorations || {living:[], departed:[]});
   }
   // Merge: the backup fills in what this device lacks. Where both hold something for the same verse or day,
-  // this device's entry is kept. Settings and reading position on this device stay as they are.
+  // this device's entry is kept. Settings and reading position on this device stay as they are. Prayer book:
+  // favourites are joined; places in prayers and recently opened are filled in where this device has none;
+  // reader settings and shortcuts stay as they are here; names in the backup's commemoration lists that are
+  // not already in this device's lists are added at the end, in the backup's order.
   function mergeData(dev, bk){
     function verses(a, b){
       var seen={}, out=[];
@@ -111,8 +184,26 @@
       settings: dev.settings, reader: dev.reader || bk.reader,
       bookmarks: verses(dev.bookmarks, bk.bookmarks), highlights: verses(dev.highlights, bk.highlights),
       fastlog: fill(dev.fastlog, bk.fastlog), fastnotes: fill(dev.fastnotes, bk.fastnotes),
-      savedSayings: dev.savedSayings.concat(bk.savedSayings.filter(function(x){ return dev.savedSayings.indexOf(x)<0; }))
+      savedSayings: dev.savedSayings.concat(bk.savedSayings.filter(function(x){ return dev.savedSayings.indexOf(x)<0; })),
+      prayer: mergePrayer(dev.prayer||emptyPrayer(), bk.prayer||emptyPrayer()),
+      commemorations: mergeCommem(dev.commemorations||{living:[],departed:[]}, bk.commemorations||{living:[],departed:[]})
     };
+  }
+  function mergePrayer(a, b){
+    var pos={}; Object.keys(b.positions).forEach(function(k){ pos[k]=b.positions[k]; }); Object.keys(a.positions).forEach(function(k){ pos[k]=a.positions[k]; });
+    var rec=a.recent.slice(); b.recent.forEach(function(r){ if(!rec.some(function(q){ return q.id===r.id; })) rec.push(r); });
+    rec.sort(function(x,y){ return y.t-x.t; });
+    return { favourites: a.favourites.concat(b.favourites.filter(function(x){ return a.favourites.indexOf(x)<0; })),
+             recent: rec.slice(0,8), positions: pos, reader: a.reader, shortcuts: a.shortcuts };
+  }
+  function mergeCommem(a, b){
+    var out={};
+    ["living","departed"].forEach(function(k){
+      var key=function(x){ return x.name.toLowerCase()+"\u0000"+(x.note||"").toLowerCase(); }, seen={};
+      out[k]=a[k].slice(); out[k].forEach(function(x){ seen[key(x)]=1; });
+      b[k].forEach(function(x){ if(!seen[key(x)] && out[k].length<CM_MAX){ seen[key(x)]=1; out[k].push(x); } });
+    });
+    return out;
   }
   // Before any restore, what was here is kept so the restore can be undone
   function snapshot(){
@@ -120,7 +211,7 @@
     jset("backup:undo", {t:Date.now(), items:items});
   }
   function reloadWith(msg){
-    try{ sessionStorage.setItem("dr:toast", msg); }catch(e){}
+    sessSet("dr:toast", msg);
     setTimeout(function(){ location.reload(); }, 300);
   }
   function undoRestore(){
@@ -135,7 +226,8 @@
   function backupText(){
     return JSON.stringify({
       format: BK_FORMAT, version: BK_VERSION, created: new Date().toISOString(), app: APP_VERSION,
-      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, saved sayings, reading position and settings. "+
+      about: "Personal data from the Daily Readings app: bookmarks, highlights, fasting notes, saved sayings, favourite prayers, "+
+             "the names in the commemoration lists, reading places and settings. "+
              "Restore it in Settings → Backup and restore. The format is described in docs/BACKUP-FORMAT.md in the app's source.",
       data: deviceData()
     }, null, 1);
@@ -161,7 +253,9 @@
     var body=el("backupBody"); body.innerHTML="";
     var d=deviceData();
     body.appendChild(mk("p","bkcount", countsText(d)+" · your reading position and settings"));
-    body.appendChild(mk("p","warn","This file holds your private fasting notes, bookmarks and highlights. Anyone who has the file can read them. "+
+    var nm=namesIn(d);
+    body.appendChild(mk("p","warn","This file holds your private fasting notes, bookmarks and highlights"+
+      (nm ? ", and the "+plural(nm,"name")+" in your commemoration lists" : "")+". Anyone who has the file can read them. "+
       "Daily Readings does not send it anywhere — you choose where it goes."));
     var dl=mk("button","btn","Download the file"); dl.id="bkDownload";
     dl.addEventListener("click", downloadBackup); body.appendChild(dl);
@@ -199,9 +293,9 @@
       });
       opts.appendChild(b);
     }
-    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes and saved sayings to what is here. "+
-      "Where both hold something for the same verse or day, this device’s is kept. Settings here stay as they are.");
-    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, reading position and settings. "+
+    opt("merge", "Merge with this device", "Adds the backup’s bookmarks, highlights, fasting notes, saved sayings, favourite prayers "+
+      "and commemoration names to what is here. Where both hold something for the same verse or day, this device’s is kept. Settings here stay as they are.");
+    opt("replace", "Replace what is on this device", "Makes this device match the backup exactly — records, commemoration lists, reading places and settings. "+
       "Anything here that is not in the backup is removed.");
     body.appendChild(opts);
     var go=mk("button","btn","Restore"); go.id="bkRestoreGo"; body.appendChild(go);
@@ -250,5 +344,5 @@
       new Date(u.t).toLocaleDateString("en-AU",{day:"numeric",month:"long"})+" at "+new Date(u.t).toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})+".";
   }
   function bootToast(){
-    try{ var m=sessionStorage.getItem("dr:toast"); if(m){ sessionStorage.removeItem("dr:toast"); setTimeout(function(){ toast(m); }, 500); } }catch(e){}
+    var m=sessGet("dr:toast"); if(m){ sessDel("dr:toast"); setTimeout(function(){ toast(m); }, 500); }
   }

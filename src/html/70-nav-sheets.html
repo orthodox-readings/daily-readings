@@ -59,6 +59,8 @@
   <div class="shead"><h3>Customise Today</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <p class="note" style="margin:0 0 6px">The date, season, fast and the Epistle and Gospel always appear. Choose the rest.</p>
   <div id="custList"></div>
+  <div id="custShortcuts"></div>
+  <p class="note" style="margin:10px 0 0">Shortcuts open the prayer book. Nothing is counted or scored.</p>
 </div></div>
 
 <div class="scrim hidden" id="savedQuotesSheet"><div class="sheet" role="dialog" aria-label="Saved sayings">
@@ -77,6 +79,58 @@
   <div class="grab"></div>
   <div class="shead"><h3>Restore from a backup</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
   <div id="restoreBody"></div>
+</div></div>
+
+<!-- ======================= the prayer reader (77-prayer-reader.js) ======================= -->
+<div class="prreader" id="prReader" hidden role="dialog" aria-modal="true" aria-label="Prayer">
+  <div class="prbar" id="prBar">
+    <button class="ibtn" id="prClose" aria-label="Close the prayer"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="prbt"><b id="prRTitle"></b><small id="prRWhere"></small></div>
+    <button class="ibtn" id="prTocBtn" aria-label="Contents"><svg class="i"><use href="#i-toc"/></svg></button>
+    <button class="ibtn" id="prAaBtn" aria-label="Reading settings"><svg class="i"><use href="#i-aa"/></svg></button>
+    <button class="ibtn prfavb" id="prFavBtn" aria-label="Add to favourite prayers" aria-pressed="false"><svg class="i"><use href="#i-heart"/></svg></button>
+  </div>
+  <article class="prtext" id="prText" tabindex="-1"></article>
+  <div class="prfoot hidden" id="prFoot">
+    <button class="btn ghost" id="prPrev">‹ Previous</button>
+    <button class="btn ghost" id="prNext">Next ›</button>
+  </div>
+</div>
+
+<div class="scrim hidden" id="prTocSheet"><div class="sheet" role="dialog" aria-label="Contents">
+  <div class="grab"></div>
+  <div class="shead"><h3>Contents</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div id="prTocBody"></div>
+</div></div>
+
+<div class="scrim hidden" id="prSetSheet"><div class="sheet" role="dialog" aria-label="Reading settings">
+  <div class="grab"></div>
+  <div class="shead"><h3>Reading settings</h3><button class="ibtn" data-close aria-label="Close"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="srow">
+    <span class="sl">Text size<small id="prSizeLbl">112%</small></span>
+    <span class="seg" id="prSizeSeg" role="group" aria-label="Text size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Line spacing</span>
+    <span class="seg wide" id="prLeadSeg" role="group" aria-label="Line spacing"><button data-lead="compact">Compact</button><button data-lead="normal">Normal</button><button data-lead="relaxed">Relaxed</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Margins</span>
+    <span class="seg wide" id="prMarginSeg" role="group" aria-label="Margins"><button data-margin="narrow">Narrow</button><button data-margin="normal">Normal</button><button data-margin="wide">Wide</button></span>
+  </div>
+  <div class="srow col">
+    <span class="sl">Page</span>
+    <span class="seg wide" id="prThemeSeg" role="group" aria-label="Page colour"><button data-prtheme="app">As the app</button><button data-prtheme="light">Light</button><button data-prtheme="dark">Dark</button></span>
+  </div>
+  <div class="srow">
+    <span class="sl">Keep the screen on<small id="prAwakeLbl">While a prayer is open, the screen stays on.</small></span>
+    <button class="switch" id="prAwakeSw" role="switch" aria-checked="false" aria-label="Keep the screen on"><span></span></button>
+  </div>
+  <div class="srow" id="prFsRow">
+    <span class="sl">Full screen<small>Hides the phone’s own bars while you read.</small></span>
+    <button class="btn soft" id="prFsBtn">Full screen</button>
+  </div>
+  <p class="note" style="margin-top:8px">Tap the text to hide or show the controls. The text never scrolls by itself.</p>
 </div></div>
 
 <div class="toast hidden" id="toast" role="status"></div>

@@ -215,7 +215,7 @@
   // The date, season, fast and the Epistle and Gospel always show. A section with nothing to show for the day
   // (no service notes, say) stays hidden whatever the choice.
   var TODAY_SECTIONS = [
-    {id:"prayers", name:"Morning and evening prayers", sub:"Links to the day’s prayers"},
+    {id:"prayers", name:"Morning and evening prayers", sub:"From the prayer book, with seasonal notes"},
     {id:"others",  name:"Other readings of the day", sub:"Matins Gospel, Vespers readings and others"},
     {id:"saints",  name:"Saints of the Day", sub:"Commemorations and Lives of the Saints"},
     {id:"hymns",   name:"Troparia and kontakia", sub:"Link to the day’s hymns"},
@@ -250,5 +250,6 @@
       });
       row.appendChild(lab); row.appendChild(sw); box.appendChild(row);
     });
+    prCustomise(el("custShortcuts"));     // shortcuts to the prayer book (75-prayer-book.js)
   }
   function openCustomise(){ renderCustomise(); openSheet("customiseSheet"); }

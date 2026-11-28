@@ -1,0 +1,125 @@
+  /* ---------- Prayer book: the library ---------- */
+  .prhome,.prpagebox{display:flex;flex-direction:column;gap:14px}
+  .prcont{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;width:100%}
+  .prcont .ltxt small{color:var(--muted2)}
+  .prsearch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 6px 4px 14px;color:var(--muted2)}
+  .prsearch:focus-within{border-color:var(--gold)}
+  .prsearch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font:inherit;font-size:1rem;padding:9px 0;outline:none}
+  .prsearch input::-webkit-search-cancel-button{display:none}
+  .prsearch .ibtn{width:36px;height:36px}
+  .prrow .ltxt .prst{white-space:normal}
+  .prrow.none .ltxt{color:var(--muted2);font-weight:500}
+  .prrow.none .licon{opacity:.55}
+  .prfavmark{color:var(--gold-ink);font-weight:600;margin-left:6px}
+  .prback{align-self:flex-start;margin:-6px 0 -8px -2px}
+  .prstat{margin:-6px 2px 0;font:600 .8rem/1.4 var(--sans);color:var(--muted2)}
+  .prstat.in::before{content:"✓ ";color:var(--k-free)}
+  .prstat.ext::before{content:"↗ ";color:var(--gold-ink)}
+  .prstat.none::before{content:"– "}
+  .pract{display:flex;flex-direction:column;gap:8px}
+  .pract .btn{width:100%}
+  .pract .btn svg.i{width:18px;height:18px}
+  .pract .prby{margin:-2px 0 6px;font-size:.78rem;color:var(--muted2);line-height:1.45}
+  .prwhy{margin:0;padding:11px 13px;border-radius:12px;background:var(--tint);font-size:.86rem;line-height:1.55}
+  .prnote{margin:0 2px;font:400 .95rem/1.6 var(--serif);color:var(--ink)}
+  .prseason{border-left:3px solid var(--gold)}
+  .prseason .prq{font:italic 1.02rem/1.55 var(--serif);margin:8px 0 2px}
+  .prseason .prby,.prby{font-size:.8rem;color:var(--muted2);margin:0 0 6px}
+  .proutline .note{margin:4px 0 6px}
+  .prol{margin:0;padding:0;list-style:none;counter-reset:pro}
+  .prol li{counter-increment:pro;position:relative;padding:9px 0 9px 30px;border-top:1px solid var(--line);font:400 .95rem/1.5 var(--serif)}
+  .prol li:first-child{border-top:0}
+  .prol li::before{content:counter(pro);position:absolute;left:0;top:10px;width:22px;text-align:right;font:600 .74rem/1.4 var(--sans);color:var(--gold-ink);font-variant-numeric:tabular-nums}
+  .prol li .linkbtn{display:block;padding:4px 0 0;min-height:30px;font-family:var(--sans)}
+  .prcmbox{margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--tint);font-family:var(--sans)}
+  .prcmbox .note{margin:0}
+  .prcmnames{margin:0;padding:0;list-style:none}
+  .prcmnames li{font:500 .95rem/1.5 var(--serif);padding:2px 0}
+  .prcmnames li small{display:block;font:400 .78rem var(--sans);color:var(--muted2)}
+  .prsrc summary{cursor:pointer;font-weight:600;font-size:.9rem;list-style:none}
+  .prsrc summary::-webkit-details-marker{display:none}
+  .prsrc summary::after{content:" +";color:var(--muted)}
+  .prsrc[open] summary::after{content:" –"}
+  .prsrcitem{border-top:1px solid var(--line);padding:10px 0 2px;font-size:.82rem;line-height:1.5;color:var(--muted2)}
+  .prsrcitem:first-child{border-top:0;margin-top:8px}
+  .prsrcitem b{color:var(--ink);font-size:.86rem}
+  .prsrcitem p{margin:2px 0 6px;overflow-wrap:anywhere}
+  .prpast{margin-top:2px}
+  button.erow{width:100%;text-align:left}               /* Today's prayer rows are buttons now (they open the prayer book) */
+  .tdshort{display:flex;flex-direction:column;gap:14px}
+  .prshortchoices{margin-top:12px}
+  .prshortchoices .eyebrow{padding:8px 0 2px}
+  .prshortchoices .srow .sl{flex:1;min-width:0;font-weight:600;font-size:.94rem;line-height:1.3}
+  .prshortchoices .srow .sl small{display:block;font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
+
+  /* ---------- commemoration lists ---------- */
+  .cmseg{margin:0}
+  .cmcard{padding:8px 16px 16px}
+  .cmlist{margin:0;padding:0;list-style:none}
+  .cmrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:11px 0;border-top:1px solid var(--line)}
+  .cmrow:first-child{border-top:0}
+  .cmname{flex:1;min-width:140px;font:500 1.02rem/1.4 var(--serif);overflow-wrap:anywhere}
+  .cmname small{display:block;font:400 .8rem var(--sans);color:var(--muted2)}
+  .cmacts{display:flex;gap:6px;flex-wrap:wrap}
+  .cmbtn{min-width:38px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:10px;font-size:.8rem;font-weight:600;color:var(--accent)}
+  .cmbtn[disabled]{opacity:.35;cursor:default}
+  .cmrow .pkconfirm{flex-basis:100%}
+  .cmin{display:block;width:100%;font:inherit;font-size:1rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .cmin:focus{outline:2px solid var(--gold);outline-offset:1px}
+  .cmrow .cmin{flex-basis:100%}
+  .cmadd{display:grid;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .cmread{width:100%}
+
+  /* ---------- the prayer reader ---------- */
+  html.rdopen,html.rdopen body{overflow:hidden}
+  .prreader{position:fixed;inset:0;z-index:35;background:var(--bg);color:var(--ink);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    --prs:1.12;--prlh:1.7;--prpad:22px;--prhead:var(--burg);--prrub:var(--gold-ink)}
+  .prbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:2px;background:var(--bg);border-bottom:1px solid var(--line);
+    padding:calc(env(safe-area-inset-top,0px) + 6px) max(6px,env(safe-area-inset-right,0px)) 6px max(6px,env(safe-area-inset-left,0px));transition:opacity .2s}
+  .prbt{flex:1;min-width:0;text-align:center;padding:0 4px}
+  .prbt b{display:block;font:500 1rem/1.25 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prbt small{display:block;font-size:.72rem;color:var(--muted2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .prfavb.on{color:var(--gold-ink)}
+  .prfavb.on svg{fill:currentColor}
+  .prtext{max-width:680px;margin:0 auto;padding:18px max(var(--prpad),env(safe-area-inset-right,0px)) 36px max(var(--prpad),env(safe-area-inset-left,0px));
+    font:400 calc(1.06rem * var(--prs))/var(--prlh) var(--serif);outline:none}
+  .prhead{text-align:center;margin:6px 0 18px}
+  .prt{font:500 calc(1.5rem * var(--prs))/1.25 var(--serif);color:var(--prhead);margin:0;text-wrap:balance}
+  .prsub{margin:6px 0 0;font:italic calc(.95rem * var(--prs))/1.4 var(--serif);color:var(--muted2)}
+  .prh{font:500 calc(1.12rem * var(--prs))/1.3 var(--serif);color:var(--prhead);text-align:center;margin:1.6em 0 .7em;text-wrap:balance}
+  .prsec:first-of-type .prh{margin-top:.4em}
+  .prh3{font:600 calc(.78rem * var(--prs))/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--prrub);text-align:center;margin:1.4em 0 .6em}
+  .prp{margin:0 0 .75em}
+  .prv{margin:0 0 .5em;padding-left:1.1em;text-indent:-1.1em}
+  .prsup{margin:0 0 1em;text-align:center;font:italic calc(.9rem * var(--prs))/1.5 var(--serif);color:var(--muted2)}
+  .prr{margin:.7em 0;font:italic calc(.92rem * var(--prs))/1.5 var(--serif);color:var(--prrub)}
+  .prref{margin:.5em 0 .8em;font-style:italic;color:var(--prhead)}
+  .prhy{margin:0 0 .9em}
+  .prlab{display:block;font:600 calc(.7rem * var(--prs))/1.4 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:var(--prrub);margin-bottom:.15em}
+  .prwho{font:600 .72em/1 var(--sans);letter-spacing:.07em;text-transform:uppercase;color:var(--prrub);margin-right:.5em}
+  .prcm{margin:.6em 0 1em;padding:.5em 0 .5em .9em;border-left:2px solid var(--gold)}
+  .prcmh{margin:0 0 .3em;font:600 .72em var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--prrub)}
+  .k-commemoration .prp{font-size:1.1em;margin-bottom:.55em}
+  .prend{text-align:center;color:var(--gold);margin:1.4em 0 1.2em;font-size:1.1rem}
+  .prabout{border-top:1px solid var(--line);margin-top:.6em;padding-top:.4em;font:400 .84rem/1.6 var(--sans);color:var(--muted2)}
+  .prabout .prh{font-size:1rem;margin:.8em 0 .6em}
+  .prabl{margin:0 0 .55em;overflow-wrap:anywhere}
+  .prabl b{color:var(--ink);font-weight:600}
+  .prabl a{color:var(--accent)}
+  .prpastr{margin-top:1em;font-style:italic}
+  .prfoot{position:sticky;bottom:0;z-index:2;display:flex;gap:10px;background:var(--bg);border-top:1px solid var(--line);
+    padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));transition:opacity .2s}
+  .prfoot .btn{flex:1;min-width:0}
+  .prfoot .btn[disabled]{opacity:.35;pointer-events:none}
+  .prreader.calm .prbar,.prreader.calm .prfoot{opacity:0;pointer-events:none}
+  #prTocBody .arow.cur{color:var(--accent)}
+  #prSetSheet .srow{padding:11px 0}
+  #prSetSheet .srow:first-of-type{border-top:0}
+  /* The reader's own page colour, when it differs from the app's */
+  .prreader[data-prtheme="light"]{--bg:#FAF7EF;--card:#FFFFFF;--ink:#302B25;--muted:#79736A;--muted2:#6A645B;--line:#E5DFD4;--burg:#641E28;--gold:#C5A46D;--gold-ink:#86672C;
+    --accent:#641E28;--accent-fill:#641E28;--on-accent:#FFF9EE;--tint:#F4EFE3;--tint2:#EFE8D8;--prhead:#641E28;--prrub:#86672C;color-scheme:light}
+  .prreader[data-prtheme="dark"]{--bg:#15110F;--card:#1F1A17;--ink:#EEE7DB;--muted:#A69D90;--muted2:#A69D90;--line:#342C27;--burg:#7C2B37;--gold:#C5A46D;--gold-ink:#CDAE7B;
+    --accent:#D9B98A;--accent-fill:#7C2B37;--on-accent:#FFF6E8;--tint:#29221E;--tint2:#322A25;--prhead:#DDA9AF;--prrub:#CDAE7B;color-scheme:dark}
+  :root[data-theme="dark"] .prreader:not([data-prtheme]){--prhead:#DDA9AF}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .prreader:not([data-prtheme]){--prhead:#DDA9AF} }
+  @media (min-width:960px){ .prreader{left:0} }

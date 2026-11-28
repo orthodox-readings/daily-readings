@@ -51,10 +51,10 @@
           <span class="seg sm" id="sizeSeg" role="group" aria-label="Reading size"><button data-sz="-" aria-label="Smaller text">A−</button><button data-sz="+" aria-label="Larger text">A+</button></span>
         </div>
 
-        <a class="card erow" id="tdMorning" data-sec="prayers" href="https://www.myrrh-bearers.org/morning.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+        <button class="card erow" id="tdMorning" data-sec="prayers" data-pr="morning-prayers">
           <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
-          <span class="ltxt">Morning Prayers<small>Holy Myrrh-bearers · opens their website</small></span><span class="larr">›</span>
-        </a>
+          <span class="ltxt">Morning Prayers<small id="tdMorningSub">Prayer book · the complete text from the ROCOR diocese</small></span><span class="larr">›</span>
+        </button>
 
         <div class="rctl hidden" id="readingsCtl">
           <span class="seg" id="langSeg" role="group" aria-label="Language">
@@ -94,10 +94,15 @@
           <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar — the one Jordanville shows on its website · opens for this date</small></span><span class="larr">›</span>
         </a>
 
-        <a class="card erow" id="tdEvening" data-sec="prayers" href="https://www.myrrh-bearers.org/evening.htm" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
+        <button class="card erow" id="tdEvening" data-sec="prayers" data-pr="evening-prayers">
           <span class="licon"><svg class="i"><use href="#i-moon"/></svg></span>
-          <span class="ltxt">Evening Prayers<small>Prayers before sleep · Holy Myrrh-bearers</small></span><span class="larr">›</span>
-        </a>
+          <span class="ltxt">Evening Prayers<small id="tdEveningSub">Prayers before sleep · prayer book</small></span><span class="larr">›</span>
+        </button>
+        <button class="card erow hidden" id="tdSeasonal" data-sec="prayers" data-has="">
+          <span class="licon"><svg class="i"><use href="#i-candle"/></svg></span>
+          <span class="ltxt"><span id="tdSeasonalTitle"></span><small id="tdSeasonalSub"></small></span><span class="larr">›</span>
+        </button>
+        <div class="tdshort hidden" id="tdShortcuts" data-has=""></div>
 
         <!-- C. Wisdom of the Fathers -->
         <section class="card quote hidden" id="quoteCard" data-sec="wisdom">

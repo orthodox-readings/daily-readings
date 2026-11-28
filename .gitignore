@@ -7,3 +7,5 @@ shot*.js
 shots_*.js
 ux_probe.js
 handout-preview.png
+__pycache__/
+*.pyc

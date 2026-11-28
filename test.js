@@ -2,7 +2,9 @@
 // Every check is date-proof: expectations are computed from the day the suite runs, or use fixed past dates.
 // Sections 1–11 test the app as a reader uses it; 12 tests offline packages, backup and restore; 13 tests the
 // service worker, the update from version 34 and the review copy, laid out as on GitHub Pages; 14 tests the ROCOR
-// alignment (fasting, colours, feasts, readings and the local date) against the reference dates in the ROCOR report.
+// alignment (fasting, colours, feasts, readings and the local date) against the reference dates in the ROCOR report;
+// 15 tests the prayer book (v37): its data and texts, library, entries, reader, search, commemoration lists, Today
+// links, offline texts, backup, and the review copy's separate storage.
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
@@ -259,9 +261,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     return seq.every((s,i)=>i===0 || before(seq[i-1], s)) && !!document.querySelector('#commemCard #livesCard');
   });
   check('Today order: date & season → Morning Prayers → Epistle & Gospel → other readings → Saints (with Lives) → hymns → Evening Prayers → Wisdom → more', order===true);
-  const links = await page.evaluate(()=>({ m:document.getElementById('tdMorning').getAttribute('href'), e:document.getElementById('tdEvening').getAttribute('href'),
-    h:document.getElementById('tdHymns').getAttribute('href'), tgt:document.getElementById('tdMorning').getAttribute('target') }));
-  check('daily prayers and hymns open directly (Morning and Evening Prayers; troparia of the day)', /morning\.htm$/.test(links.m) && /evening\.htm$/.test(links.e) && links.h===expHTM && links.tgt==='_blank');
+  const links = await page.evaluate(()=>({ m:document.getElementById('tdMorning').getAttribute('data-pr'), e:document.getElementById('tdEvening').getAttribute('data-pr'),
+    tag:document.getElementById('tdMorning').tagName, ms:document.getElementById('tdMorningSub').textContent,
+    h:document.getElementById('tdHymns').getAttribute('href'), tgt:document.getElementById('tdHymns').getAttribute('target') }));
+  check('Morning and Evening Prayers open the prayer book; the troparia of the day open directly', links.m==='morning-prayers' && links.e==='evening-prayers' && links.tag==='BUTTON' &&
+    /ROCOR diocese/.test(links.ms) && links.h===expHTM && links.tgt==='_blank');
 
   // --- C. Wisdom of the Fathers ---
   const fjson = JSON.parse(fs.readFileSync(path.join(DIR,'fathers.json'),'utf8'));
@@ -587,16 +591,19 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.click('.tab[data-tab="today"]'); await page.waitForTimeout(200);
 
   // ================= 3. PRAYER, SUPPORT =================
-  await tab(page,'prayer');
-  const pr = await page.evaluate(()=>({ rows:document.querySelectorAll('#view-prayer .lrow').length, t:document.getElementById('prayersTitle').textContent,
-    h:document.getElementById('prayersLink').getAttribute('href'), hr:new Date().getHours(), alt:document.getElementById('prayersAltLink').getAttribute('href'),
+  await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow',{timeout:5000});
+  const pr = await page.evaluate(()=>({ cats:[...document.querySelectorAll('#prLibCard .lrow')].map(r=>r.querySelector('.ltxt').firstChild.textContent.trim()),
+    support:!!document.querySelector('#prHome #supportLink'), t:document.getElementById('prayersTitle').textContent,
+    h:document.getElementById('prayersLink').getAttribute('data-pr'), hr:new Date().getHours(), alt:document.getElementById('prayersAltLink').getAttribute('data-pr'),
     tropar:document.getElementById('troparLink').getAttribute('href'), theo:document.getElementById('theophanLink').getAttribute('href'),
     az:document.getElementById('azbykaLink').getAttribute('href'), azShown:!document.getElementById('azbykaCard').classList.contains('hidden'),
     pro:document.getElementById('prologueLink').getAttribute('href'), theoSub:document.getElementById('theophanSub').textContent,
     jv:document.querySelector('#troparLink .ltxt').textContent, dio:document.getElementById('dioceseLink').getAttribute('href') }));
   const MONL=['january','february','march','april','may','june','july','august','september','october','november','december'];
-  check('Prayer tab: prayers, study links (with the ROCOR diocesan calendar), saved sayings and parish support (9 rows)', pr.rows===9 && /rocor\.org\.au/.test(pr.dio));
-  check('daily prayers: the prayers for this time of day come first', pr.hr>=16 ? (pr.t==='Prayers Before Sleep' && /evening\.htm$/.test(pr.h) && /morning\.htm$/.test(pr.alt)) : (pr.t==='Morning Prayers' && /morning\.htm$/.test(pr.h) && /evening\.htm$/.test(pr.alt)));
+  check('Prayer tab: the prayer book’s ten sections in the order of the brief, then parish support; the study links (with the ROCOR diocesan calendar) under External Orthodox Resources',
+    pr.cats.join('|')==='Daily Prayers|Holy Communion|Compline|Canons|Akathists|Prayers for Various Needs|Prayers for the Living and the Departed|Favourites|Saved Wisdom of the Fathers|External Orthodox Resources' &&
+    pr.support && /rocor\.org\.au/.test(pr.dio) || console.log(pr.cats));
+  check('daily prayers: the prayers for this time of day come first', pr.hr>=16 ? (pr.t==='Prayers Before Sleep' && pr.h==='evening-prayers' && pr.alt==='morning-prayers') : (pr.t==='Morning Prayers' && pr.h==='morning-prayers' && pr.alt==='evening-prayers'));
   check('Holy Trinity calendar row → that day’s page, named for what it is (the calendar Jordanville’s website shows)', pr.tropar===expHTM && /^Holy Trinity Calendar/.test(pr.jv) && /Jordanville/.test(pr.jv) && !/\(ROCOR\)/.test(pr.jv));
   check('St Theophan → OrthoChristian day page, citing the Liturgy Gospel', pr.theo===expectedOCUrl && /Matthew 9:18-26/.test(pr.theoSub) && !/Luke 24/.test(pr.theoSub));
   check('Full Service Texts → azbyka for the civil date', pr.azShown && pr.az===expAzbyka);
@@ -655,11 +662,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('turning it off again leaves them out', (await page.evaluate(()=>localStorage.getItem('pref:reviewQuotes')))==='0');
   const pk = await page.evaluate(()=>[...document.querySelectorAll('#pkgList .pkg')].map(p=>p.id.replace('pkg-','')+'|'+p.querySelector('.pksub').textContent+'|'+p.querySelector('.pkstat').textContent+'|'+(p.querySelector('.pkbtn').classList.contains('hidden')?'':p.querySelector('.pkbtn').textContent)));
   // (the coming week is saved quietly, and Greek chapters already read are kept, so some may be partly there)
-  check('offline reading: the coming 30 days and three New Testament texts, each with its size, what is already on the device, and a Save button', pk.length===4 &&
+  check('offline reading: the coming 30 days, three New Testament texts and the prayer book, each with its size, what is already on the device, and a Save button', pk.length===5 &&
     /^days-30\|Readings, saints and fasting for each day · 30 days · about [\d.]+ (KB|MB)\|(\d+ of the coming 30 days (is|are) on this device\|Save all 30|Not saved\|Save)$/.test(pk[0]) &&
     /^nt-kjv\|King James Version · 27 books · \d+ KB\|Not saved\|Save$/.test(pk[1]) &&
     /^nt-rp\|Byzantine Textform \(Robinson–Pierpont\) · 260 chapters · [\d.]+ MB\|(Not saved\|Save|Partly on this device: \d+ of 260 chapters\|Save all)$/.test(pk[2]) &&
-    /^nt-pt\|Patriarchal Text \(1904\/1912\) · 27 books · [\d.]+ MB\|Not saved\|Save$/.test(pk[3]) || console.log(pk));
+    /^nt-pt\|Patriarchal Text \(1904\/1912\) · 27 books · [\d.]+ MB\|Not saved\|Save$/.test(pk[3]) &&
+    /^prayers-en\|The prayers in the app so far · 2 texts · \d+ KB\|Not saved\|Save$/.test(pk[4]) || console.log(pk));
   check('offline reading names what cannot be saved and why (NKJV licence; later stages)', /New King James Version cannot be saved: its licence does not allow it/.test(await page.$eval('#offlineCard', e=>e.textContent)));
   await ctx.close();
   check('no request was made to the unlicensed NKJV source', bollsCalls===0);
@@ -1291,6 +1299,333 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await ctx.close();
   }
 
+  // ================= 15. THE PRAYER BOOK (v37) =================
+  // The browser checks below test the app. The checks on the texts confirm that each text in the app is complete,
+  // unchanged since it was verified, and carries its source and licence; they cannot by themselves show that a text
+  // is correct — that was established by comparing it with its sources (docs/PRAYER-SOURCES.md).
+  const crypto = require('crypto');
+  const CAT = JSON.parse(fs.readFileSync(path.join(DIR,'prayers','catalogue.json'),'utf8'));
+  const LIB = JSON.parse(fs.readFileSync(path.join(DIR,'data','prayers','library.json'),'utf8'));
+  const SRCS = JSON.parse(fs.readFileSync(path.join(DIR,'data','sources.json'),'utf8')).sources;
+  const PASTORAL = "Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.";
+  const PS50_WORDS = '00a3aa73490da2071818930c18e2ec233c9e4c59cf60fca700c2f311d090e624';   // the words as verified on 28 Nov 2026
+  // 15a. the data
+  check('prayer catalogue: its format, the ten sections of the brief in order, and the pastoral note word for word', CAT.format==='daily-readings-prayer-catalogue' &&
+    CAT.categories.map(c=>c.title).join('|')==='Daily Prayers|Holy Communion|Compline|Canons|Akathists|Prayers for Various Needs|Prayers for the Living and the Departed|Favourites|Saved Wisdom of the Fathers|External Orthodox Resources' &&
+    CAT.pastoral===PASTORAL && LIB.pastoral===PASTORAL);
+  const incl = CAT.entries.filter(e=>e.status==='included');
+  check('each text in the app ships under a name carrying its checksum, and matches the checksum byte for byte', incl.map(e=>e.id).join(',')==='jesus-prayer,psalm-50' &&
+    incl.every(e=>{ const b=fs.readFileSync(path.join(DIR,e.file)); return crypto.createHash('sha256').update(b).digest('hex')===e.sha256 && e.file.indexOf('.'+e.sha256.slice(0,10)+'.json')>0 && b.length===e.bytes; }));
+  const docs = incl.map(e=>JSON.parse(fs.readFileSync(path.join(DIR,e.file),'utf8')));
+  check('each text in the app names its edition, source (https), licence, attribution, what was checked and the clergy review', docs.every(d=>d.edition && d.tradition && /^https:\/\//.test(d.source.url) &&
+    ['public-domain','not-protected','permission','licensed'].includes(d.licence.status) && d.licence.statement && d.licence.attribution && d.review.status && d.review.text && d.review.clergy && d.version && d.lang==='en'));
+  const ps = docs.find(d=>d.id==='psalm-50'), psItems = ps.sections[0].items;
+  check('Psalm 50 (Brenton): the title and all 19 verses, with Septuagint verse numbers 3–21 and no gap', psItems.length===20 && psItems[0].t==='title' && psItems.slice(1).every((it,i)=>it.t==='verse' && it.n===i+3));
+  check('Psalm 50: the words are exactly those verified on 28 November 2026 (checksum of the words)', crypto.createHash('sha256').update(psItems.map(i=>i.x).join('\n')).digest('hex')===PS50_WORDS);
+  check('Psalm 50: first and last verses, and the two places where digital copies differ, read as in the eBible.org edition', psItems[1].x.indexOf('Have mercy upon me, O God, according to thy great mercy;')===0 &&
+    /then shall they offer calves upon thine altar\.$/.test(psItems[19].x) && /when he had gone in to Bersabee\.$/.test(psItems[0].x) && /remove not thy Holy Spirit from me\.$/.test(psItems[11].x) && ps.licence.status==='public-domain');
+  const jp = docs.find(d=>d.id==='jesus-prayer');
+  check('the Jesus Prayer: one sentence, worded and punctuated as its source gives it, and marked as wording to confirm for ROCOR', jp.sections[0].items.length===1 &&
+    jp.sections[0].items[0].x==='Lord Jesus Christ, Son of God, have mercy on me a sinner.' && jp.review.status==='wording-to-confirm');
+  check('every prayer not in the app says why; the complete texts it links to are on ROCOR diocesan or parish pages, over https; nothing from them is copied in',
+    CAT.entries.filter(e=>e.status==='external').every(e=>e.why && !e.file && e.links.every(l=>/^https:\/\/(orthodox-europe\.org|new\.orthodox\.net)\//.test(l.url) && l.by)) &&
+    CAT.entries.filter(e=>e.status==='unavailable').every(e=>e.why && !e.file && !e.links));
+  check('every source named by the prayer book is in the source registry, with its licence and status', LIB.entries.every(e=>(e.sources||[]).every(id=>SRCS.some(s=>s.id===id))) &&
+    ['rocor-gb-prayers','htp-prayerbook','stnicholas-mckinney','brenton','oca-jesus-prayer','shann-euchology','hapgood','ponomar','gutenberg-odp'].every(id=>{ const s=SRCS.find(x=>x.id===id); return s && s.licence && s.status; }));
+  check('seasonal notes: Bright Week and Great Lent only, each quoting its ROCOR source; no text is substituted', CAT.seasons.map(s=>s.id).join(',')==='bright-week,great-lent' && CAT.seasons.every(s=>s.quote && s.by && /ROCOR/.test(s.by)));
+  // the build refuses bad prayer data
+  const bdir = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-pr-')); fs.mkdirSync(path.join(bdir,'data','prayers','texts'),{recursive:true});
+  const tryBuild = (mut) => { const lib=JSON.parse(JSON.stringify(LIB)), ps2=JSON.parse(fs.readFileSync(path.join(DIR,'data','prayers','texts','psalm-50.json'),'utf8')), jp2=JSON.parse(fs.readFileSync(path.join(DIR,'data','prayers','texts','jesus-prayer.json'),'utf8'));
+    mut(lib, ps2); fs.writeFileSync(path.join(bdir,'data','prayers','library.json'), JSON.stringify(lib)); fs.writeFileSync(path.join(bdir,'data','prayers','texts','psalm-50.json'), JSON.stringify(ps2));
+    fs.writeFileSync(path.join(bdir,'data','prayers','texts','jesus-prayer.json'), JSON.stringify(jp2));
+    try{ execSync(`python3 -c "import sys,json; sys.path.insert(0,'${path.join(DIR,'tools','prayers')}'); import catalogue; catalogue.build('${bdir}', set(s['id'] for s in json.load(open('${path.join(DIR,'data','sources.json')}'))['sources']))"`, {stdio:'pipe'}); return 'built'; }
+    catch(e){ return String(e.stderr||e.message); } };
+  const bOK = tryBuild(()=>{}), bLic = tryBuild((l,p)=>{ delete p.licence; }), bTag = tryBuild((l,p)=>{ p.sections[0].items[3].x='Wash me <b>thoroughly</b>'; }),
+        bLink = tryBuild((l)=>{ l.entries.find(e=>e.id==='creed').links=[]; }), bSrc = tryBuild((l)=>{ l.entries.find(e=>e.id==='psalm-50').sources=['made-up']; });
+  check('the build refuses prayer data that is incomplete: a text with no licence, markup in a text, an online entry with no link, an unregistered source',
+    bOK==='built' && /licence/.test(bLic) && /markup/.test(bTag) && /link/.test(bLink) && /not in data\/sources\.json/.test(bSrc));
+  fs.rmSync(bdir,{recursive:true,force:true});
+  check('the built prayer files are up to date (tools/build.py --check)', (()=>{ try{ execSync('python3 tools/build.py --check',{cwd:DIR,stdio:'pipe'}); return true; }catch(e){ return false; } })());
+
+  // 15b. library, sections, entries and Back
+  ctx = await browser.newContext({ viewport:{width:390,height:844} }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  await page.addInitScript(()=>{ window.__wl={req:0, rel:0};
+    try{ Object.defineProperty(navigator,'wakeLock',{configurable:true, value:{ request:function(){ window.__wl.req++; const l=new EventTarget(); l.release=function(){ window.__wl.rel++; return Promise.resolve(); }; return Promise.resolve(l); } }}); }catch(e){} });
+  const sent=[]; page.on('request', r=>sent.push(r.url()+' '+(r.postData()||'')));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
+  await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow',{timeout:5000});
+  check('the library: search, the prayers for now, the sections, parish support and the pastoral note', await page.evaluate(p=>!!document.getElementById('prSearch') && !document.getElementById('prayersCard').hidden &&
+    document.querySelectorAll('#prLibCard .lrow').length===10 && document.getElementById('prPastoral').textContent.indexOf(p)===0, PASTORAL));
+  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
+  const daily = await page.$$eval('#prPage .prrow', n=>n.map(r=>r.getAttribute('data-entry')+':'+r.className.split(' ').pop()));
+  check('Daily Prayers: every item asked for, each marked “in the app”, “online” or “not yet available”', daily.join(',')===
+    'morning-prayers:ext,evening-prayers:ext,trisagion-prayers:ext,lords-prayer:ext,creed:ext,jesus-prayer:in,psalm-50:in,meals-before:none,meals-after:none,before-scripture:none,work-begin:none,work-end:none,paschal-hours:ext,st-ephrem:ext' || console.log(daily));
+  await page.click('#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prol');
+  const mp = await page.evaluate(()=>{ const a=document.querySelector('#prPage .pract a.btn'); return { href:a.href, tgt:a.target, rel:a.rel, items:document.querySelectorAll('#prPage .prol li').length,
+    part:[...document.querySelectorAll('#prPage .prol li .linkbtn')].map(b=>b.textContent).join('|'), why:(document.querySelector('#prPage .prwhy')||{}).textContent||'',
+    past:(document.querySelector('#prPage .prpast')||{}).textContent||'', st:document.querySelector('#prPage .prstat').textContent, notes:document.querySelector('#prPage .prnote').textContent }; });
+  check('Morning Prayers: the complete ROCOR text opens in a new tab; the page says why it is not in the app and shows its 18 sections, with Psalm 50 in the app and your lists at their place',
+    mp.href==='https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/' && mp.tgt==='_blank' && /noopener/.test(mp.rel) && mp.items===18 &&
+    /In the app: Psalm 50/.test(mp.part) && /Add names/.test(mp.part) && /permission/.test(mp.why) && mp.past.indexOf(PASTORAL)===0 && /ROCOR/.test(mp.st) && /Jordanville Prayer Book/.test(mp.notes));
+  await page.goBack(); await page.waitForTimeout(200);
+  const backCat = await page.evaluate(()=>!!document.querySelector('#prPage .prrow[data-entry="psalm-50"]'));
+  await page.goBack(); await page.waitForTimeout(200);
+  check('the phone’s Back button steps back: prayer → section → library', backCat && await page.evaluate(()=>!document.getElementById('prHome').hidden && document.getElementById('prPage').hidden));
+  await page.click('#prCats1 .lrow[data-cat="communion"]'); await page.waitForSelector('#prPage .prrow');
+  const hc = await page.evaluate(()=>({ groups:[...document.querySelectorAll('#prPage .card.rows')].map(c=>(c.querySelector('.eyebrow')||{}).textContent+'='+[...c.querySelectorAll('.prrow')].map(r=>r.getAttribute('data-entry')).join('+')),
+    note:[...document.querySelectorAll('#prPage .prnote')].map(p=>p.textContent).join(' ') }));
+  check('Holy Communion: before (the Order of Preparation), a fuller preparation marked “not required” (the three canons; akathists), and after (thanksgiving) — with the diocese’s own words that the canons are not an obligation',
+    hc.groups.join('|')==='Before Communion=communion-order|A fuller preparation — not required=communion-canons+akathist-jesus+akathist-theotokos|After Communion=communion-thanksgiving' &&
+    /“is not an obligation set upon faithful in the parishes”/.test(hc.note) && /“with their spiritual father’s approval”/.test(hc.note) || console.log(hc));
+  await page.click('#prPage .prrow[data-entry="communion-order"]'); await page.waitForSelector('#prPage .prol');
+  const ord = await page.$$eval('#prPage .prol li .prolx', n=>n.map(x=>x.textContent));
+  check('the Order of Preparation: psalms, the Canon of Preparation, the ten prayers before Communion and the prayers at the time of Communion, in order', ord.length===8 && /^Psalms 22, 23 and 115/.test(ord[1]) &&
+    /Canon of Preparation/.test(ord[4]) && /prayers before Communion, 1–10/.test(ord[6]) && /^At the time of Communion/.test(ord[7]));
+  await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
+  await page.click('#prCats1 .lrow[data-cat="compline"]'); await page.click('#prPage .prrow[data-entry="small-compline"]'); await page.waitForSelector('#prPage .prol');
+  const sc = await page.evaluate(()=>({ notes:[...document.querySelectorAll('#prPage .prnote')].map(p=>p.textContent).join(' '), href:document.querySelector('#prPage .pract a.btn').href }));
+  check('Small Compline: the ROCOR parish text (PDF) opens online; its own canon rubric is quoted, and the app inserts no canon of its own', sc.href==='https://new.orthodox.net/services/small-compline.pdf' &&
+    /“At this point, a canon is read, being for the Theotokos, from the Oktoechos, or from the Menaion\.”/.test(sc.notes) && /The app does not insert one\./.test(sc.notes) && /without a priest/.test(sc.notes));
+  await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
+
+  // 15c. the reader
+  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="psalm-50"]');
+  await page.waitForSelector('#prReader:not([hidden]) .prv',{timeout:5000});
+  const rd = await page.evaluate(()=>({ v:document.querySelectorAll('#prText .prv').length, sup:document.querySelectorAll('#prText .prsup').length, first:document.querySelector('#prText .prv').textContent,
+    t:document.getElementById('prRTitle').textContent, about:document.getElementById('prAbout').textContent, font:getComputedStyle(document.querySelector('#prText .prv')).fontFamily,
+    cover:(()=>{ const r=document.getElementById('prReader').getBoundingClientRect(); return r.top===0 && Math.round(r.height)===innerHeight; })(), lock:document.documentElement.classList.contains('rdopen') }));
+  check('reader: Psalm 50 complete — its title in small type and 19 verses — in the serif reading type, full screen, with source, licence and checks at the end',
+    rd.v===19 && rd.sup===1 && /^Have mercy upon me/.test(rd.first) && rd.t==='Psalm 50' && /Literata/.test(rd.font) && rd.cover && rd.lock &&
+    /Brenton/.test(rd.about) && /Public domain/.test(rd.about) && /Compared word for word/.test(rd.about) && rd.about.indexOf(PASTORAL)>-1);
+  await page.click('#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
+  const calm = await page.evaluate(()=>({ on:document.getElementById('prReader').classList.contains('calm'), op:getComputedStyle(document.getElementById('prBar')).opacity }));
+  await page.click('#prText .prv:nth-of-type(3)'); await page.waitForTimeout(250);
+  check('distraction-free: a tap on the text hides the controls, another tap brings them back', calm.on && calm.op==='0' && !(await page.evaluate(()=>document.getElementById('prReader').classList.contains('calm'))));
+  await page.click('#prTocBtn'); await page.waitForSelector('#prTocSheet:not(.hidden)');
+  check('contents: the beginning, the psalm and “About this text”', (await page.$$eval('#prTocBody .arow', n=>n.map(x=>x.textContent))).join('|')==='Beginning|Psalm 50|About this text — source, licence, checks');
+  await page.goBack(); await page.waitForTimeout(150);
+  await page.click('#prAaBtn'); await page.waitForSelector('#prSetSheet:not(.hidden)');
+  const lh0 = await page.evaluate(()=>{ const p=document.querySelector('#prText .prv'); return parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize); });
+  await page.click('#prSizeSeg button[data-sz="+"]'); await page.click('#prLeadSeg button[data-lead="relaxed"]'); await page.click('#prMarginSeg button[data-margin="wide"]'); await page.click('#prThemeSeg button[data-prtheme="dark"]');
+  await page.click('#prAwakeSw'); await page.waitForTimeout(200);
+  const set1 = await page.evaluate(()=>{ const r=document.getElementById('prReader'), p=document.querySelector('#prText .prv');
+    return { prs:r.style.getPropertyValue('--prs'), lh:parseFloat(getComputedStyle(p).lineHeight)/parseFloat(getComputedStyle(p).fontSize), pad:getComputedStyle(document.getElementById('prText')).paddingLeft,
+      bg:getComputedStyle(r).backgroundColor, head:getComputedStyle(document.querySelector('#prText .prt')).color, th:r.getAttribute('data-prtheme'), store:JSON.parse(localStorage.getItem('pref:prReader')), wl:window.__wl.req }; });
+  check('reading settings: larger text, relaxed line spacing, wide margins and a dark page apply at once; headings stay legible on the dark page',
+    set1.prs==='1.25' && Math.abs(lh0-1.7)<0.02 && Math.abs(set1.lh-1.95)<0.02 && set1.pad==='40px' && set1.th==='dark' && set1.bg==='rgb(21, 17, 15)' && set1.head==='rgb(221, 169, 175)' ||console.log(set1, lh0));
+  check('keep the screen on: asks the browser to keep the screen awake while a prayer is open', set1.wl===1 && set1.store.awake===true);
+  await page.goBack(); await page.waitForTimeout(150);
+  await page.evaluate(()=>{ const r=document.getElementById('prReader'), t=document.querySelector('[data-k="0.12"]'); r.scrollTop=t.offsetTop-document.getElementById('prBar').offsetHeight; r.dispatchEvent(new Event('scroll')); });
+  await page.waitForTimeout(700);
+  await page.click('#prFavBtn'); await page.waitForTimeout(100);
+  const fav = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:prFav')||'[]'));
+  await page.click('#prClose'); await page.waitForTimeout(250);
+  const closed = await page.evaluate(()=>({ hidden:document.getElementById('prReader').hidden, lock:document.documentElement.classList.contains('rdopen'), pos:JSON.parse(localStorage.getItem('reader:prPos')||'{}')['psalm-50'], rel:window.__wl.rel }));
+  check('favourite: the heart in the reader marks the prayer', fav.join(',')==='psalm-50');
+  check('closing the reader keeps the place (verse 14 of Psalm 50) and lets the screen sleep again', closed.hidden && !closed.lock && closed.pos && closed.pos.k==='0.12' && closed.rel===1 || console.log(closed));
+  await page.goBack(); await page.waitForTimeout(200);
+  await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
+  await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow');
+  const home2 = await page.evaluate(()=>({ cont:!document.getElementById('prContinue').classList.contains('hidden') && document.getElementById('prContTitle').textContent,
+    favs:[...document.querySelectorAll('#prFavList .prrow')].map(r=>r.getAttribute('data-entry')).join(',') }));
+  check('after reopening the app: “Continue” returns to Psalm 50, which is in Favourites', home2.cont==='Psalm 50' && home2.favs==='psalm-50');
+  await page.click('#prContinue'); await page.waitForSelector('#prReader:not([hidden]) .prv');
+  const resumed = await page.evaluate(()=>{ const r=document.getElementById('prReader'), t=document.querySelector('[data-k="0.12"]'), bar=document.getElementById('prBar').offsetHeight;
+    return { near: Math.abs((t.offsetTop - bar) - r.scrollTop) < 40, prs:r.style.getPropertyValue('--prs'), th:r.getAttribute('data-prtheme') }; });
+  check('Continue opens the reader at the place left, with the reading settings remembered', resumed.near && resumed.prs==='1.25' && resumed.th==='dark' || console.log(resumed));
+  await page.click('#prClose'); await page.waitForTimeout(200);
+  // every kind of line the reader can show, with a test document (not a prayer; not part of the app's data)
+  await page.evaluate(()=>{ localStorage.setItem('user:commem', JSON.stringify({living:[{name:'Xenia Testname', note:'test'}], departed:[]})); localStorage.setItem('pref:prReader', JSON.stringify({theme:'light'}));
+    window.__prShowDoc({ title:'Test document', lang:'en', sections:[{ id:'a', title:'Section A', kind:'canon', items:[
+      {t:'heading', x:'Test heading'}, {t:'rubric', x:'Test rubric words.'}, {t:'text', x:'Test prayer words.'}, {t:'text', who:'Reader', x:'Test words with a speaker.'},
+      {t:'refrain', x:'Test refrain.'}, {t:'troparion', tone:4, x:'Test troparion.'}, {t:'kontakion', tone:8, x:'Test kontakion.'}, {t:'ikos', x:'Test ikos.'}, {t:'irmos', x:'Test irmos.'},
+      {t:'commemoration', list:'living'} ].concat(Array.from({length:40}, (_, i)=>({t:'text', x:'Test line '+(i+1)+'.'}))) }, { id:'b', title:'Section B', kind:'ode', items:[{t:'text', x:'Second section.'}] }] }); });
+  await page.waitForSelector('#prReader:not([hidden]) .prr');
+  const kinds = await page.evaluate(()=>{ const cs=s=>getComputedStyle(document.querySelector('#prText '+s));
+    return { rub:cs('.prr').fontStyle+'/'+cs('.prr').color, txt:cs('.prp').fontStyle+'/'+cs('.prp').color, head:cs('.prh').color, h3:cs('.prh3').color, ref:cs('.prref').fontStyle+'/'+cs('.prref').color,
+      labs:[...document.querySelectorAll('#prText .prlab')].map(x=>x.textContent).join('|'), who:document.querySelector('#prText .prwho').textContent,
+      names:document.querySelector('#prText .prcm').textContent, foot:!document.getElementById('prFoot').classList.contains('hidden') }; });
+  check('the reader sets rubrics apart from the words of prayer (italic, gold) and gives headings, refrains and hymn labels their own burgundy and gold',
+    kinds.rub==='italic/rgb(134, 103, 44)' && kinds.txt==='normal/rgb(48, 43, 37)' && kinds.head==='rgb(100, 30, 40)' && kinds.h3==='rgb(134, 103, 44)' && kinds.ref==='italic/rgb(100, 30, 40)' &&
+    kinds.labs==='Troparion · Tone 4|Kontakion · Tone 8|Ikos|Irmos' && kinds.who==='Reader' || console.log(kinds));
+  check('where a text has a place for names, your commemoration list is shown there; texts with several sections get Previous and Next', /Xenia Testname/.test(kinds.names) && kinds.foot);
+  await page.click('#prNext'); await page.waitForTimeout(200);
+  const nx = await page.evaluate(()=>({ where:document.getElementById('prRWhere').textContent, nextOff:document.getElementById('prNext').disabled }));
+  check('Next goes to the next section and says where you are', /^Section B · 2 of 2$/.test(nx.where) && nx.nextOff);
+  await page.click('#prClose'); await page.waitForTimeout(150);
+
+  // 15d. search
+  await page.click('#prSearch'); await page.fill('#prSearch','Macarius'); await page.waitForTimeout(500);
+  const s1 = await page.$$eval('#prResults .prrow', n=>n.map(r=>r.getAttribute('data-entry')).join(','));
+  await page.fill('#prSearch','hyssop'); await page.waitForTimeout(500);
+  const s2 = await page.evaluate(()=>[...document.querySelectorAll('#prResults .prrow')].map(r=>r.getAttribute('data-entry')+'='+r.querySelector('.prst').textContent).join(','));
+  await page.fill('#prSearch','guardian angel'); await page.waitForTimeout(400);
+  const s3 = await page.$$eval('#prResults .prrow', n=>n.map(r=>r.getAttribute('data-entry')).join(','));
+  await page.fill('#prSearch','qqqzzz'); await page.waitForTimeout(400);
+  const s4 = await page.textContent('#prResults');
+  check('search finds prayers by what they contain (Macarius → morning and evening prayers), by their words (hyssop → Psalm 50, with the line), and says when nothing matches',
+    s1==='morning-prayers,evening-prayers' && /^psalm-50=“Thou shalt sprinkle me with hyssop/.test(s2) && s3.split(',').includes('communion-canons') && /No results/.test(s4) || console.log(s1, s2, s3));
+  await page.click('#prSearchClear');
+
+  // 15e. commemoration lists
+  await page.evaluate(()=>localStorage.removeItem('user:commem'));
+  await page.click('#prCats1 .lrow[data-cat="commem"]'); await page.click('#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
+  for(const [n,note] of [['Xenia Testname','godmother'],['Ioann Testname',''],['Paisios Testname','asked for prayers']]){ await page.fill('#cmName', n); await page.fill('#cmNote', note); await page.click('#cmAddBtn'); await page.waitForTimeout(80); }
+  await page.click('#cmList li:nth-child(3) .cmbtn[aria-label^="Move up"]'); await page.waitForTimeout(80);
+  await page.click('#cmList li:nth-child(3) .cmbtn[aria-label^="Edit"]'); await page.fill('#cmList li:nth-child(3) input.cmin:not(.cmnote)', 'Ioann Testname (John)'); await page.click('#cmList li:nth-child(3) .btn.soft');
+  await page.click('#cmList li:nth-child(1) .cmbtn[aria-label^="Remove"]'); await page.click('#cmList li:nth-child(1) .pkconfirm .btn.soft'); await page.waitForTimeout(80);
+  await page.click('.cmseg button[data-list="departed"]'); await page.fill('#cmName','Anna Testname'); await page.click('#cmAddBtn'); await page.waitForTimeout(80);
+  const cm = await page.evaluate(()=>JSON.parse(localStorage.getItem('user:commem')));
+  check('commemoration lists: add with a note, move, edit, remove (after asking), for the living and the departed', JSON.stringify(cm)===
+    JSON.stringify({living:[{name:'Paisios Testname',note:'asked for prayers'},{name:'Ioann Testname (John)',note:''}], departed:[{name:'Anna Testname',note:''}]}) || console.log(JSON.stringify(cm)));
+  check('the lists say plainly that names stay on this phone, and that they are not the commemoration at the Divine Liturgy', /never sends them to any server or person/.test(await page.textContent('#prPage')) && /not the commemoration at the Divine Liturgy/.test(await page.textContent('#prPage')));
+  await page.click('#cmRead'); await page.waitForSelector('#prReader:not([hidden]) .prp');
+  check('“Read the names” shows the list large and plain for the time of prayer', (await page.$$eval('#prText .prp', n=>n.map(x=>x.textContent))).join('|')==='Anna Testname');
+  await page.click('#prClose'); await page.waitForTimeout(150);
+  await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
+  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="morning-prayers"]'); await page.waitForSelector('#prPage .prcmbox');
+  check('the Morning Prayers page shows your names at “For the Living” and “For the Departed”', (await page.$$eval('#prPage .prcmbox', n=>n.map(x=>x.querySelectorAll('li').length).join(',')))==='2,1');
+  check('no name from the lists was ever sent over the network', sent.length>0 && sent.every(s=>!/Testname/.test(s)));
+  await page.goBack(); await page.waitForTimeout(150); await page.goBack(); await page.waitForTimeout(150);
+
+  // 15f. Today: the prayers, seasonal notes, shortcuts
+  await tab(page,'today');
+  const P27 = await page.evaluate(()=>{ const p=window.__paschaCivil(2027); return [p.getFullYear(), p.getMonth(), p.getDate()]; });
+  const isoOf = n => { const d=new Date(P27[0],P27[1],P27[2]+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+  const todayPr = async iso => { await setDate(page, iso); await page.waitForSelector('.reading',{timeout:5000}); await page.waitForTimeout(250);
+    return page.evaluate(()=>({ m:document.getElementById('tdMorningSub').textContent, s:document.getElementById('tdSeasonal').classList.contains('hidden') ? '' : document.getElementById('tdSeasonalTitle').textContent })); };
+  const bw = await todayPr(isoOf(2)), lentWed = await todayPr(isoOf(-46)), lentSat = await todayPr(isoOf(-43)), ordinary = await todayPr(isoOf(70));
+  check('Bright Week (Tuesday after Pascha 2027): the ROCOR note on the Paschal Hours, which open from Today; nothing is replaced automatically', /^Bright Week: by pious tradition the Paschal Hours are read in place of/.test(bw.m) && bw.s==='The Paschal Hours');
+  check('Great Lent: the Prayer of St Ephrem on weekdays (Wednesday of the first week), not on Saturday; no seasonal row on an ordinary day', lentWed.s==='The Prayer of St Ephrem' && lentSat.s==='' && ordinary.s==='' && /ROCOR diocese/.test(ordinary.m));
+  await page.click('#today'); await page.waitForSelector('.reading',{timeout:5000});
+  await page.click('#tdMorning'); await page.waitForSelector('#prPage .prol');
+  const fromToday = await page.evaluate(()=>({ tab:document.querySelector('.tab.active').getAttribute('data-tab'), h:document.querySelector('#prPage h2').textContent }));
+  await page.goBack(); await page.waitForTimeout(200); await page.goBack(); await page.waitForTimeout(250);
+  check('Morning Prayers on Today open the prayer book’s page for them; Back returns through the library to Today', fromToday.tab==='prayer' && fromToday.h==='Morning Prayers' && (await visibleView(page))==='today');
+  await page.click('#customiseBtn'); await page.waitForSelector('#custShortcuts .switch');
+  const shc = await page.$$eval('#custShortcuts .switch', n=>n.map(x=>x.getAttribute('data-shortcut')+(x.getAttribute('aria-checked')==='true'?'+':'-')).join(','));
+  await page.click('#custShortcuts .switch[data-shortcut="small-compline"]');
+  await page.goBack(); await page.waitForTimeout(200);
+  const shRows = await page.$$eval('#tdShortcuts .prshort', n=>n.map(x=>x.getAttribute('data-pr')+'='+x.querySelector('.ltxt').firstChild.textContent).join(','));
+  check('shortcuts on Today: Small Compline, the Order of Preparation and the Thanksgiving can be added (none at first); a chosen one appears on Today',
+    shc==='communion-order-,communion-thanksgiving-,small-compline-' && shRows==='small-compline=Small Compline' && (await page.evaluate(()=>localStorage.getItem('pref:prShortcuts')))==='["small-compline"]' || console.log(shc, shRows));
+  check('no counts, streaks, scores or badges anywhere in the app', !/\bstreaks?\b|\bscores?\b|\bbadges?\b|days in a row/i.test(await page.evaluate(()=>document.body.innerText)));
+  await ctx.close();
+
+  // 15g. offline: the prayer book's texts are saved only when each matches its checksum
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  const psFile = CAT.entries.find(e=>e.id==='psalm-50').file;
+  let tamper = true;
+  await page.route('**/'+psFile, r=> tamper ? r.fulfill({status:200, contentType:'application/json', body: fs.readFileSync(path.join(DIR,psFile),'utf8').replace('hyssop','hysop')}) : r.continue());
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
+  await page.click('#setBtn'); await page.waitForSelector('#pkg-prayers-en .pkbtn:not(.hidden)',{timeout:5000});
+  await page.click('#pkg-prayers-en .pkbtn');
+  const prFail = await waitPkg(page,'prayers-en',/^Saved 1 of 2 texts/,15000);
+  const inStore1 = await page.evaluate(async()=>(await (await caches.open('orthodox-readings-prayers-1')).keys()).map(r=>r.url.split('/').pop()).sort().join(','));
+  tamper = false;
+  await page.click('#pkg-prayers-en .pkbtn');
+  const prOK = await waitPkg(page,'prayers-en',/^Saved on this device/,15000);
+  const inStore2 = await page.evaluate(async()=>(await (await caches.open('orthodox-readings-prayers-1')).keys()).length);
+  check('saving the prayer book: a text that does not match its checksum is refused and not kept; Retry then saves both', prFail && /^jesus-prayer\.[0-9a-f]{10}\.json$/.test(inStore1) && prOK && inStore2===2 || console.log(inStore1, await pkgStat(page,'prayers-en')));
+  await ctx.setOffline(true);
+  await page.click('.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
+  await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.waitForSelector('#prPage .prrow');
+  const offStat = await page.$eval('#prPage .prrow[data-entry="psalm-50"] .prst', e=>e.textContent);
+  await page.click('#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv',{timeout:5000}).catch(()=>{});
+  const offRead = await page.evaluate(()=>document.querySelectorAll('#prText .prv').length);
+  check('with no connection: the prayer book opens, Psalm 50 shows as saved on this device and reads in full', offStat==='In the app · saved on this device' && offRead===19 || console.log(offStat, offRead));
+  await ctx.close();
+
+  // 15h. backup and restore of the prayer book's records
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block', acceptDownloads:true }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  const prSeed = { 'user:prFav':JSON.stringify(['psalm-50']), 'user:commem':JSON.stringify({living:[{name:'Xenia Testname',note:'godmother'}], departed:[{name:'Anna Testname',note:''}]}),
+    'reader:prPos':JSON.stringify({'psalm-50':{k:'0.12',t:5}}), 'pref:prReader':JSON.stringify({size:3,lead:'relaxed',theme:'dark'}), 'pref:prShortcuts':JSON.stringify(['small-compline']) };
+  await page.addInitScript(s=>{ if(!sessionStorage.getItem('seeded')){ for(const k in s) localStorage.setItem(k,s[k]); sessionStorage.setItem('seeded','1'); } }, prSeed);
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
+  await page.click('#setBtn'); await page.click('#backupBtn');
+  const bkTxt = await page.textContent('#backupBody');
+  check('Save a backup warns that the file holds the names in the commemoration lists', /and the 2 names in your commemoration lists\. Anyone who has the file can read them/.test(bkTxt) && /1 favourite prayer/.test(bkTxt));
+  const [dl2] = await Promise.all([ page.waitForEvent('download'), page.click('#bkDownload') ]);
+  const dl2Path = path.join(os.tmpdir(), 'dr-backup-prayer.json'); await dl2.saveAs(dl2Path);
+  const bk2 = JSON.parse(fs.readFileSync(dl2Path,'utf8'));
+  check('the backup holds favourite prayers, places, reader settings, shortcuts and both commemoration lists — as new fields in the same format version, which apps 35 and 36 ignore', bk2.version===1 && bk2.data.prayer.favourites.join(',')==='psalm-50' &&
+    bk2.data.prayer.positions['psalm-50'].k==='0.12' && bk2.data.prayer.reader.lead==='relaxed' && bk2.data.prayer.shortcuts.join(',')==='small-compline' &&
+    bk2.data.commemorations.living[0].name==='Xenia Testname' && bk2.data.commemorations.departed[0].name==='Anna Testname');
+  const mergeT = await page.evaluate(bk=>{ const r=window.__readBackup(bk);
+    localStorage.setItem('user:commem', JSON.stringify({living:[{name:'Paisios Testname',note:''},{name:'Xenia Testname',note:'godmother'}], departed:[]}));
+    localStorage.setItem('user:prFav', JSON.stringify(['jesus-prayer'])); localStorage.setItem('pref:prReader', JSON.stringify({size:0}));
+    const m=window.__mergeData(window.__deviceData(), r.data);
+    const v1=window.__readBackup({format:'daily-readings-backup', version:1, created:'2026-01-01T00:00:00Z', app:'36', data:{bookmarks:[{b:43,c:3,v:16}], savedSayings:['q001']}});
+    const m1=window.__mergeData(window.__deviceData(), v1.data);
+    const badN=window.__readBackup({format:'daily-readings-backup', version:1, data:{commemorations:{living:[{name:'  '},{name:42},'x',{name:'Ok Testname'}]}, prayer:{favourites:['psalm-50','<b>'], positions:{'psalm-50':{k:'x'}}}}});
+    return { bad:r.bad, living:m.commemorations.living.map(x=>x.name).join('|'), departed:m.commemorations.departed.map(x=>x.name).join('|'), favs:m.prayer.favourites.join(','), size:m.prayer.reader.size,
+      v1bad:v1.bad, v1living:m1.commemorations.living.length, v1bm:m1.bookmarks.length, badN:badN.bad, okN:badN.data.commemorations.living.map(x=>x.name).join('|') }; }, bk2);
+  check('merge: names in the backup that are not on this device are added (no duplicates), favourites joined, reader settings here kept',
+    mergeT.bad===0 && mergeT.living==='Paisios Testname|Xenia Testname' && mergeT.departed==='Anna Testname' && mergeT.favs==='jesus-prayer,psalm-50' && mergeT.size===0 || console.log(mergeT));
+  check('a backup made by app 35 or 36 still restores, and leaves the commemoration lists on this device as they are', mergeT.v1bad===0 && mergeT.v1living===2 && mergeT.v1bm===1);
+  check('restore checks every name and prayer record: empty or malformed ones are left out and counted', mergeT.badN===5 && mergeT.okN==='Ok Testname' || console.log(mergeT));
+  await page.goBack().catch(()=>{}); await page.waitForTimeout(150);
+  await page.setInputFiles('#restoreFile', { name:'b.json', mimeType:'application/json', buffer: fs.readFileSync(dl2Path) });
+  await page.waitForSelector('#restoreSheet:not(.hidden)',{timeout:5000});
+  await page.click('#restoreBody .opt[data-mode="replace"]'); await page.click('#bkRestoreGo');
+  await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#bkReplaceYes') ]); await page.waitForSelector('.reading',{timeout:5000});
+  const rep = await page.evaluate(()=>({ cm:JSON.parse(localStorage.getItem('user:commem')), fav:localStorage.getItem('user:prFav'), rd:JSON.parse(localStorage.getItem('pref:prReader')) }));
+  await page.click('#setBtn');
+  await Promise.all([ page.waitForNavigation({waitUntil:'networkidle'}), page.click('#undoBtn') ]); await page.waitForSelector('.reading',{timeout:5000});
+  const und = await page.evaluate(()=>({ cm:JSON.parse(localStorage.getItem('user:commem')), fav:localStorage.getItem('user:prFav') }));
+  check('Replace makes the lists and prayer records match the backup; Undo puts back what was here', rep.cm.living.map(x=>x.name).join('|')==='Xenia Testname' && rep.fav==='["psalm-50"]' && rep.rd.lead==='relaxed' &&
+    und.cm.living.map(x=>x.name).join('|')==='Paisios Testname|Xenia Testname' && und.fav==='["jesus-prayer"]');
+  await ctx.close();
+
+  // 15i. every prayer screen fits phones (Galaxy Fold cover and inner), tablet and desktop, light and dark
+  for(const vp of [[344,882,'Fold cover'],[690,829,'Fold inner'],[768,1024,'tablet'],[1280,800,'desktop']]){
+    ctx = await browser.newContext({ viewport:{width:vp[0],height:vp[1]}, colorScheme: vp[0]===344 ? 'dark' : 'light' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+    await page.addInitScript(()=>{ localStorage.setItem('user:commem', JSON.stringify({living:[{name:'Konstantinos Alexandropoulos-Testname', note:'a long note for the test of narrow screens'}], departed:[]})); });
+    await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
+    await tab(page,'prayer'); await page.waitForSelector('#prCats1 .lrow');
+    const over = [];
+    const ov = async label => { const o=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth); if(o>0) over.push(label+':'+o); };
+    await ov('library');
+    for(const [cat, entry] of [['daily','morning-prayers'],['communion','communion-canons'],['compline','small-compline'],['commem','commem-lists']]){
+      await page.click(`#prCats1 .lrow[data-cat="${cat}"]`); await page.waitForSelector('#prPage .prrow'); await ov(cat);
+      await page.click(`#prPage .prrow[data-entry="${entry}"]`); await page.waitForTimeout(250); await ov(entry);
+      await page.goBack(); await page.waitForTimeout(120); await page.goBack(); await page.waitForTimeout(120);
+    }
+    await page.click('#prCats2 .lrow[data-cat="external"]'); await page.waitForTimeout(150); await ov('external'); await page.goBack(); await page.waitForTimeout(120);
+    await page.click('#prCats1 .lrow[data-cat="daily"]'); await page.click('#prPage .prrow[data-entry="psalm-50"]'); await page.waitForSelector('#prReader:not([hidden]) .prv');
+    const rov = await page.evaluate(()=>{ const r=document.getElementById('prReader'); return { o:r.scrollWidth - r.clientWidth, col:document.getElementById('prText').getBoundingClientRect().width }; });
+    if(rov.o>0) over.push('reader:'+rov.o);
+    check(`prayer book on ${vp[2]} ${vp[0]}×${vp[1]}${vp[0]===344?' (dark)':''}: library, sections, prayers, lists and reader fit without sideways scrolling; the reading column stays readable`, over.length===0 && rov.col<=680 || console.log(over, rov));
+    await ctx.close();
+  }
+
+  // 15j. the review copy keeps its own saved data
+  const PV = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-pv-')); execSync(`python3 "${path.join(DIR,'tools','make_preview.py')}" "${path.join(PV,'preview')}"`);
+  const PVPORT = 8097, pvBase = `http://localhost:${PVPORT}/daily-readings/`;
+  const pvServer = await serve(PVPORT, [['/daily-readings/preview/', path.join(PV,'preview')], ['/daily-readings/', DIR]]);
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  const liveSeed = { 'pref:theme':'light', 'user:bookmarks':JSON.stringify([{b:43,c:3,v:16,s:'For God',t:1}]), 'user:commem':JSON.stringify({living:[{name:'Live Testname',note:''}],departed:[]}),
+    [dayKey(addDays(t0,-40))]: JSON.stringify({t:1, data:MOCK}) };
+  await page.goto(pvBase+'packages.json',{waitUntil:'domcontentloaded'}).catch(()=>{});     // the website, without running either app
+  await page.evaluate(s=>{ localStorage.clear(); for(const k in s) localStorage.setItem(k,s[k]); }, liveSeed);
+  await page.goto(pvBase+'preview/',{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  await page.evaluate(()=>{ localStorage.setItem('dr-preview:pref:theme','dark'); });
+  await page.click('.tab[data-tab="prayer"]'); await page.waitForSelector('#prCats1 .lrow');
+  await page.click('#prCats1 .lrow[data-cat="commem"]'); await page.click('#prPage .prrow[data-entry="commem-lists"]'); await page.waitForSelector('#cmAdd');
+  const pvFirst = await page.$$eval('#cmList .cmname', n=>n.map(x=>x.textContent).join('|'));
+  await page.fill('#cmName','Preview Testname'); await page.click('#cmAddBtn'); await page.waitForTimeout(100);
+  await page.waitForTimeout(5300);                       // housekeeping runs 5 seconds after opening
+  const pv = await page.evaluate(k=>{ const all={}; for(let i=0;i<localStorage.length;i++){ const key=localStorage.key(i); all[key]=localStorage.getItem(key); } return { all, old:all[k] }; }, dayKey(addDays(t0,-40)));
+  const liveKeysSame = Object.keys(liveSeed).every(k=>pv.all[k]===liveSeed[k]);
+  const pvOwn = Object.keys(pv.all).filter(k=>!(k in liveSeed));
+  check('review copy: starts with a copy of the live app’s records, then keeps everything under its own “dr-preview:” keys', /Live Testname/.test(pvFirst) &&
+    JSON.parse(pv.all['dr-preview:user:commem']).living.map(x=>x.name).join('|')==='Live Testname|Preview Testname' && pvOwn.every(k=>k.indexOf('dr-preview:')===0) || console.log(pvOwn));
+  check('review copy: never changes or clears the live app’s data (settings, records, names, saved days)', liveKeysSame && JSON.parse(pv.all['user:commem']).living.length===1 && pv.old===liveSeed[dayKey(addDays(t0,-40))]);
+  await page.goto(pvBase,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  const live2 = await page.evaluate(()=>({ theme:document.documentElement.getAttribute('data-theme'), names:JSON.parse(localStorage.getItem('user:commem')).living.length }));
+  check('the live app afterwards: its own theme and its own one name, untouched by the review copy', live2.theme==='light' && live2.names===1);
+  await ctx.close(); await new Promise(r=>pvServer.close(r)); fs.rmSync(PV,{recursive:true,force:true});
+
   await browser.close();
   await new Promise(r=>server.close(r));
 
@@ -1395,7 +1730,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     });
     check('review copy shows a Preview tag and has its own service worker and caches', tag && iso.regs.join(',')==='/daily-readings/,/daily-readings/preview/' && iso.keys.includes(PREVIEW_CACHE));
     check('review copy leaves the live app’s caches in place and restores its offline page', iso.liveIsLive && iso.keys.filter(k=>k.startsWith('orthodox-readings-')).sort().join(',')===liveKeys && liveKeys.includes('orthodox-readings-v34'));
-    check('review copy does not clear the live app’s NKJV copies (the two share this website’s storage)', nkjvLive>0 && iso.nkjv===nkjvLive);
+    check('review copy does not clear the live app’s NKJV copies (it keeps its own saved data apart)', nkjvLive>0 && iso.nkjv===nkjvLive);
     await ctx.setOffline(true);
     await page.goto(swBase,{waitUntil:'domcontentloaded'}).catch(()=>{}); await page.waitForTimeout(800);
     const liveOff = await page.evaluate(()=>!!document.querySelector('.tabs') && !document.getElementById('tdSeason') && !document.querySelector('.top .preview'));

@@ -13,13 +13,18 @@ modules in src/:
     src/sw.template.js      the offline service worker
     src/manifest.json       the home-screen manifest
     data/sources.json       the content source registry (shown in Settings -> Sources & licences)
+    data/prayers/           the prayer book: library.json and the texts (checked by tools/prayers/catalogue.py,
+                            written out as prayers/catalogue.json and prayers/texts/<id>.<hash>.json)
 
 Versioning is automatic: VERSION below is the human version; BUILD is a hash of everything the app
 ships. The service worker's cache name carries both, so every change reaches installed phones.
 """
 import hashlib, json, os, re, sys
 
-VERSION = "36"                       # the human version number shown in Settings
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "prayers"))
+import catalogue as prayerbook                    # noqa: E402  (tools/prayers/catalogue.py)
+
+VERSION = "37"                       # the human version number shown in Settings
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "src")
 
@@ -44,12 +49,12 @@ PACKAGES = [
      "cache": "texts", "files": ["greek-pt/%d.json" % b for b, _ in NT]},
 ]
 
-def build_packages():
+def build_packages(extra, generated):
     out = []
-    for p in PACKAGES:
+    for p in PACKAGES + extra:
         h = hashlib.sha256(); size = 0
         for f in p["files"]:
-            b = open(os.path.join(ROOT, f), "rb").read()
+            b = generated[f] if f in generated else open(os.path.join(ROOT, f), "rb").read()
             h.update(f.encode() + b"\0" + b); size += len(b)
         q = dict(p); q["bytes"] = size; q["version"] = h.hexdigest()[:12]
         out.append(q)
@@ -62,8 +67,30 @@ def main(check=False):
     js, js_files = joined("js", ".js")
     sources = json.loads(read("data", "sources.json")) if os.path.exists(os.path.join(ROOT, "data", "sources.json")) else None
 
+    # The prayer book: check every entry and text, then write the catalogue and the texts under prayers/
+    try:
+        cat_txt, prayer_files, prayer_pkg = prayerbook.build(ROOT, set(s["id"] for s in (sources or {}).get("sources", [])))
+    except prayerbook.DataError as e:
+        sys.exit("build: prayer book data — %s" % e)
+    stale = []
+    tdir = os.path.join(ROOT, "prayers", "texts")
+    have = sorted("prayers/texts/" + n for n in os.listdir(tdir)) if os.path.isdir(tdir) else []
+    for old in have:
+        if old not in prayer_files:
+            stale.append(old + " (no longer used)")
+            if not check:
+                os.remove(os.path.join(ROOT, old))
+    for name, body in prayer_files.items():
+        path = os.path.join(ROOT, name)
+        if not os.path.exists(path) or open(path, "rb").read() != body:
+            stale.append(name)
+            if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                with open(path, "wb") as f:
+                    f.write(body)
+
     # Every file the app shell needs offline (fonts, sayings, icons) is part of the build hash.
-    shell_assets = ["manifest.webmanifest", "packages.json", "fathers.json", "icon-192.png", "icon-512.png",
+    shell_assets = ["manifest.webmanifest", "packages.json", "prayers/catalogue.json", "fathers.json", "icon-192.png", "icon-512.png",
                     "apple-touch-icon.png", "favicon-32.png"] + \
                    ["fonts/" + n for n in sorted(os.listdir(os.path.join(ROOT, "fonts"))) if n.endswith(".woff2")]
     if sources is not None:
@@ -72,15 +99,15 @@ def main(check=False):
     page = (head + "<style>\n" + css + "</style>\n</head>\n<body>\n" + html + "<script>\n(function(){\n" + js +
             "})();\n</script>\n</body>\n</html>\n")
 
-    packages = build_packages()
+    packages = build_packages([prayer_pkg] if prayer_pkg["files"] else [], prayer_files)
     manifest = json.loads(read("src", "manifest.json"))
     manifest_txt = json.dumps(manifest, indent=2, ensure_ascii=False) + "\n"
     pk_txt = json.dumps({"format": "daily-readings-packages", "version": 1, "packages": packages}, ensure_ascii=False, indent=1) + "\n"
 
     h = hashlib.sha256()
-    h.update(page.encode()); h.update(manifest_txt.encode()); h.update(pk_txt.encode())
+    h.update(page.encode()); h.update(manifest_txt.encode()); h.update(pk_txt.encode()); h.update(cat_txt.encode())
     for a in shell_assets:
-        if a in ("manifest.webmanifest", "packages.json"):      # generated here; already hashed above
+        if a in ("manifest.webmanifest", "packages.json", "prayers/catalogue.json"):      # generated here; already hashed above
             continue
         h.update(a.encode() + b"\0" + open(os.path.join(ROOT, a), "rb").read())
     sw_src = read("src", "sw.template.js")
@@ -92,14 +119,15 @@ def main(check=False):
                 .replace("@@ASSETS@@", ",\n".join('  "./%s"' % a for a in shell_assets)))
     assert "@@" not in page and "@@" not in sw, "unreplaced placeholder"
 
-    outputs = {"index.html": page, "sw.js": sw, "manifest.webmanifest": manifest_txt, "packages.json": pk_txt}
-    stale = []
+    outputs = {"index.html": page, "sw.js": sw, "manifest.webmanifest": manifest_txt, "packages.json": pk_txt,
+               "prayers/catalogue.json": cat_txt}
     for name, text in outputs.items():
         path = os.path.join(ROOT, name)
         old = open(path, encoding="utf-8").read() if os.path.exists(path) else None
         if old != text:
             stale.append(name)
             if not check:
+                os.makedirs(os.path.dirname(path), exist_ok=True)
                 with open(path, "w", encoding="utf-8") as f:
                     f.write(text)
     if check:

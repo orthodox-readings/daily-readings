@@ -17,12 +17,19 @@ The copy is meant to be served at <site>/daily-readings/preview/. It differs fro
     fetched as the live app's offline page. The script puts the real live page back a few seconds later;
   * the production service worker's "leave /preview/ alone" line is removed (it has no meaning inside the copy);
   * its Content-Security-Policy names its own two inline scripts (their hashes differ from the live page's);
+  * it asks search engines not to index it (a robots "noindex" line), since it is for testing;
+  * its sayings of the Fathers are only those whose English rendering is public domain: the others wait until their
+    translations' licences are confirmed, so the review copy redistributes nothing whose licence is unresolved.
+    (`--all-sayings` keeps the full collection, for a copy that is not published.) The parish's bank details are
+    never in it: it is made from the public edition;
   * nothing else: readings, data files, fonts and the version number are identical to the production build.
 """
 import base64, hashlib, json, os, re, shutil, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "..", "preview-build")
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+ALL_SAYINGS = "--all-sayings" in sys.argv[1:]
+out = ARGS[0] if ARGS else os.path.join(REPO, "..", "preview-build")
 if os.path.isdir(out):
     shutil.rmtree(out)
 os.makedirs(out)
@@ -35,6 +42,9 @@ def sub_once(text, old, new, what):
 
 html = open(os.path.join(REPO, "index.html"), encoding="utf-8").read()
 html = sub_once(html, "<title>Daily Readings</title>", "<title>Daily Readings (Preview)</title>", "title")
+html = sub_once(html, '<meta charset="utf-8">\n', '<meta charset="utf-8">\n<meta name="robots" content="noindex, nofollow">\n', "charset line")
+if 'id="supportOverlay"' in html or 'class="suplbl">BSB<' in html:
+    sys.exit("make_preview: index.html is the personal edition (it has the parish's bank details) — build the public edition first")
 html = sub_once(html, '<p class="t">Daily Readings</p>\n    </div>',
                 '<p class="t">Daily Readings</p>\n    </div><span class="preview" title="Development version for review">Preview</span>',
                 "header title")
@@ -90,6 +100,15 @@ open(os.path.join(out, "manifest.webmanifest"), "w", encoding="utf-8").write(jso
 
 for f in ("fathers.json", "packages.json", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon-32.png"):
     shutil.copy(os.path.join(REPO, f), out)
+if not ALL_SAYINGS:
+    fathers = json.load(open(os.path.join(REPO, "fathers.json"), encoding="utf-8"))
+    kept = [q for q in fathers["quotes"] if q.get("licence") == "Public domain"]
+    if not kept:
+        sys.exit("make_preview: no public-domain sayings to include")
+    fathers["quotes"] = kept
+    fathers["about"] = ("Review copy: only the sayings whose English rendering is public domain (%d of %d). The rest of the "
+                        "collection waits until its translations' licences are confirmed. " % (len(kept), len(json.load(open(os.path.join(REPO, "fathers.json"), encoding="utf-8"))["quotes"]))) + fathers.get("about", "")
+    open(os.path.join(out, "fathers.json"), "w", encoding="utf-8").write(json.dumps(fathers, indent=1, ensure_ascii=False) + "\n")
 for d in ("greek", "greek-pt", "kjv", "fonts", "data", "prayers"):
     shutil.copytree(os.path.join(REPO, d), os.path.join(out, d))
 print("preview copy written to", os.path.abspath(out))

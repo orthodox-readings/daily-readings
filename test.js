@@ -2307,6 +2307,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     if(haveV34) break;
   }
   execSync(`python3 "${path.join(DIR,'tools','make_preview.py')}" "${PREV}"`);
+  const pvF = JSON.parse(fs.readFileSync(path.join(PREV,'fathers.json'),'utf8')), pvHtml = fs.readFileSync(path.join(PREV,'index.html'),'utf8');
+  check('v39 the review copy redistributes nothing with an unresolved licence: only public-domain sayings, each checked against two copies ('+pvF.quotes.length+'); no parish bank details; search engines asked not to index it',
+    pvF.quotes.length>=6 && pvF.quotes.every(q=>q.licence==='Public domain' && q.verified && q.verified.against.length>=2) && !/032-695|id="supportOverlay"/.test(pvHtml) &&
+    /<meta name="robots" content="noindex, nofollow">/.test(pvHtml) || console.log(pvF.quotes.length));
   let liveRoot = DIR;
   const SWPORT = 8098, swBase = `http://localhost:${SWPORT}/daily-readings/`;
   const swServer = await serve(SWPORT, [['/daily-readings/preview/', PREV], ['/daily-readings/', ()=>liveRoot]]);

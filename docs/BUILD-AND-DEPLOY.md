@@ -16,7 +16,7 @@ one page (`index.html`) plus data files, served by GitHub Pages. Nothing here co
 | `npm run check` (`python3 tools/build.py --check`) | Fails if any built file is out of date. Run before committing. |
 | `npm run build:personal` | The personal edition (with the parish support details), written to `../personal-build/` — never over the repository. |
 | `python3 tools/registry_docs.py` | Rewrites `docs/ROCOR-VERIFICATION.md` and `docs/LICENSING.md` from `data/rocor/registry.json` and `data/sources.json`. |
-| `npm run preview` (`python3 tools/make_preview.py ../preview-build`) | The review copy for `/daily-readings/preview/`: its own storage and caches, a "Preview" tag, its own CSP. |
+| `npm run preview` (`python3 tools/make_preview.py ../preview-build`) | The review copy for `/daily-readings/preview/`: its own storage and caches, a "Preview" tag, its own CSP, a robots "noindex" line, and only the public-domain sayings (the others wait for their licences; `--all-sayings` keeps them for a copy that is not published). It refuses the personal edition. |
 | `python3 tools/make_site.py OUT_DIR` | Copies exactly the files the live site needs into `OUT_DIR` (no sources, tools or tests). |
 
 The version number is `VERSION` in `tools/build.py`. Change it there only; the page, the service worker, the cache

@@ -34,7 +34,9 @@
   function paintSources(box){
     box.innerHTML="";
     var stats = (FATHERS && Array.isArray(FATHERS.quotes)) ? FATHERS.quotes.reduce(function(a,q){ a[quoteStatus(q)]=(a[quoteStatus(q)]||0)+1; return a; }, {}) : null;
-    SOURCES.forEach(function(s){
+    // The sources the app uses or links to; candidates that are not used stay in the register (data/sources.json,
+    // docs/LICENSING.md), and the parish's details appear only in the personal edition
+    SOURCES.filter(function(s){ return !/^not used/i.test(s.status||"") && !(s.id==="parish" && APP_EDITION!=="personal"); }).forEach(function(s){
       var det=document.createElement("details"); det.className="srcitem";
       var sum=document.createElement("summary"); sum.appendChild(mk("span","stitle",s.title||""));
       if(s.status) sum.appendChild(mk("span","stag"+(/paused/i.test(s.status) ? " paused" : (/link/i.test(s.status) ? " link" : "")), s.status));

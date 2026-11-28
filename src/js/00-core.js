@@ -24,7 +24,7 @@
       var m = {};
       return {
         getItem: function(k){ return Object.prototype.hasOwnProperty.call(m,k) ? m[k] : null; },
-        setItem: function(k,v){ m[k] = String(v); },
+        setItem: function(k,v){ m[k] = String(v); return true; },
         removeItem: function(k){ delete m[k]; },
         keys: function(){ return Object.keys(m); },
         shared: false
@@ -32,7 +32,8 @@
     }
     var api = {
       getItem: function(k){ return ls.getItem(STORE_NS+k); },
-      setItem: function(k,v){ ls.setItem(STORE_NS+k, v); },
+      // A write that the browser refuses (storage full, or blocked) is reported once, never thrown at the caller
+      setItem: function(k,v){ try{ ls.setItem(STORE_NS+k, v); return true; }catch(e){ storeRefused(k); return false; } },
       removeItem: function(k){ ls.removeItem(STORE_NS+k); },
       keys: function(){                            // this copy's own keys, without its prefix
         var out=[];
@@ -66,10 +67,17 @@
   function sessSet(k,v){ try{ sessionStorage.setItem(STORE_NS+k, v); }catch(e){} }
   function sessDel(k){ try{ sessionStorage.removeItem(STORE_NS+k); }catch(e){} }
   function jget(k, def){ try{ var r=store.getItem(k); return r ? JSON.parse(r) : def; }catch(e){ return def; } }
-  function jset(k, v){ try{ store.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function jset(k, v){ try{ return store.setItem(k, JSON.stringify(v)); }catch(e){ return false; } }
+  // Tell the reader when one of their own records or settings could not be kept (at most once a minute). Saved days and
+  // offline texts are working copies and are not reported.
+  var storeWarnAt=0;
+  function storeRefused(k){
+    if(!/^(user|pref|reader|backup):/.test(String(k))) return;
+    var n=Date.now(); if(n-storeWarnAt<60000) return; storeWarnAt=n;
+    setTimeout(function(){ try{ toast("This change could not be saved on this device — its storage may be full or blocked.", 6000); }catch(e){} }, 0);
+  }
 
   var API = "https://orthocal.info/api";      // {cal}/{yyyy}/{m}/{d}/
-  var PROXY = "https://api.allorigins.win/raw?url="; // fallback if direct fetch is blocked
   // Saved preferences. Every key written by earlier versions keeps its name and format:
   //   pref:txt (kjv|nkjv) · pref:scale (percent) · pref:greek ("1"/"0") · pref:installDismissed
   //   day:julian:Y-M-D (saved days) · nkjv:book:chapter (saved NKJV chapters)
@@ -127,9 +135,9 @@
   function each(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function mk(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
   var toastT=null;
-  function toast(msg){
+  function toast(msg, ms){
     var t=el("toast"); t.textContent=msg; show(t,true);
-    clearTimeout(toastT); toastT=setTimeout(function(){ show(t,false); }, 1800);
+    clearTimeout(toastT); toastT=setTimeout(function(){ show(t,false); }, ms||1800);
   }
   function copyText(text, done){
     function fallback(){

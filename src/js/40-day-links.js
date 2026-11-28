@@ -14,7 +14,38 @@
     {m:11,d:19,t:"St Porphyrios of Kavsokalyvia (1991)",k:"porphyri",src:"parish"},
     {m:2,d:13,t:"St Seraphim (Sobolev), archbishop of Bogucharsk (1950)",k:"sobolev",src:"parish"}
   ];
-  var SUPP_SRC = { rocor:"ROCOR calendar", parish:"parish supplement" };
+  var SUPP_SRC = { rocor:"ROCOR calendar", parish:"parish supplement", moved:"source data, on its true date" };
+  // St John of Shanghai and San Francisco: "his memory is marked on the closest Saturday" to his repose, 19 June (Old
+  // Style) = 2 July — by decision of the ROCOR Synod of Bishops, 1994 (Western American Diocese and Eastern American
+  // Diocese reports, 4 July 2026). The source data gives him on 2 July itself.
+  function stJohnSaturday(y){
+    var d=new Date(y, 5, 19+calOffsetDays()), w=d.getDay();
+    return new Date(y, 5, 19+calOffsetDays() + (w===6 ? 0 : ((6-w)<=3 ? 6-w : -(w+1))));
+  }
+  function stJohnFixed(y){ return new Date(y, 5, 19+calOffsetDays()); }
+  // Entries the source data places on the wrong Old Style date: a New Style date put in an Old Style slot. They are not
+  // listed on that day; where the commemoration has a true date, it is shown there (see "to"). Evidence for each is in
+  // data/rocor/registry.json.
+  var MISDATED = [
+    {k:"1009", rx:/^repose of st\.? tikhon, patriarch of moscow/i, to:"0926",
+     t:"Glorification of St Tikhon, Patriarch of Moscow and All Russia, Enlightener of North America (1989)",
+     why:"the source data puts St Tikhon’s glorification (9 October, New Style) on 9 October Old Style; it is shown on its true day, 26 September (Old Style)"},
+    {k:"0207", rx:/^the synaxis of the new martyrs of russia$/i, to:null,
+     why:"the source data puts the Synaxis of the New Martyrs of Russia on 7 February Old Style, a New Style date; ROCOR keeps it on the Sunday nearest 25 January (Old Style)"}
+  ];
+  function misdatedOn(civilDate, t){
+    var k=mmdd(menaionOf(civilDate)), s=String(t||"").trim();
+    return MISDATED.filter(function(m){ return m.k===k && m.rx.test(s); })[0] || null;
+  }
+  // "(June 19 OC)" after a name in the source data gives the Old Calendar date of a New Style entry; on this calendar it
+  // is the day shown, so the tag is left off
+  // The day's headline from the source data, without the entries that are not listed (a headline can be several names
+  // joined by "; ")
+  function cleanHeadline(t, civilDate){
+    var parts=String(t||"").split(/;\s+/).filter(function(x){ return x && !isMemorialOnly(x) && !misdatedOn(civilDate, x); }).map(cleanSaintName);
+    return parts.join("; ");
+  }
+  function cleanSaintName(t){ return String(t||"").replace(/\s*\((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2} OC\)\s*$/i, ""); }
   // The Synaxis of the New Martyrs and Confessors of the Russian Church: the Sunday closest to 25 January (Old Style),
   // as ROCOR keeps it (25 January itself when it is a Sunday).
   function newMartyrsSunday(y){
@@ -29,6 +60,12 @@
       out.push({t:"Synaxis of the New Martyrs and Confessors of the Russian Church", src:SUPP_SRC.rocor});
     SUPPLEMENT.forEach(function(s){
       if(s.m===mm && s.d===dd && hay.indexOf(s.k)<0) out.push({t:s.t, src:SUPP_SRC[s.src], feast:!!s.feast});
+    });
+    var y=civilDate.getFullYear(), sat=stJohnSaturday(y);
+    if(sameDay(sat, civilDate) && !sameDay(sat, stJohnFixed(y)) && hay.indexOf("shanghai")<0)
+      out.push({t:"St John (Maximovich) of Shanghai and San Francisco, the Wonderworker (1966) — kept on the Saturday nearest his repose", src:SUPP_SRC.rocor});
+    MISDATED.forEach(function(m){
+      if(m.to && m.to===mmdd(md) && hay.indexOf("tikhon")<0) out.push({t:m.t, src:SUPP_SRC.moved});
     });
     return out;
   }
@@ -90,6 +127,13 @@
       }
       rs.forEach(function(r){ if(/unmercenaries/i.test(String(r.desc||""))){ r.demoted=true; r.demotedNote="the OCA’s Sunday transfer — not in the ROCOR calendar"; } });
       notes.push("ROCOR keeps the Holy Unmercenaries on 1 November (Old Style). The source calendar’s Sunday “Synaxis of the Holy Unmercenaries” is an OCA transfer, so it is not used as the day’s title and its readings are under Other readings.");
+    }
+    // 3. St John of Shanghai and San Francisco, kept on the Saturday nearest his repose
+    var cy=civilDate.getFullYear(), jsat=stJohnSaturday(cy), jfix=stJohnFixed(cy);
+    if(!sameDay(jsat, jfix)){
+      if(sameDay(civilDate, jfix)) notes.push("ROCOR keeps the feast of St John of Shanghai and San Francisco on the Saturday nearest his repose: this year, "+
+        jsat.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+".");
+      else if(sameDay(civilDate, jsat)) notes.push("ROCOR keeps the feast of St John of Shanghai and San Francisco today, the Saturday nearest his repose (19 June, Old Style).");
     }
     d.readings = rs;
     d.__rocor = {notes:notes};

@@ -302,13 +302,18 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   // --- C. Wisdom of the Fathers ---
   const fjson = JSON.parse(fs.readFileSync(path.join(DIR,'fathers.json'),'utf8'));
   const ids = new Set(fjson.quotes.map(q=>q.id));
-  check('sayings file (format 2): 115 sayings, unique ids, a status each; every saying in the rotation names its work; every one awaiting review says why',
-    fjson.version===2 && fjson.quotes.length===115 && ids.size===115 && fjson.quotes.every(q=>['sourced','adapted','review'].includes(q.status)) &&
+  check('sayings file (format 2): '+fjson.quotes.length+' sayings, unique ids, a status each; every saying in the rotation names its work; every one awaiting review says why',
+    fjson.version===2 && fjson.quotes.length>=121 && ids.size===fjson.quotes.length && fjson.quotes.every(q=>['sourced','adapted','review'].includes(q.status)) &&
     fjson.quotes.filter(q=>q.status!=='review').every(q=>q.work) && fjson.quotes.filter(q=>q.status==='review').every(q=>q.note));
+  const verifiedQ = fjson.quotes.filter(q=>q.verified);
+  check('v39 sayings audit: every saying states its licence; each public-domain one names its translation and the two copies it was checked against word for word ('+verifiedQ.length+' so far)',
+    fjson.quotes.every(q=>typeof q.licence==='string' && q.licence.length>5 && 'translation' in q && 'verified' in q) &&
+    fjson.quotes.filter(q=>q.licence==='Public domain').every(q=>q.translation && q.verified && q.verified.against.length>=2 && q.verified.against.every(u=>/^https:\/\//.test(u)) && /^\d{4}-\d{2}-\d{2}$/.test(q.verified.date)) &&
+    verifiedQ.length>=6 || console.log(fjson.quotes.filter(q=>!q.licence).map(q=>q.id)));
   const pool = fjson.quotes.filter(q=>q.status!=='review');
   const doy = Math.round((t0 - new Date(t0.getFullYear(),0,1))/86400000);
   const expQ = pool[doy % pool.length];
-  const expSrc = expQ.work + (expQ.ref ? ', '+expQ.ref : '') + (expQ.status==='adapted' ? ' · adapted' : '');
+  const expSrc = (expQ.status==='adapted' ? 'Adapted from ' : '') + expQ.work + (expQ.ref ? ', '+expQ.ref : '');
   const quote = await page.evaluate(()=>({ q:document.getElementById('quoteText').textContent, by:document.getElementById('quoteBy').textContent,
     small:(document.querySelector('#quoteBy small')||{}).textContent||'', share:!!document.getElementById('quoteShare'), fav:!!document.getElementById('quoteFav'),
     review:!document.getElementById('quoteStatus').classList.contains('hidden') }));
@@ -698,8 +703,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const sayItem = await page.evaluate(()=>{ const d=[...document.querySelectorAll('#sourcesList .srcitem')].find(d=>/Sayings of the Fathers/.test(d.textContent)); return d ? d.textContent : ''; });
   const reg = JSON.parse(fs.readFileSync(path.join(DIR,'data','sources.json'),'utf8'));
   const counts = fjson.quotes.reduce((a,q)=>(a[q.status]=(a[q.status]||0)+1,a),{});
-  check('content source registry: every source with its licence and the date checked ('+reg.sources.length+' sources)', srcs.n===reg.sources.length && srcs.n>=12 && srcs.allLic &&
+  const shownSrc = reg.sources.filter(s=>!/^not used/i.test(s.status) && s.id!=='parish');
+  check('content source registry: every source the app uses or links to is listed with its licence and the date checked ('+shownSrc.length+' of '+reg.sources.length+'; candidates not used stay in the register)',
+    srcs.n===shownSrc.length && srcs.n>=12 && srcs.allLic && !srcs.titles.some(t=>/bank details/i.test(t)) &&
     reg.sources.every(s=>s.title && s.licence && s.status && s.checked && 'url' in s && 'attribution' in s && 'review' in s));
+  check('v39 licence register: every entry has its category, review status and what may be redistributed where (Scripture, quotations, lives, prayers, calendar, fonts, icons, images)',
+    reg.sources.every(s=>s.category && s.reviewStatus && typeof s.redistribution==='string') &&
+    ['Scripture','Quotations','Lives of the saints','Prayers','Calendar data','Font','Icons','Images'].every(c=>reg.sources.some(s=>s.category===c)) || console.log(reg.sources.filter(s=>!(s.category && s.reviewStatus)).map(s=>s.id)));
   check('registry: NKJV shown as paused; the sayings show how many are sourced, adapted and awaiting review', /Paused/.test(nkjvItem) &&
     sayItem.indexOf(counts.sourced+' sourced · '+counts.adapted+' adapted · '+counts.review+' awaiting review')>-1);
   check('reading-size control in Settings shows the size', /^\d+%$/.test(await page.textContent('#scaleLbl')));
@@ -1775,7 +1785,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     S38.paschal==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast, eased in the Paschal season' || console.log(S38));
   check('v38 single fast days and the end of the Nativity Fast in words: the Beheading, the Eve of the Nativity, no fish after 20 December (Old Style)',
     S38.beheading==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Beheading of St John the Baptist, kept as a fast day' &&
-    S38.eve==='S | Strict fast — no meat, dairy, eggs, fish, wine or oil — Eve of the Nativity of Christ' &&
+    S38.eve==='S | Strict fast — no meat, dairy, eggs, fish, wine or oil — Eve of the Nativity of Christ (practice varies)' &&      // v39: weekday Eves are marked
     S38.late==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, for St Ignatius the God-bearer · St John of Kronstadt' && S38.plain===' | No fast' || console.log(S38));
 
   // 16c. The same fast everywhere: Today, the month, the week, the day panel and the shared text
@@ -2044,6 +2054,244 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     kept38.length===0 || console.log('changed:', kept38));
   await ctx.close();
   check('v38: no script errors in any of the version 38 sessions', pageErrors.filter(e=>/^v38:/.test(e)).length===0 || console.log(pageErrors.filter(e=>/^v38:/.test(e))));
+
+  // ================= 17. VERSION 39 — open questions, ROCOR saints, local dates, layout, contrast, privacy and security =================
+  // These are tests of the app. The ROCOR sources behind each rule are in data/rocor/registry.json and
+  // docs/ROCOR-VERIFICATION.md; passing here shows that the app does what those documents say, not that they are right.
+  // 17a. Days whose ROCOR practice is an open question are marked; the allowance itself is not changed
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  const oq = await page.evaluate(()=>{ const out=[]; for(let d=new Date(2026,0,1); d<=new Date(2027,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+      const v=window.__fastInfo(d).verify; if(v) out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+v.q+' '+window.__fastRule(d).lv+' '+v.label); }
+    return out; });
+  const OQ = ['2026-01-06 eves strict Practice varies','2026-04-07 annunciation-holy-week strict To be confirmed','2026-06-23 apostles-poly oil To be confirmed','2026-06-29 apostles-poly strict To be confirmed',
+    '2026-07-02 apostles-poly oil To be confirmed','2026-07-09 apostles-poly oil To be confirmed','2026-12-10 kursk fish To be confirmed','2027-01-06 eves strict Practice varies','2027-01-18 eves strict Practice varies',
+    '2027-06-28 apostles-poly strict To be confirmed','2027-06-29 apostles-poly oil To be confirmed','2027-11-29 matthew-andrew oil To be confirmed','2027-12-10 kursk fish To be confirmed','2027-12-13 matthew-andrew oil To be confirmed'];
+  const REG = JSON.parse(fs.readFileSync(path.join(DIR,'data','rocor','registry.json'),'utf8'));
+  const regDays = REG.questions.filter(q=>q.key).flatMap(q=>q.days.map(d=>d+' '+q.key)).sort().join('|');
+  check('v39 the ROCOR registry (data/rocor/registry.json) lists exactly the days the app marks, under the same questions',
+    regDays===oq.map(x=>x.split(' ').slice(0,2).join(' ')).sort().join('|') || console.log(regDays));
+  check('v39 the ROCOR and licensing reports in docs/ are up to date with their data files (tools/registry_docs.py --check)',
+    (()=>{ try{ execSync('python3 tools/registry_docs.py --check',{cwd:DIR,stdio:'pipe'}); return true; }catch(e){ return false; } })());
+  check('v39 open questions: 14 days of 2026–2027 are marked “To be confirmed” or “Practice varies” (weekday Eves, St Matthew and St Andrew on a Monday, the Kursk Root Icon, polyeleos saints early in the week in the Apostles’ Fast, the Annunciation in Holy Week); their allowances are unchanged',
+    oq.join('|')===OQ.join('|') || console.log(oq));
+  await ctx.close();
+  await open38(null, null, D38(2027,10,29));                // Monday 29 Nov 2027: St Matthew (16 Nov OS)
+  const oq1 = await page.evaluate(()=>({ flag:document.getElementById('fastFlag').textContent, flagShown:!document.getElementById('fastFlag').classList.contains('hidden'),
+    txt:document.getElementById('fastText').textContent, ver:document.getElementById('fastVerify').textContent }));
+  await tab(page,'calendar'); await clk(page, '#calSeg button[data-pane="week"]');
+  const oq2 = await page.evaluate(()=>{ const r=document.querySelector('#wkRows .wrow'); return { wflag:(r.querySelector('.wflag')||{}).textContent||'', label:r.querySelector('.wmain').getAttribute('aria-label'), text:window.__schedText('week') }; });
+  await page.evaluate(()=>window.__selectDay(new Date(2027,10,29)));
+  const oq3 = await page.evaluate(()=>document.getElementById('dpFlag').textContent);
+  check('v39 Monday 29 Nov 2027 (St Matthew): “To be confirmed” beside the fast on Today, with the reason in its details; the week, the day panel and the shared text say so too; the allowance stays wine and oil',
+    oq1.flagShown && oq1.flag==='To be confirmed' && oq1.txt==='Wine and oil permitted' && /^To be confirmed: the Typikon’s instruction followed here gives wine and oil; the source calendar \(orthocal\.info\) gives fish\./.test(oq1.ver) &&
+    oq2.wflag==='To be confirmed' && /\(to be confirmed\)/.test(oq2.label) && /Mon, 29 Nov \(16 November OS\) — Wine and oil permitted[^\n]*\(to be confirmed\)/.test(oq2.text) && /^To be confirmed: /.test(oq3) || console.log(oq1, oq2, oq3));
+  await ctx.close();
+
+  // 17b. ROCOR saints the source data places wrongly or lacks (St John of Shanghai, St Tikhon, the New Martyrs)
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage();
+  page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
+  const sm39 = o=>Object.assign(clone(MOCK), {stories:[], feasts:[], saints:[], service_notes:[]}, o);
+  const SAINTMOCKS = {
+    '2027/7/2': sm39({summary_title:'Holy Martyr Hyacinth', titles:['Friday of the 3rd week after Pentecost'], saints:['Holy Martyr Hyacinth','St John (Maximovich), Archbishop of Shanghai and San Francisco (1966) (June 19 OC)']}),
+    '2027/7/3': sm39({summary_title:'Ven. Methodius of Peshnosha', titles:['Saturday of the 3rd week after Pentecost'], saints:['Ven. Methodius of Peshnosha']}),
+    '2027/10/22': sm39({summary_title:'Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925); Holy Apostle James', titles:[], saints:['Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925)','Holy Apostle James, son of Alphaeus']}),
+    '2027/10/9': sm39({summary_title:'Holy Apostle and Evangelist John the Theologian', titles:[], saints:['Repose of the Holy Apostle and Evangelist John the Theologian']}),
+    '2027/2/20': sm39({summary_title:'Ven. Parthenius', titles:[], saints:['Ven. Parthenius, Bishop of Lampsacus','The Synaxis of the New Martyrs of Russia']}) };
+  await page.route('**orthocal.info/api/**', r=>{ const m=r.request().url().match(/julian\/(\d+\/\d+\/\d+)\//); r.fulfill({status:200, contentType:'application/json', body:JSON.stringify((m && SAINTMOCKS[m[1]]) || MOCK)}); });
+  await page.route('**bolls.life/**', mockBolls);
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  const dayView39 = async isoDay => { await setDate(page, isoDay); const p=isoDay.split('-');
+    const want=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+    await page.waitForFunction(w=>!!document.querySelector('#date .dmy') && document.querySelector('#date .dmy').textContent===w, want, {timeout:5000}).catch(()=>{}); await sleep(350);
+    return page.evaluate(()=>({ summary:document.getElementById('summary').textContent, li:[...document.querySelectorAll('#commemList li')].map(e=>e.textContent),
+      hid:document.getElementById('commemHidden').classList.contains('hidden') ? '' : document.getElementById('commemHidden').textContent,
+      note:document.getElementById('rocorNote').classList.contains('hidden') ? '' : document.getElementById('rocorNote').textContent })); };
+  const sj2 = await dayView39('2027-07-02'), sj3 = await dayView39('2027-07-03'), st22 = await dayView39('2027-10-22'), st9 = await dayView39('2027-10-09'), nm20 = await dayView39('2027-02-20');
+  check('v39 St John of Shanghai and San Francisco, Friday 2 July 2027: the source’s entry without its “(June 19 OC)” tag, and a note that ROCOR keeps his feast on Saturday 3 July',
+    sj2.li.includes('St John (Maximovich), Archbishop of Shanghai and San Francisco (1966)') && /on the Saturday nearest his repose: this year, Saturday 3 July\./.test(sj2.note) || console.log(sj2));
+  check('v39 St John on Saturday 3 July 2027: listed (ROCOR calendar) with a note — the Saturday nearest 19 June OS, by the Synod’s rule of 1994 (kept on Saturday 4 July in 2026)',
+    sj3.li.some(x=>x==='St John (Maximovich) of Shanghai and San Francisco, the Wonderworker (1966) — kept on the Saturday nearest his repose — ROCOR calendar') && /today, the Saturday nearest his repose/.test(sj3.note) &&
+    (await page.evaluate(()=>[2026,2027,2028,2029,2030].map(y=>window.__stJohnSaturday(y).toDateString()).join('|')))==='Sat Jul 04 2026|Sat Jul 03 2027|Sat Jul 01 2028|Sat Jun 30 2029|Sat Jun 29 2030' || console.log(sj3));
+  check('v39 St Tikhon: the source data’s entry on 9 October Old Style (22 Oct 2027) carries a New Style date — not listed or made the headline there, and a line says why',
+    st22.summary==='Holy Apostle James' && !st22.li.some(x=>/Tikhon/.test(x)) && /St Tikhon’s glorification \(9 October, New Style\)/.test(st22.hid) || console.log(st22));
+  check('v39 St Tikhon’s glorification shown on its true day, 26 September Old Style (9 Oct 2027), marked as from the source data',
+    st9.li.some(x=>x==='Glorification of St Tikhon, Patriarch of Moscow and All Russia, Enlightener of North America (1989) — source data, on its true date') || console.log(st9));
+  check('v39 the Synaxis of the New Martyrs of Russia, put by the source data on 7 February Old Style (20 Feb 2027), is not listed there; ROCOR keeps the Sunday nearest 25 January (shown on that Sunday)',
+    !nm20.li.some(x=>/New Martyrs/.test(x)) && /Sunday nearest 25 January \(Old Style\)/.test(nm20.hid) || console.log(nm20));
+  await ctx.close();
+
+  // 17c. The local date in Australia/Sydney through daylight saving and the new year; an app left open over midnight
+  for(const [utc, expDay, label] of [['2026-10-03T15:30:00Z','2026/10/4','01:30 on 4 Oct 2026, half an hour before daylight saving begins'],
+      ['2026-10-04T13:30:00Z','2026/10/5','00:30 on 5 Oct 2026, the first night of daylight saving'], ['2027-04-03T13:30:00Z','2027/4/4','00:30 on 4 Apr 2027, the night daylight saving ends'],
+      ['2027-04-04T14:30:00Z','2027/4/5','00:30 on 5 Apr 2027, after daylight saving'], ['2026-12-31T12:59:00Z','2026/12/31','23:59 on New Year’s Eve 2026'], ['2026-12-31T13:01:00Z','2027/1/1','00:01 on New Year’s Day 2027']]){
+    ctx = await browser.newContext({ viewport:{width:390,height:844}, timezoneId:'Australia/Sydney', serviceWorkers:'block' }); page = await ctx.newPage();
+    const asked=[];
+    await page.route('**orthocal.info/api/**', r=>{ asked.push(r.request().url()); r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(MOCK)}); });
+    await page.route('**bolls.life/**', mockBolls);
+    await page.clock.install({ time: new Date(utc) });
+    await page.goto(base,{waitUntil:'domcontentloaded'}); await page.waitForSelector('.reading',{timeout:8000});
+    const sy = await page.evaluate(()=>document.getElementById('date').textContent);
+    const p=expDay.split('/'), dObj=new Date(+p[0], +p[1]-1, +p[2]);
+    const expTxt = dObj.toLocaleDateString('en-AU',{weekday:'long'})+' '+dObj.toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+    check('v39 Sydney time, '+label+': the app asks for and shows '+expTxt, asked.length>0 && asked[0].indexOf('/julian/'+expDay+'/')>-1 && sy===expTxt || console.log(label, asked[0], sy));
+    await ctx.close();
+  }
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, timezoneId:'Australia/Sydney', serviceWorkers:'block' }); page = await ctx.newPage();
+  const asked39=[];
+  await page.route('**orthocal.info/api/**', r=>{ asked39.push(r.request().url()); r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(MOCK)}); });
+  await page.route('**bolls.life/**', mockBolls);
+  await page.clock.install({ time: new Date('2026-12-31T12:59:20Z') });
+  await page.goto(base,{waitUntil:'domcontentloaded'}); await page.waitForSelector('.reading',{timeout:8000});
+  const nyBefore = await page.$eval('#date', e=>e.textContent);
+  await page.clock.fastForward(70000);
+  await page.waitForFunction(()=>/1 January 2027/.test(document.getElementById('date').textContent),{timeout:5000}).catch(()=>{});
+  const nyAfter = await page.$eval('#date', e=>e.textContent);
+  check('v39 left open over midnight on New Year’s Eve (Sydney), the app moves on to 1 January 2027 by itself and asks for that day',
+    nyBefore==='Thursday 31 December 2026' && nyAfter==='Friday 1 January 2027' && asked39.some(u=>u.indexOf('/julian/2027/1/1/')>-1) || console.log(nyBefore, nyAfter, asked39));
+  const lentDays = await page.evaluate(()=>{ const bad=[]; let prev=null;
+    for(let d=new Date(2027,2,15); d<=new Date(2027,3,23); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){ const s=window.__liturgicalSeason(d); if(prev!==null && s.day!==prev+1) bad.push(d.toDateString()+' '+s.day); prev=s.day; }
+    return { bad, first:window.__liturgicalSeason(new Date(2027,2,15)).name, mid:window.__liturgicalSeason(new Date(2027,3,4)).name, last:window.__liturgicalSeason(new Date(2027,3,23)).name }; });
+  check('v39 Great Lent 2027 counted through the end of daylight saving (Sydney, 4 April): Day 1 of 40 on 15 March, Day 21 on 4 April, Day 40 on 23 April — none skipped or repeated',
+    lentDays.bad.length===0 && lentDays.first==='Great Lent — Day 1 of 40' && lentDays.mid==='Great Lent — Day 21 of 40' && lentDays.last==='Great Lent — Day 40 of 40' || console.log(lentDays));
+  await ctx.close();
+
+  // 17d. Today on six screen sizes (automated viewport emulation in Chromium — not physical devices)
+  const lay39 = [];
+  for(const [w,h,label,scheme] of [[360,780,'smaller Android phone','light'],[390,844,'standard phone','dark'],[344,882,'Galaxy Fold cover screen','light'],
+                                   [690,829,'Galaxy Fold inner screen','dark'],[768,1024,'tablet','light'],[1280,800,'desktop','dark']]){
+    await open38({ viewport:{width:w,height:h}, colorScheme:scheme }, null, D38(2027,0,6));      // the Eve of the Nativity 2027: the longest fast line, with its flag
+    const m = await page.evaluate(()=>{
+      const hs=[...document.querySelectorAll('#readings .reading .head')], tb=document.getElementById('tabs').getBoundingClientRect();
+      const rail = tb.top < innerHeight/2, limit = rail ? innerHeight : tb.top;
+      const fs = s=>parseFloat(getComputedStyle(document.querySelector(s)).fontSize), ff = s=>getComputedStyle(document.querySelector(s)).fontFamily;
+      const vis = e=>{ const r=e.getBoundingClientRect(); if(!(r.width>0 && r.height>0)) return false; for(let n=e;n;n=n.parentElement){ const cs=getComputedStyle(n); if(cs.display==='none'||cs.visibility==='hidden') return false; } return true; };
+      const small = [...document.querySelectorAll('#view-today button, #view-today a[href], #view-today summary, #tabs .tab, header button')].filter(vis)
+        .map(e=>{ const r=e.getBoundingClientRect(); return (e.id||e.className)+':'+Math.round(r.width)+'×'+Math.round(r.height); }).filter(x=>{ const d=x.split(':').pop().split('×'); return Math.min(+d[0],+d[1])<24; });
+      return { ep:Math.round(hs[0].getBoundingClientRect().bottom), go:Math.round(hs[1].getBoundingClientRect().bottom), limit:Math.round(limit), rail, over:document.documentElement.scrollWidth-innerWidth,
+        flag:!document.getElementById('fastFlag').classList.contains('hidden'), date:fs('#date'), fast:fs('#fastText'), ref:fs('#readings .reading .ref'),
+        serif:/Literata/.test(ff('#readings .reading .ref')) && /Literata/.test(ff('#quoteText')), sans:!/Literata/.test(ff('.tab span')) && !/Literata/.test(ff('#fastText')), small,
+        tabs:document.querySelectorAll('#tabs .tab').length, icons:[...document.querySelectorAll('#tabs .tab')].every(t=>!!t.querySelector('svg') && t.textContent.trim().length>0) }; });
+    lay39.push(label+': Epistle '+m.ep+', Gospel '+m.go+', '+(m.rail ? 'screen' : 'tab bar')+' '+m.limit);
+    check(`v39 Today on the ${label} ${w}×${h} (${scheme}), on the Eve of the Nativity (the longest fast line, flagged): the Epistle and Gospel headings on the first screen; no sideways scrolling; text at full size (date ${m.date}px, fast ${m.fast}px, readings ${m.ref}px); every control at least 24 px`,
+      m.ep<m.limit && m.go<m.limit && m.flag && m.over<=0 && m.date>=17 && m.fast>=14 && m.ref>=16 && m.serif && m.sans && m.small.length===0 || console.log(label, m));
+    check(`v39 navigation on the ${label}: five tabs, each with an icon and its name, ${w>=960 ? 'as a rail at the side' : 'in a bar along the foot of the screen'}`,
+      m.tabs===5 && m.icons && (w>=960 ? m.rail : !m.rail) || console.log(label, m.tabs, m.icons, m.rail));
+    await ctx.close();
+  }
+  console.log('  v39 first screen — '+lay39.join(' · '));
+
+  // 17e. Contrast (WCAG 2.2): text at 4.5:1 or more on its own background, in light and dark, for the day, the readings and every fasting colour
+  for(const scheme of ['light','dark']){
+    ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block', colorScheme:scheme }); page = await ctx.newPage(); await mockApi(page, MOCK);
+    await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+    const cr = await page.evaluate(()=>{
+      const rgb=s=>{ const m=s.match(/rgba?\(([^)]+)\)/); if(!m) return null; const p=m[1].split(',').map(x=>parseFloat(x)); return {r:p[0],g:p[1],b:p[2],a:p.length>3?p[3]:1}; };
+      const lum=c=>{ const f=v=>{ v/=255; return v<=0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055,2.4); }; return 0.2126*f(c.r)+0.7152*f(c.g)+0.0722*f(c.b); };
+      const blend=(fg,bg)=>({r:fg.r*fg.a+bg.r*(1-fg.a), g:fg.g*fg.a+bg.g*(1-fg.a), b:fg.b*fg.a+bg.b*(1-fg.a), a:1});
+      const bodyBg=rgb(getComputedStyle(document.body).backgroundColor);
+      const bgOf=e=>{ for(let n=e;n;n=n.parentElement){ const c=rgb(getComputedStyle(n).backgroundColor); if(c && c.a>0.01) return c.a<1 ? blend(c, bgOf(n.parentElement)||bodyBg) : c; } return bodyBg; };
+      const ratio=e=>{ const bg=bgOf(e), fg0=rgb(getComputedStyle(e).color), fg=fg0.a<1 ? blend(fg0,bg) : fg0, a=lum(fg), b=lum(bg); return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05); };
+      const out={}; const q=s=>document.querySelector(s);
+      [['date','#date'],['Old Style date','#altdate'],['season','.dseason'],['headline','#summary'],['fast','#fastText'],['Scripture heading','.rh'],['reading','#readings .reading .ref'],
+       ['reading source','#readings .reading .src'],['saints','.cpeek'],['saying','#quoteText'],['saying source','#quoteBy small'],['More for today','#tdMoreSub'],['tab','.tab span']].forEach(([k,s])=>{ if(q(s)) out[k]=ratio(q(s)); });
+      const box=document.createElement('div'); document.body.appendChild(box);
+      ['strict','wine','oil','caviar','fish','meat','free'].forEach(lv=>{
+        const f=document.createElement('div'); f.className='fastline lv-'+lv; const x=document.createElement('span'); x.className='fx'; x.textContent='Text'; f.appendChild(x); box.appendChild(f); out['fast line '+lv]=ratio(x);
+        const g=document.createElement('div'); g.className='calgrid'; const c=document.createElement('button'); c.className='cd lv-'+lv; const n=document.createElement('span'); n.className='n'; n.textContent='9';
+        c.appendChild(n); if(lv!=='free'){ const fc=document.createElement('span'); fc.className='fc'; fc.textContent='S'; c.appendChild(fc); } g.appendChild(c); box.appendChild(g);
+        out['calendar day '+lv]=ratio(n); if(lv!=='free') out['calendar code '+lv]=ratio(c.querySelector('.fc'));
+        const bd=document.createElement('span'); bd.className='fbadge lv-'+lv; bd.textContent='S'; box.appendChild(bd); out['code badge '+lv]=ratio(bd);
+      });
+      box.remove(); return out; });
+    const low = Object.keys(cr).filter(k=>cr[k]<4.5).map(k=>k+' '+cr[k].toFixed(2));
+    check(`v39 contrast in ${scheme}: all ${Object.keys(cr).length} text colours checked are at least 4.5:1 (lowest ${Math.min(...Object.values(cr)).toFixed(2)}:1)`, low.length===0 || console.log(scheme, low));
+    await ctx.close();
+  }
+
+  // 17f. The Scripture reader: one quiet bar; text size, bookmarks and distraction-free reading in one menu
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  await tab(page,'scripture'); await page.waitForSelector('#rdCard .vs .v',{timeout:8000}).catch(()=>{});
+  const rd0 = await page.evaluate(()=>({ menuHidden:document.getElementById('rdMenu').classList.contains('hidden'), exp:document.getElementById('rdMenuBtn').getAttribute('aria-expanded'),
+    lang:!!document.getElementById('rdLangSeg').offsetParent, font:getComputedStyle(document.querySelector('#rdCard .vs .v')||document.body).fontFamily, size:parseFloat(getComputedStyle(document.querySelector('#rdCard .vs .v')||document.body).fontSize) }));
+  await clk(page, '#rdMenuBtn');
+  const rd1 = await page.evaluate(()=>({ open:!document.getElementById('rdMenu').classList.contains('hidden'), exp:document.getElementById('rdMenuBtn').getAttribute('aria-expanded'),
+    items:['rdSizeSeg','rdSaved','rdFocus'].every(id=>!!document.getElementById(id) && !!document.getElementById(id).offsetParent) }));
+  await clk(page, '#rdFocus'); await page.waitForTimeout(200);
+  const rd2 = await page.evaluate(()=>({ focus:document.documentElement.classList.contains('focus'), bar:getComputedStyle(document.querySelector('.rbar')).display, menu:document.getElementById('rdMenu').classList.contains('hidden') }));
+  check('v39 Scripture reader: the language switch in view, the other controls in one closed menu (text size, bookmarks and highlights, distraction-free); the text in the serif reading type at 16 px or more',
+    rd0.menuHidden && rd0.exp==='false' && rd0.lang && /Literata/.test(rd0.font) && rd0.size>=16 && rd1.open && rd1.exp==='true' && rd1.items || console.log(rd0, rd1));
+  check('v39 distraction-free reading from the menu: the bar and the menu are hidden', rd2.focus && rd2.bar==='none' && rd2.menu || console.log(rd2));
+  await ctx.close();
+
+  // 17g. The web app manifest (for installing to a home screen)
+  const man39 = JSON.parse(fs.readFileSync(path.join(DIR,'manifest.webmanifest'),'utf8'));
+  check('v39 manifest: the name “Daily Readings”, opens standalone from the app’s own address, the palette’s colours, icons at 192 and 512 px (each file present)',
+    man39.name==='Daily Readings' && man39.display==='standalone' && !!man39.start_url && !!man39.theme_color && !!man39.background_color &&
+    ['192x192','512x512'].every(sz=>man39.icons.some(i=>i.sizes===sz && fs.existsSync(path.join(DIR, i.src)))) || console.log(man39));
+
+  // 17h. Privacy and security: remote content is data, never markup; one inline script, named in the Content-Security-Policy; no third parties
+  const X39='<img src=x onerror="window.__xss=(window.__xss||0)+1"><script>window.__xss=99</script>';
+  const HOSTILE = clone(MOCK);
+  HOSTILE.summary_title='Saint '+X39; HOSTILE.titles=['Title '+X39]; HOSTILE.saints=['Martyr '+X39, {title:'Obj '+X39}]; HOSTILE.feasts=['Feast '+X39]; HOSTILE.service_notes=['Note '+X39];
+  HOSTILE.stories=[{title:'Life '+X39, story:'<p>Para one '+X39+'</p><p>Two</p>'}]; HOSTILE.fast_level_desc='Fast '+X39; HOSTILE.fast_exception_desc='Exc '+X39;
+  HOSTILE.readings=HOSTILE.readings.map(r=>Object.assign({}, r, {display:r.display+' '+X39, desc:'Desc '+X39, passage:(r.passage||[]).map(v=>Object.assign({},v,{content:v.content+' '+X39}))}));
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage();
+  const errs39=[]; page.on('pageerror', e=>errs39.push(e.message));
+  const outside=[]; page.on('request', r=>{ const u=new URL(r.url()); if(u.hostname!=='localhost' && u.hostname!=='orthocal.info') outside.push(u.hostname); });
+  await page.addInitScript(()=>{ window.__csp=[]; document.addEventListener('securitypolicyviolation', e=>window.__csp.push(e.violatedDirective+' '+e.blockedURI)); });
+  await page.route('**orthocal.info/api/**', r=>r.fulfill({status:200, contentType:'application/json', body:JSON.stringify(HOSTILE)}));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  await clk(page, '#tdMoreHead'); await clk(page, '#commemHead'); await page.evaluate(()=>document.querySelectorAll('#readings .reading .head').forEach(h=>h.click())); await page.waitForTimeout(600);
+  for(const t of ['calendar','scripture','prayer','settings','today']){ await tab(page, t); await page.waitForTimeout(250); }
+  const sec39 = await page.evaluate(()=>{ const s=document.querySelector('meta[http-equiv="Content-Security-Policy"]');
+    return { xss:window.__xss||0, imgs:document.querySelectorAll('#app img').length, scripts:document.querySelectorAll('script').length, shown:document.getElementById('summary').textContent.indexOf('<img')>-1,
+      csp:s ? s.getAttribute('content') : '', violations:window.__csp }; });
+  const pageSrc = fs.readFileSync(path.join(DIR,'index.html'),'utf8');
+  const inline = [...pageSrc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>"'sha256-"+require('crypto').createHash('sha256').update(m[1],'utf8').digest('base64')+"'");
+  check('v39 remote content is shown as text: markup in the calendar data (titles, saints, readings, Lives, notes) is displayed literally, runs nothing and loads nothing',
+    sec39.xss===0 && sec39.imgs===0 && sec39.scripts===1 && sec39.shown && errs39.length===0 || console.log(sec39, errs39));
+  check('v39 Content-Security-Policy: only the page’s own inline script may run (named by its hash), connections only to the app itself and orthocal.info, no plug-ins or forms; nothing was blocked in a session across all five tabs',
+    inline.length===1 && sec39.csp.indexOf("script-src "+inline[0]+";")>-1 && /connect-src 'self' https:\/\/orthocal\.info;/.test(sec39.csp) && /object-src 'none'/.test(sec39.csp) && /form-action 'none'/.test(sec39.csp) &&
+    sec39.violations.length===0 || console.log(sec39.csp, inline, sec39.violations));
+  check('v39 no third parties: across all five tabs the app contacted only itself and orthocal.info (no analytics, fonts, proxies or trackers)', outside.length===0 || console.log(outside));
+  await ctx.close();
+  // when orthocal.info cannot be reached, the app does not go round it through a proxy, and says so plainly
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage();
+  const tried=[]; page.on('request', r=>tried.push(new URL(r.url()).hostname));
+  await page.route('**orthocal.info/api/**', r=>r.abort()); await page.route('**allorigins.win/**', r=>r.abort());
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForTimeout(1500);
+  const down = await page.evaluate(()=>({ banner:(document.querySelector('.banner.show')||{}).textContent||'', loading:document.querySelectorAll('.loading').length }));
+  check('v39 orthocal.info unreachable: no request goes to any proxy (the allorigins.win fallback is gone); the app says it could not load the day',
+    !tried.some(h=>/allorigins/.test(h)) && down.banner.length>0 || console.log(down, [...new Set(tried)]));
+  await ctx.close();
+  // a write the browser refuses (storage full) is reported, and the app carries on
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  const errs39b=[]; page.on('pageerror', e=>errs39b.push(e.message));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  await page.evaluate(()=>{ const orig=Storage.prototype.setItem; Storage.prototype.setItem=function(k,v){ if(/user:meals/.test(k)){ const e=new Error('The quota has been exceeded.'); e.name='QuotaExceededError'; throw e; } return orig.call(this,k,v); }; });
+  await tab(page,'calendar'); await page.evaluate(()=>{ const t=new Date(); window.__selectDay(new Date(t.getFullYear(), t.getMonth(), t.getDate()+2)); });
+  await clk(page, '#mealHead'); await page.fill('#mealD','A test supper'); await clk(page, '#dpDate'); await page.waitForTimeout(600);
+  const full = await page.evaluate(()=>({ toast:document.getElementById('toast').textContent, shown:!document.getElementById('toast').classList.contains('hidden') }));
+  await tab(page,'today'); await page.waitForTimeout(200);
+  check('v39 storage full: a meal plan the browser refuses to keep is reported (“could not be saved on this device”), and the app carries on without an error',
+    full.shown && /could not be saved on this device/.test(full.toast) && errs39b.length===0 && (await visibleView(page))==='today' || console.log(full, errs39b));
+  await ctx.close();
+  // the sayings: a condensed one is never presented as an exact quotation
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
+  page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
+  const adq = await page.evaluate(()=>{ const orig=window.__setFathers({quotes:[{id:'q903', q:'A condensed saying.', by:'Test Father', status:'adapted', work:'Test Work', ref:'3'}]});
+    const r={ text:document.getElementById('quoteText').textContent, src:(document.querySelector('#quoteBy small')||{}).textContent||'' };
+    window.__setFathers({quotes:[{id:'q904', q:'An exact saying.', by:'Test Father', status:'sourced', work:'Test Work', ref:'4'}]});
+    r.text2=document.getElementById('quoteText').textContent; r.src2=(document.querySelector('#quoteBy small')||{}).textContent||''; window.__setFathers(orig); return r; });
+  check('v39 a condensed (adapted) saying is never shown as an exact quotation: no quotation marks, and “Adapted from …” under the saint; an exact one keeps its marks',
+    adq.text==='A condensed saying.' && adq.src==='Adapted from Test Work, 3' && adq.text2==='“An exact saying.”' && adq.src2==='Test Work, 4' || console.log(adq));
+  await ctx.close();
+  check('v39: no script errors in any of the version 39 sessions', pageErrors.filter(e=>/^v39:/.test(e)).length===0 || console.log(pageErrors.filter(e=>/^v39:/.test(e))));
 
   await browser.close();
   await new Promise(r=>server.close(r));

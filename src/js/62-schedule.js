@@ -210,7 +210,7 @@
       r.appendChild(mk("td","pos", tMonthDay(menaionOf(d))));
       var f=mk("td","pf"); f.appendChild(mk("span","pcode", fi.code || "–"));
       f.appendChild(document.createTextNode(" "+fi.label+(fi.excl ? " ("+lcFirst(fi.excl)+")" : ""))); r.appendChild(f);
-      r.appendChild(mk("td","pr", [fi.feast ? "✚ "+fi.feast : "", fastContext(fi)].filter(Boolean).join(" · ")));
+      r.appendChild(mk("td","pr", [fi.feast ? "✚ "+fi.feast : "", fastContext(fi), fi.verify ? fi.verify.label : ""].filter(Boolean).join(" · ")));
       if(withMeals){
         var m=cleanMeal(meals[isoKey(d)]), mc=mk("td","pm");
         if(m) MEAL_FIELDS.forEach(function(k){ if(m[k]){ var p=mk("div"); p.appendChild(mk("b","",MEAL_NAMES[k]+": ")); p.appendChild(document.createTextNode(m[k])); mc.appendChild(p); } });

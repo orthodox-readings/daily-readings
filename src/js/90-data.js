@@ -15,13 +15,10 @@
       if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
     }).then(function(j){ clearTimeout(timer); return j; }, function(e){ clearTimeout(timer); throw e; });
   }
-  function fetchDay(cal,d){
-    var url=apiUrl(cal,d);
-    return fetchJSON(url).catch(function(){
-      // fallback through a CORS proxy (covers unusual networks / transient blocks)
-      return fetchJSON(PROXY+encodeURIComponent(url));
-    });
-  }
+  // Version 39: the day is asked of orthocal.info only. Earlier versions retried through a public CORS proxy
+  // (allorigins.win), which would have shown that third party the request and could have altered the reply; that
+  // fallback is gone. When orthocal.info cannot be reached, a saved copy of the day is used, or the app says so.
+  function fetchDay(cal,d){ return fetchJSON(apiUrl(cal,d)); }
 
   // ---------- the app's own files, with recovery from a damaged offline copy ----------
   // If a stored file cannot be read (cut off mid-download, say), it is removed from the offline store and fetched
@@ -102,8 +99,8 @@
         // Nothing saved for this day: show only what the app can work out exactly, and say so plainly
         render(null, {offline:true});
         var e=el("errorBanner"); e.textContent="";
-        e.appendChild(document.createTextNode(whyNot()+" The readings, saints and fast for "+fmtDate(shown)+
-          " are not on this device, so they are not shown. Try again when you are connected, or open "));
+        e.appendChild(document.createTextNode(whyNot()+" The readings and saints for "+fmtDate(shown)+
+          " are not on this device, so they are not shown; the fast and the season, which the app works out itself, are. Try again when you are connected, or open "));
         var a=mk("a","","orthocal.info"); a.href="https://orthocal.info/"; a.target="_blank"; a.rel="noopener";
         e.appendChild(a); e.appendChild(document.createTextNode("."));
         e.classList.add("show");

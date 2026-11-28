@@ -1,7 +1,7 @@
 {
  "format": "daily-readings-sayings",
  "version": 2,
- "about": "Sayings of the Fathers for the Today screen. status: sourced = work identified, faithful wording; adapted = work identified, wording condensed; review = source not confirmed or attribution needs review (left out unless the reader asks for them). Checked 28 Nov 2026 against the standard editions as far as they could be identified; independent review by a priest or scholar is still required before public release.",
+ "about": "Sayings of the Fathers for the Today screen. status: sourced = the work and the place in it are identified; where “translation” is given, the wording is that translation’s, and “verified” records the two copies it was checked against word for word; adapted = the work is identified but the wording is condensed — shown without quotation marks, as “Adapted from …”; review = the source is not confirmed or the attribution needs review (left out unless the reader asks for them). “licence” says whether the English rendering is public domain. Checked 28 Nov 2026; independent review by a priest or scholar is still required before public release.",
  "checked": "2026-11-28",
  "quotes": [
   {
@@ -11,7 +11,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Antony the Great 7"
+   "ref": "Antony the Great 7",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q002",
@@ -20,7 +23,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Antony the Great 9"
+   "ref": "Antony the Great 9",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q003",
@@ -29,7 +35,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Antony the Great 5"
+   "ref": "Antony the Great 5",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q004",
@@ -38,7 +47,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Antony the Great 25"
+   "ref": "Antony the Great 25",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q005",
@@ -46,7 +58,10 @@
    "by": "St Anthony the Great",
    "status": "sourced",
    "work": "The Philokalia, vol. 1 — On the Character of Men (attributed to St Antony)",
-   "note": "The Philokalia's own editors doubt that St Antony wrote these texts."
+   "note": "The Philokalia's own editors doubt that St Antony wrote these texts.",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q006",
@@ -55,7 +70,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Arsenius"
+   "ref": "Arsenius",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q007",
@@ -64,7 +82,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Arsenius 2"
+   "ref": "Arsenius 2",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q008",
@@ -73,7 +94,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Macarius the Great"
+   "ref": "Macarius the Great",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q009",
@@ -82,7 +106,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Poemen"
+   "ref": "Poemen",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q010",
@@ -91,7 +118,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Poemen"
+   "ref": "Poemen",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q011",
@@ -100,7 +130,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Poemen"
+   "ref": "Poemen",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q012",
@@ -109,7 +142,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Poemen"
+   "ref": "Poemen",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q013",
@@ -118,7 +154,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Moses 6"
+   "ref": "Moses 6",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q014",
@@ -127,7 +166,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Moses"
+   "ref": "Moses",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q015",
@@ -136,7 +178,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Agathon"
+   "ref": "Agathon",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q016",
@@ -145,7 +190,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Sisoes"
+   "ref": "Sisoes",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q017",
@@ -154,7 +202,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Syncletica 1"
+   "ref": "Syncletica 1",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q018",
@@ -163,7 +214,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "adapted",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "John the Dwarf"
+   "ref": "John the Dwarf",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q019",
@@ -172,7 +226,10 @@
    "src": "Sayings of the Desert Fathers",
    "status": "sourced",
    "work": "The Sayings of the Desert Fathers",
-   "ref": "Isidore the Priest"
+   "ref": "Isidore the Priest",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q020",
@@ -181,7 +238,10 @@
    "src": "adapted from his image of the circle",
    "status": "adapted",
    "work": "Discourses and Sayings",
-   "ref": "Instruction 6"
+   "ref": "Instruction 6",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q021",
@@ -189,14 +249,20 @@
    "by": "St Dorotheos of Gaza",
    "status": "sourced",
    "work": "Discourses and Sayings",
-   "ref": "Instruction 7"
+   "ref": "Instruction 7",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q022",
    "q": "When you remember God, multiply your prayer, so that when you forget Him, the Lord may remind you.",
    "by": "St Mark the Ascetic",
    "status": "review",
-   "note": "Widely attributed to St Mark the Ascetic; the passage has not been located."
+   "note": "Widely attributed to St Mark the Ascetic; the passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q023",
@@ -206,7 +272,10 @@
    "status": "adapted",
    "work": "On the Incarnation",
    "ref": "54",
-   "note": "A popular rendering; the standard translation reads \"He was made man that we might be made god\"."
+   "note": "A popular rendering; the standard translation reads \"He was made man that we might be made god\".",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q024",
@@ -216,7 +285,10 @@
    "status": "review",
    "work": "Against the Heathen",
    "ref": "1",
-   "note": "Genuine, but often quoted to argue 'Scripture alone'; his next words commend the writings of the Fathers. Quote in full or replace."
+   "note": "Genuine, but often quoted to argue 'Scripture alone'; his next words commend the writings of the Fathers. Quote in full or replace.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q025",
@@ -224,21 +296,30 @@
    "by": "St Basil the Great",
    "src": "homily on the rich fool",
    "status": "adapted",
-   "work": "Homily on \"I will pull down my barns\" (Luke 12:18)"
+   "work": "Homily on \"I will pull down my barns\" (Luke 12:18)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q026",
    "q": "A tree is known by its fruit; a man by his deeds. A good deed is never lost.",
    "by": "St Basil the Great",
    "status": "review",
-   "note": "Found only on quotation websites; no source in St Basil's works located."
+   "note": "Found only on quotation websites; no source in St Basil's works located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q027",
    "q": "He who sows courtesy reaps friendship, and he who plants kindness gathers love.",
    "by": "St Basil the Great",
    "status": "review",
-   "note": "Found only on quotation websites; no source in St Basil's works located."
+   "note": "Found only on quotation websites; no source in St Basil's works located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q028",
@@ -246,7 +327,10 @@
    "by": "St Basil the Great",
    "src": "adapted",
    "status": "adapted",
-   "work": "Homily on the Martyr Julitta"
+   "work": "Homily on the Martyr Julitta",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q029",
@@ -254,7 +338,10 @@
    "by": "St Gregory the Theologian",
    "src": "Epistle 101",
    "status": "sourced",
-   "work": "Epistle 101, to Cledonius"
+   "work": "Epistle 101, to Cledonius",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q030",
@@ -263,7 +350,10 @@
    "src": "Oration 27",
    "status": "adapted",
    "work": "Oration 27 (First Theological Oration)",
-   "ref": "4"
+   "ref": "4",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q031",
@@ -271,14 +361,20 @@
    "by": "St Gregory the Theologian",
    "src": "Oration 14",
    "status": "sourced",
-   "work": "Oration 14, On Love for the Poor"
+   "work": "Oration 14, On Love for the Poor",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q032",
    "q": "Prayer is the place of refuge for every worry, a foundation for cheerfulness, a source of constant happiness, a protection against sadness.",
    "by": "St John Chrysostom",
    "status": "review",
-   "note": "Popular attribution; no source located in St John Chrysostom's works."
+   "note": "Popular attribution; no source located in St John Chrysostom's works.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q033",
@@ -286,28 +382,40 @@
    "by": "St John Chrysostom",
    "src": "adapted",
    "status": "review",
-   "note": "Popular attribution; no source located in St John Chrysostom's works."
+   "note": "Popular attribution; no source located in St John Chrysostom's works.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q034",
    "q": "Feeding the hungry is a greater work than raising the dead.",
    "by": "St John Chrysostom",
    "status": "review",
-   "note": "Popular attribution; no source located in St John Chrysostom's works."
+   "note": "Popular attribution; no source located in St John Chrysostom's works.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q035",
    "q": "The Church is a hospital, and not a courtroom, for souls.",
    "by": "St John Chrysostom",
    "status": "review",
-   "note": "The image is St John's (the Church as a place of healing for souls); the 'courtroom' wording has not been confirmed."
+   "note": "The image is St John's (the Church as a place of healing for souls); the 'courtroom' wording has not been confirmed.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q036",
    "q": "If you cannot find Christ in the beggar at the church door, you will not find Him in the chalice.",
    "by": "St John Chrysostom",
    "status": "review",
-   "note": "A modern paraphrase of Homily 50 on Matthew, §4 (\"Wouldest thou do honour to Christ's body? Neglect Him not when naked\")."
+   "note": "A modern paraphrase of Homily 50 on Matthew, §4 (\"Wouldest thou do honour to Christ's body? Neglect Him not when naked\").",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q037",
@@ -315,21 +423,30 @@
    "by": "St John Chrysostom",
    "src": "Paschal Homily",
    "status": "sourced",
-   "work": "Paschal (Catechetical) Homily"
+   "work": "Paschal (Catechetical) Homily",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q038",
    "q": "No matter how just your words may be, you ruin everything when you speak with anger.",
    "by": "St John Chrysostom",
    "status": "review",
-   "note": "Popular attribution; no source located in St John Chrysostom's works."
+   "note": "Popular attribution; no source located in St John Chrysostom's works.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q039",
    "q": "Glory to God for all things.",
    "by": "St John Chrysostom, his last words",
    "status": "sourced",
-   "work": "His last words, recorded by Palladius (Dialogue on the Life of St John Chrysostom)"
+   "work": "His last words, recorded by Palladius (Dialogue on the Life of St John Chrysostom)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q040",
@@ -338,14 +455,20 @@
    "src": "Lenten Prayer",
    "status": "sourced",
    "work": "The Lenten Prayer of St Ephraim (Horologion)",
-   "note": "The first part of the prayer."
+   "note": "The first part of the prayer.",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q041",
    "q": "Virtues are formed by prayer. Prayer preserves temperance. Prayer suppresses anger.",
    "by": "St Ephraim the Syrian",
    "status": "review",
-   "note": "Popular attribution to St Ephrem; source not located."
+   "note": "Popular attribution to St Ephrem; source not located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q042",
@@ -354,7 +477,10 @@
    "src": "Against Heresies",
    "status": "sourced",
    "work": "Against Heresies",
-   "ref": "IV.20.7"
+   "ref": "IV.20.7",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q043",
@@ -363,7 +489,10 @@
    "src": "Epistle to the Romans",
    "status": "adapted",
    "work": "Epistle to the Romans",
-   "ref": "6"
+   "ref": "6",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q044",
@@ -372,7 +501,10 @@
    "src": "Epistle to the Smyrnaeans",
    "status": "sourced",
    "work": "Epistle to the Smyrnaeans",
-   "ref": "8"
+   "ref": "8",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q045",
@@ -381,7 +513,10 @@
    "src": "his martyrdom",
    "status": "sourced",
    "work": "The Martyrdom of Polycarp",
-   "ref": "9"
+   "ref": "9",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q046",
@@ -390,7 +525,10 @@
    "src": "On the Unity of the Church",
    "status": "sourced",
    "work": "On the Unity of the Church",
-   "ref": "6"
+   "ref": "6",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q047",
@@ -399,7 +537,10 @@
    "src": "First Epistle",
    "status": "adapted",
    "work": "First Epistle to the Corinthians (1 Clement)",
-   "ref": "7"
+   "ref": "7",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q048",
@@ -408,7 +549,10 @@
    "src": "First Apology",
    "status": "sourced",
    "work": "First Apology",
-   "ref": "2"
+   "ref": "2",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q049",
@@ -417,7 +561,10 @@
    "src": "Catechetical Lectures",
    "status": "sourced",
    "work": "Procatechesis (Catechetical Lectures)",
-   "ref": "16"
+   "ref": "16",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q050",
@@ -426,14 +573,20 @@
    "src": "Confessions",
    "status": "sourced",
    "work": "Confessions",
-   "ref": "I.1"
+   "ref": "I.1",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q051",
    "q": "No one heals himself by wounding another.",
    "by": "St Ambrose of Milan",
    "status": "review",
-   "note": "No source located in St Ambrose's works."
+   "note": "No source located in St Ambrose's works.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q052",
@@ -443,7 +596,10 @@
    "status": "review",
    "work": "Apology",
    "ref": "50",
-   "note": "Tertullian is not a saint (he joined the Montanists); the wording is a later paraphrase of Apology 50."
+   "note": "Tertullian is not a saint (he joined the Montanists); the wording is a later paraphrase of Apology 50.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q053",
@@ -453,7 +609,10 @@
    "status": "review",
    "work": "Stromata",
    "ref": "VII",
-   "note": "Clement of Alexandria is not on the Orthodox calendar of saints."
+   "note": "Clement of Alexandria is not on the Orthodox calendar of saints.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q054",
@@ -462,7 +621,10 @@
    "src": "The Ladder, Step 26",
    "status": "sourced",
    "work": "The Ladder of Divine Ascent",
-   "ref": "Step 26"
+   "ref": "Step 26",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q055",
@@ -471,7 +633,10 @@
    "src": "The Ladder, Step 5",
    "status": "sourced",
    "work": "The Ladder of Divine Ascent",
-   "ref": "Step 5"
+   "ref": "Step 5",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q056",
@@ -480,7 +645,10 @@
    "src": "The Ladder, Step 28",
    "status": "sourced",
    "work": "The Ladder of Divine Ascent",
-   "ref": "Step 28"
+   "ref": "Step 28",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q057",
@@ -488,14 +656,20 @@
    "by": "St John Climacus",
    "src": "The Ladder, Step 25",
    "status": "review",
-   "note": "Not found in the Ladder as worded."
+   "note": "Not found in the Ladder as worded.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q058",
    "q": "This life has been given to you for repentance; do not waste it in vain pursuits.",
    "by": "St Isaac the Syrian",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q059",
@@ -503,7 +677,10 @@
    "by": "St Isaac the Syrian",
    "src": "Ascetical Homilies",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q060",
@@ -511,7 +688,10 @@
    "by": "St Isaac the Syrian",
    "src": "Ascetical Homilies",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q061",
@@ -519,7 +699,10 @@
    "by": "St Isaac the Syrian",
    "src": "Ascetical Homilies",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q062",
@@ -527,7 +710,10 @@
    "by": "St Isaac the Syrian",
    "src": "Ascetical Homilies",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q063",
@@ -535,14 +721,20 @@
    "by": "St Isaac the Syrian",
    "src": "Ascetical Homilies",
    "status": "adapted",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q064",
    "q": "Silence is the mystery of the age to come, but words are instruments of this world.",
    "by": "St Isaac the Syrian",
    "status": "sourced",
-   "work": "Ascetical Homilies"
+   "work": "Ascetical Homilies",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q065",
@@ -551,7 +743,10 @@
    "src": "Centuries on Love",
    "status": "sourced",
    "work": "Four Hundred Texts on Love",
-   "ref": "I.1"
+   "ref": "I.1",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q066",
@@ -560,7 +755,10 @@
    "src": "Centuries on Love",
    "status": "sourced",
    "work": "Four Hundred Texts on Love",
-   "ref": "first century"
+   "ref": "first century",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q067",
@@ -569,7 +767,10 @@
    "src": "Centuries on Love",
    "status": "sourced",
    "work": "Four Hundred Texts on Love",
-   "ref": "first century"
+   "ref": "first century",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q068",
@@ -578,7 +779,10 @@
    "src": "On Prayer",
    "status": "review",
    "work": "On Prayer",
-   "note": "Evagrius was condemned at the Fifth Ecumenical Council (553). St John of Damascus gives the same definition (Exact Exposition of the Orthodox Faith III.24)."
+   "note": "Evagrius was condemned at the Fifth Ecumenical Council (553). St John of Damascus gives the same definition (Exact Exposition of the Orthodox Faith III.24).",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q069",
@@ -588,7 +792,10 @@
    "status": "review",
    "work": "Conferences",
    "ref": "9.31",
-   "note": "The saying is St Antony's, reported by Abba Isaac in St John Cassian's Conferences 9.31; the wording is a paraphrase."
+   "note": "The saying is St Antony's, reported by Abba Isaac in St John Cassian's Conferences 9.31; the wording is a paraphrase.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q070",
@@ -596,7 +803,10 @@
    "by": "St John Cassian",
    "src": "Conferences",
    "status": "review",
-   "note": "Not confirmed in St John Cassian's Conferences or Institutes."
+   "note": "Not confirmed in St John Cassian's Conferences or Institutes.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q071",
@@ -605,7 +815,10 @@
    "src": "On the Divine Images",
    "status": "sourced",
    "work": "On the Divine Images",
-   "ref": "I.16"
+   "ref": "I.16",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q072",
@@ -613,21 +826,30 @@
    "by": "St John of Damascus",
    "src": "adapted, On the Divine Images",
    "status": "review",
-   "note": "Widely quoted, but not found in On the Divine Images."
+   "note": "Widely quoted, but not found in On the Divine Images.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q073",
    "q": "God is fire that warms and kindles the heart. If we feel in our hearts the cold which comes from the devil, let us call upon the Lord, and He will come to warm our hearts.",
    "by": "St Seraphim of Sarov",
    "status": "sourced",
-   "work": "Spiritual Instructions"
+   "work": "Spiritual Instructions",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q074",
    "q": "Acquire a peaceful spirit, and around you thousands will be saved.",
    "by": "St Seraphim of Sarov",
    "status": "sourced",
-   "work": "His recorded sayings"
+   "work": "His recorded sayings",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q075",
@@ -635,7 +857,10 @@
    "by": "St Seraphim of Sarov",
    "src": "Conversation with Motovilov",
    "status": "sourced",
-   "work": "Conversation with N. A. Motovilov"
+   "work": "Conversation with N. A. Motovilov",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q076",
@@ -643,35 +868,50 @@
    "by": "St Seraphim of Sarov",
    "src": "adapted",
    "status": "review",
-   "note": "Source not located."
+   "note": "Source not located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q077",
    "q": "My joy! Christ is risen!",
    "by": "St Seraphim of Sarov, his greeting to all",
    "status": "sourced",
-   "work": "His greeting, recorded in his Life"
+   "work": "His greeting, recorded in his Life",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q078",
    "q": "Prayer is the test of everything; prayer is also the source of everything; prayer is the driving force of everything.",
    "by": "St Theophan the Recluse",
    "status": "sourced",
-   "work": "The Art of Prayer (compiled by Igumen Chariton of Valamo)"
+   "work": "The Art of Prayer (compiled by Igumen Chariton of Valamo)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q079",
    "q": "Descend with the mind into the heart, and there stand before the face of the Lord, ever-present, all-seeing, within you.",
    "by": "St Theophan the Recluse",
    "status": "sourced",
-   "work": "The Art of Prayer (compiled by Igumen Chariton of Valamo)"
+   "work": "The Art of Prayer (compiled by Igumen Chariton of Valamo)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q080",
    "q": "Of all holy works, the education of children is the most holy.",
    "by": "St Theophan the Recluse",
    "status": "review",
-   "note": "Not confirmed in St Theophan's writings; close to St John Chrysostom's teaching on raising children."
+   "note": "Not confirmed in St Theophan's writings; close to St John Chrysostom's teaching on raising children.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q081",
@@ -679,7 +919,10 @@
    "by": "St John of Kronstadt",
    "src": "My Life in Christ",
    "status": "sourced",
-   "work": "My Life in Christ"
+   "work": "My Life in Christ",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q082",
@@ -687,7 +930,10 @@
    "by": "St John of Kronstadt",
    "src": "My Life in Christ",
    "status": "sourced",
-   "work": "My Life in Christ"
+   "work": "My Life in Christ",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q083",
@@ -695,7 +941,10 @@
    "by": "St John of Kronstadt",
    "src": "My Life in Christ",
    "status": "adapted",
-   "work": "My Life in Christ"
+   "work": "My Life in Christ",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q084",
@@ -703,7 +952,10 @@
    "by": "St Ignatius Brianchaninov",
    "src": "adapted",
    "status": "adapted",
-   "work": "On Reading the Gospel"
+   "work": "On Reading the Gospel",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q085",
@@ -711,28 +963,40 @@
    "by": "St Tikhon of Zadonsk",
    "src": "adapted",
    "status": "review",
-   "note": "Adapted from the saint's writings, but no specific source located."
+   "note": "Adapted from the saint's writings, but no specific source located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q086",
    "q": "Where there is simplicity, there are a hundred angels; but where there is cleverness, there is not one.",
    "by": "St Ambrose of Optina",
    "status": "sourced",
-   "work": "His recorded sayings"
+   "work": "His recorded sayings",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q087",
    "q": "We must live on earth as a wheel turns: only one point touches the ground, while the rest strains upward.",
    "by": "St Ambrose of Optina",
    "status": "sourced",
-   "work": "His recorded sayings"
+   "work": "His recorded sayings",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q088",
    "q": "Know yourself, and that is enough for you.",
    "by": "St Ambrose of Optina",
    "status": "sourced",
-   "work": "His recorded sayings"
+   "work": "His recorded sayings",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q089",
@@ -740,7 +1004,10 @@
    "by": "St Macarius of Optina",
    "src": "adapted from his letters",
    "status": "review",
-   "note": "Adapted from his letters, but no specific letter located."
+   "note": "Adapted from his letters, but no specific letter located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q090",
@@ -748,21 +1015,30 @@
    "by": "St Nikon of Optina",
    "src": "adapted from his letters",
    "status": "review",
-   "note": "Adapted from his letters, but no specific letter located."
+   "note": "Adapted from his letters, but no specific letter located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q091",
    "q": "From this day, from this hour, from this minute, let us strive to love God above all.",
    "by": "St Herman of Alaska",
    "status": "sourced",
-   "work": "His recorded words (Life of St Herman)"
+   "work": "His recorded words (Life of St Herman)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q092",
    "q": "The grace of God always assists those who struggle.",
    "by": "St John of Shanghai and San Francisco",
    "status": "review",
-   "note": "Not confirmed."
+   "note": "Not confirmed.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q093",
@@ -770,7 +1046,10 @@
    "by": "St Diadochos of Photiki",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q094",
@@ -778,7 +1057,10 @@
    "by": "St Ephraim the Syrian",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q095",
@@ -786,7 +1068,10 @@
    "by": "St Gregory Palamas",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q096",
@@ -794,7 +1079,10 @@
    "by": "St Symeon the New Theologian",
    "src": "adapted from his Hymns",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q097",
@@ -802,7 +1090,10 @@
    "by": "St Symeon the New Theologian",
    "src": "adapted from his Hymns",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q098",
@@ -810,7 +1101,10 @@
    "by": "Ss Barsanuphius and John of Gaza",
    "src": "adapted from their letters",
    "status": "review",
-   "note": "Marked adapted; the specific letter has not been located."
+   "note": "Marked adapted; the specific letter has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q099",
@@ -818,7 +1112,10 @@
    "by": "Sayings of the Desert Fathers",
    "src": "adapted",
    "status": "review",
-   "note": "Anonymous; the specific saying has not been located in the Sayings of the Desert Fathers."
+   "note": "Anonymous; the specific saying has not been located in the Sayings of the Desert Fathers.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q100",
@@ -826,7 +1123,10 @@
    "by": "Optina tradition",
    "src": "adapted",
    "status": "review",
-   "note": "No named elder (\"Optina tradition\")."
+   "note": "No named elder (\"Optina tradition\").",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q101",
@@ -834,28 +1134,40 @@
    "by": "St Silouan the Athonite",
    "src": "the word given him by the Lord",
    "status": "sourced",
-   "work": "St Silouan the Athonite (Archimandrite Sophrony)"
+   "work": "St Silouan the Athonite (Archimandrite Sophrony)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q102",
    "q": "Blessed is the soul that loves her brother, for our brother is our life.",
    "by": "St Silouan the Athonite",
    "status": "sourced",
-   "work": "St Silouan the Athonite (Archimandrite Sophrony)"
+   "work": "St Silouan the Athonite (Archimandrite Sophrony)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q103",
    "q": "To pray for people is to shed blood.",
    "by": "St Silouan the Athonite",
    "status": "sourced",
-   "work": "St Silouan the Athonite (Archimandrite Sophrony)"
+   "work": "St Silouan the Athonite (Archimandrite Sophrony)",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q104",
    "q": "If you want to help the Church, correct yourself, and immediately a small part of the Church is corrected.",
    "by": "St Paisios of Mount Athos",
    "status": "sourced",
-   "work": "Spiritual Counsels"
+   "work": "Spiritual Counsels",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q105",
@@ -863,7 +1175,10 @@
    "by": "St Paisios of Mount Athos",
    "src": "Spiritual Counsels",
    "status": "sourced",
-   "work": "Spiritual Counsels"
+   "work": "Spiritual Counsels",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q106",
@@ -871,7 +1186,10 @@
    "by": "St Paisios of Mount Athos",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q107",
@@ -879,7 +1197,10 @@
    "by": "St Porphyrios of Kavsokalyvia",
    "src": "Wounded by Love",
    "status": "sourced",
-   "work": "Wounded by Love"
+   "work": "Wounded by Love",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q108",
@@ -887,14 +1208,20 @@
    "by": "St Porphyrios of Kavsokalyvia",
    "src": "Wounded by Love",
    "status": "sourced",
-   "work": "Wounded by Love"
+   "work": "Wounded by Love",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q109",
    "q": "Love Christ and put nothing before His love.",
    "by": "St Porphyrios of Kavsokalyvia",
    "status": "sourced",
-   "work": "Wounded by Love"
+   "work": "Wounded by Love",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q110",
@@ -902,7 +1229,10 @@
    "by": "St Sophrony of Essex",
    "src": "On Prayer",
    "status": "adapted",
-   "work": "On Prayer"
+   "work": "On Prayer",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q111",
@@ -910,7 +1240,10 @@
    "by": "St Sophrony of Essex",
    "status": "adapted",
    "work": "Recalled by his monastic community",
-   "note": "An oral saying, remembered by his disciples."
+   "note": "An oral saying, remembered by his disciples.",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q112",
@@ -918,14 +1251,20 @@
    "by": "St Iakovos of Evia",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; the specific passage has not been located."
+   "note": "Marked adapted; the specific passage has not been located.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
   },
   {
    "id": "q113",
    "q": "I came to love suffering, for it wonderfully purifies the soul.",
    "by": "St Luke of Simferopol, the Surgeon",
    "status": "sourced",
-   "work": "His autobiography, I Came to Love Suffering"
+   "work": "His autobiography, I Came to Love Suffering",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q114",
@@ -934,7 +1273,10 @@
    "src": "Prayers by the Lake",
    "status": "sourced",
    "work": "Prayers by the Lake",
-   "ref": "75"
+   "ref": "75",
+   "translation": null,
+   "licence": "Short quotation from a modern English translation; its copyright and permission are not yet confirmed",
+   "verified": null
   },
   {
    "id": "q115",
@@ -942,7 +1284,118 @@
    "by": "St Gabriel of Georgia, Fool for Christ",
    "src": "adapted",
    "status": "review",
-   "note": "Marked adapted; source not confirmed."
+   "note": "Marked adapted; source not confirmed.",
+   "translation": null,
+   "licence": "Source not confirmed",
+   "verified": null
+  },
+  {
+   "id": "q116",
+   "q": "For the whole life of man is very short, measured by the ages to come, wherefore all our time is nothing compared with eternal life.",
+   "by": "St Anthony the Great",
+   "work": "St Athanasius, Life of Antony",
+   "ref": "16 (St Antony’s address to the monks)",
+   "status": "sourced",
+   "translation": "Nicene and Post-Nicene Fathers, Second Series, vol. 4 (1892)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://tertullian.org/fathers2/NPNF2-04/Npnf2-04-38.htm",
+     "https://www.newadvent.org/fathers/2811.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical in both copies."
+   }
+  },
+  {
+   "id": "q117",
+   "q": "…as though making a beginning daily let us increase our earnestness.",
+   "by": "St Anthony the Great",
+   "work": "St Athanasius, Life of Antony",
+   "ref": "16 (St Antony’s address to the monks)",
+   "status": "sourced",
+   "translation": "Nicene and Post-Nicene Fathers, Second Series, vol. 4 (1892)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://tertullian.org/fathers2/NPNF2-04/Npnf2-04-38.htm",
+     "https://www.newadvent.org/fathers/2811.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical in both copies; the sentence begins “nor to say: We have lived in the discipline a long time: but rather …”."
+   }
+  },
+  {
+   "id": "q118",
+   "q": "…progress in virtue, and retirement from the world for the sake of it, ought not to be measured by time, but by desire and fixity of purpose.",
+   "by": "St Athanasius the Great, of St Antony",
+   "work": "Life of Antony",
+   "ref": "7",
+   "status": "sourced",
+   "translation": "Nicene and Post-Nicene Fathers, Second Series, vol. 4 (1892)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://tertullian.org/fathers2/NPNF2-04/Npnf2-04-38.htm",
+     "https://www.newadvent.org/fathers/2811.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical in both copies."
+   }
+  },
+  {
+   "id": "q119",
+   "q": "…to prefer the love of Christ before all that is in the world.",
+   "by": "St Athanasius the Great, of St Antony",
+   "work": "Life of Antony",
+   "ref": "14",
+   "status": "sourced",
+   "translation": "Nicene and Post-Nicene Fathers, Second Series, vol. 4 (1892)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://tertullian.org/fathers2/NPNF2-04/Npnf2-04-38.htm",
+     "https://www.newadvent.org/fathers/2811.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical in both copies; St Antony was “exhorting all to prefer the love of Christ …”."
+   }
+  },
+  {
+   "id": "q120",
+   "q": "Every deed of Christ is a cause of glorying to the Catholic Church, but her greatest of all glorying is in the Cross; and knowing this, Paul says, But God forbid that I should glory, save in the Cross of Christ.",
+   "by": "St Cyril of Jerusalem",
+   "work": "Catechetical Lectures",
+   "ref": "13.1",
+   "status": "sourced",
+   "translation": "Edwin Hamilton Gifford, Nicene and Post-Nicene Fathers, Second Series, vol. 7 (1894)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://ccel.org/ccel/schaff/npnf207.ii.xvii.html",
+     "https://newadvent.org/fathers/310113.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical wording in both copies (Galatians 6:14)."
+   }
+  },
+  {
+   "id": "q121",
+   "q": "Let us then not be ashamed of the Cross of our Saviour, but rather glory in it.",
+   "by": "St Cyril of Jerusalem",
+   "work": "Catechetical Lectures",
+   "ref": "13.3",
+   "status": "sourced",
+   "translation": "Edwin Hamilton Gifford, Nicene and Post-Nicene Fathers, Second Series, vol. 7 (1894)",
+   "licence": "Public domain",
+   "verified": {
+    "against": [
+     "https://ccel.org/ccel/schaff/npnf207.ii.xvii.html",
+     "https://newadvent.org/fathers/310113.htm"
+    ],
+    "date": "2026-11-28",
+    "note": "Identical in both copies."
+   }
   }
  ]
 }

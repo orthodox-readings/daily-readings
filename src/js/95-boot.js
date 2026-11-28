@@ -74,6 +74,8 @@
   window.__rocorAdjust = rocorAdjust;
   window.__newMartyrsSunday = newMartyrsSunday;
   window.__isMemorialOnly = isMemorialOnly;
+  window.__stJohnSaturday = stJohnSaturday; window.__misdatedOn = misdatedOn; window.__cleanSaintName = cleanSaintName; window.__cleanHeadline = cleanHeadline;
+  window.__fastOpenQuestion = function(d){ return fastInfo(d).verify; };
   window.__fastRule = fastRule;
   window.__dayRule = dayRule;
   window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine

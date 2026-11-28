@@ -10,7 +10,7 @@
   .date{font:500 1.2rem/1.25 var(--serif);margin:0;cursor:pointer;text-wrap:balance;color:var(--ink)}
   .date .wd{font:inherit}
   .date .wd::after{content:","}
-  .altdate{font-size:.8rem;color:var(--muted);margin:2px 0 0}
+  .altdate{font-size:.8rem;color:var(--muted2);margin:2px 0 0}
   .todayrow{text-align:center;line-height:0}
   .todaylink{font:600 .78rem/1 var(--sans);color:var(--accent);padding:8px 12px;margin:2px 0 -2px;line-height:1.2}
   .dseason{margin:10px 8px 0;text-align:center;font-size:.84rem;line-height:1.4;color:var(--muted2)}

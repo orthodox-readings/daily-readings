@@ -130,7 +130,7 @@
         cell.appendChild(mks);
       }
       cell.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fi.label+
-        (r.feast?" — "+r.feast:"")+(plan?" — meal plan":"")+(note ? " — your note: "+(note==="k" ? "kept" : "kept in part") : ""));
+        (fi.verify ? " ("+fi.verify.label.toLowerCase()+")" : "")+(r.feast?" — "+r.feast:"")+(plan?" — meal plan":"")+(note ? " — your note: "+(note==="k" ? "kept" : "kept in part") : ""));
       if(r.feast) cell.title=r.feast;
       (function(dd){ cell.addEventListener("click", function(){
         if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true);   // first tap selects, second opens
@@ -223,7 +223,7 @@
       wx.appendChild(mk("small","",sub.join(" · ")));
       if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
       if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
-      if(fi.verify) wx.appendChild(mk("small","wflag", (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed")));
+      if(fi.verify) wx.appendChild(mk("small","wflag", fi.verify.label));
       var note=log[k]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
       var plan=meals[k];
       if(plan && !weekMeals) wx.appendChild(mk("small","wnote","Meal plan made"));
@@ -319,7 +319,7 @@
     var code=el("dpCode"); code.className="fbadge lv-"+fi.lv; code.textContent=fi.code;
     var pill=el("dpPill"); pill.className="lv-"+fi.lv+" cat-"+dr.cat; pill.textContent=fi.label;
     el("dpWhy").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
-    el("dpFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies: " : "To be confirmed: ")+fi.verify.text : "";
+    el("dpFlag").textContent = fi.verify ? fi.verify.label+": "+fi.verify.text : "";
     show(el("dpFlag"), !!fi.verify);
     el("dpFeast").textContent = fi.feast ? "✚ "+fi.feast : ""; show(el("dpFeast"), !!fi.feast);
     show(el("dpJournal"), fi.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards

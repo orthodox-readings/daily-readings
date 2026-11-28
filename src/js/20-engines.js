@@ -324,8 +324,26 @@
     if(/^a saint with a polyeleos$/i.test(w)) return "for a saint commemorated with a polyeleos";
     return "for "+w;
   }
-  // Days whose ROCOR practice is an open question (see data/rocor/registry.json and docs/ROCOR-VERIFICATION.md)
-  function fastOpenQuestion(t, r){ return null; }
+  // Days whose ROCOR practice is an open question. The app keeps its rule and says so on the day, in the details and in
+  // every shared or printed copy. Each case, with its sources, is in data/rocor/registry.json ("questions") and
+  // docs/ROCOR-VERIFICATION.md. Nothing here changes the allowance.
+  var OPEN_Q = {
+    eves:"ROCOR parish tables differ for this Eve: some keep a strict fast (no oil); others allow food with oil — for example St George’s, Carlton NSW. Follow your parish’s practice.",
+    "matthew-andrew":"the Typikon’s instruction followed here gives wine and oil; the source calendar (orthocal.info) gives fish. Awaiting confirmation for ROCOR.",
+    kursk:"a ROCOR parish’s typikon note keeps this feast with a vigil, so fish is allowed, as shown; the same parish’s table for 1998 did not. Awaiting confirmation.",
+    "apostles-poly":"for a saint with a polyeleos on a Monday, Tuesday or Thursday of this fast the Typikon may allow more. The app shows the plainer rule until this is confirmed for ROCOR.",
+    "annunciation-holy-week":"the Annunciation falls in Holy Week; the app keeps the Holy Week rule. The Typikon’s provision for this is awaiting confirmation for ROCOR."
+  };
+  function openQ(id, kind){ return {q:id, kind:kind, label:(kind==="varies" ? "Practice varies" : "To be confirmed"), text:OPEN_Q[id]}; }
+  function fastOpenQuestion(t, r){
+    var dow=t.getDay(), k=mmdd(menaionOf(t)), weekday=(dow>=1 && dow<=5);
+    if((k==="1224" || k==="0105") && weekday && r.lv==="strict") return openQ("eves", "varies");
+    if(r.season==="nativity" && (k==="1116" || k==="1130") && (dow===1 || dow===3 || dow===5)) return openQ("matthew-andrew", "confirm");
+    if(k==="1127" && weekday) return openQ("kursk", "confirm");
+    if(r.season==="apostles" && POLY[k] && (dow===1 || dow===2 || dow===4)) return openQ("apostles-poly", "confirm");
+    if(r.season==="lent" && k==="0325" && r.name==="Holy Week") return openQ("annunciation-holy-week", "confirm");
+    return null;
+  }
   var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
   function fastInfo(d){
     var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
@@ -350,7 +368,8 @@
   // The whole of it on one line, for text and print: "Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast, for …"
   function fastLine(fi){
     var ctx=fastContext(fi);
-    return fi.label + (fi.excl ? " ("+fi.excl.charAt(0).toLowerCase()+fi.excl.slice(1)+")" : "") + (ctx ? " — "+ctx : "");
+    return fi.label + (fi.excl ? " ("+fi.excl.charAt(0).toLowerCase()+fi.excl.slice(1)+")" : "") + (ctx ? " — "+ctx : "") +
+      (fi.verify ? " ("+fi.verify.label.toLowerCase()+")" : "");
   }
   // Said once wherever the rule is shown: it is the Church's general rule, not a personal prescription
   var FAST_GENERAL = "The Church’s general rule (Typikon), as kept in ROCOR — not a personal rule. Follow your spiritual father’s guidance.";

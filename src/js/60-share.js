@@ -9,7 +9,7 @@
       (el("summary").textContent ? el("summary").textContent+"\n":"")+
       "Fasting (the Church’s general rule, ROCOR): "+fastLine(fi)+"\n"+
       (refs? "Readings: "+refs+"\n" : "")+ appURL();
-    shareText(txt, "Daily Orthodox Readings");
+    shareText(txt, "Daily Readings");
   }
   function shareText(txt, title){
     if(navigator.share){
@@ -161,7 +161,7 @@
         if(!blob) return;
         var f=new File([blob], name, {type:"image/png"});
         if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
-          navigator.share({files:[f], title:"Daily Orthodox Readings"}).catch(function(){});
+          navigator.share({files:[f], title:"Daily Readings"}).catch(function(){});
         } else {
           var a=document.createElement("a");
           a.href=URL.createObjectURL(blob); a.download=f.name;

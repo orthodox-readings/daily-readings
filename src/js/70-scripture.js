@@ -123,7 +123,7 @@
     var key = "nkjv:"+book+":"+ch;
     try{ var raw=store.getItem(key); if(raw) return Promise.resolve(JSON.parse(raw)); }catch(e){}
     var url = NKJV_API + book + "/" + ch + "/";
-    return fetchJSON(url).catch(function(){ return fetchJSON(PROXY+encodeURIComponent(url)); })
+    return fetchJSON(url)
       .then(function(arr){
         if(!Array.isArray(arr) || !arr.length) throw new Error("empty chapter");
         var slim = arr.map(function(v){ return {verse:v.verse, text:v.text}; });

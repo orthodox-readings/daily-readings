@@ -68,6 +68,20 @@ def build_packages(extra, generated):
 
 PERSONAL_ONLY = re.compile(r"[ \t]*<!-- personal-only -->.*?<!-- /personal-only -->[ \t]*\n?", re.S)
 
+# Content-Security-Policy (a meta tag, since GitHub Pages sets no headers). Only the page's own inline script may run
+# (named by its SHA-256), and the page may connect only to itself and orthocal.info. tools/make_preview.py recomputes
+# the script hashes for the review copy, whose script differs.
+CSP_TEMPLATE = ("default-src 'self'; script-src %s; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                "font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; "
+                "media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'")
+SCRIPT_RX = re.compile(r"<script>(.*?)</script>", re.S)
+
+def csp_for(page):
+    import base64
+    hashes = ["'sha256-%s'" % base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode()
+              for m in SCRIPT_RX.finditer(page)]
+    return CSP_TEMPLATE % " ".join(hashes)
+
 def main(check=False, edition="public", out=None):
     if edition not in ("public", "personal"):
         sys.exit("build: --edition must be public or personal")
@@ -130,6 +144,7 @@ def main(check=False, edition="public", out=None):
     build = h.hexdigest()[:10]
 
     page = page.replace("@@VERSION@@", VERSION).replace("@@BUILD@@", build).replace("@@EDITION@@", edition)
+    page = page.replace("@@CSP@@", csp_for(page))
     sw = (sw_src.replace("@@VERSION@@", VERSION).replace("@@BUILD@@", build)
                 .replace("@@ASSETS@@", ",\n".join('  "./%s"' % a for a in shell_assets)))
     assert "@@" not in page and "@@" not in sw, "unreplaced placeholder"

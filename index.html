@@ -2,9 +2,10 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-Z0d3ny2QuChK8BK/Ya7SW9L2tvCVOM2dBqTl5io44+4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Readings</title>
-<meta name="description" content="Daily Orthodox readings on the Old Calendar — the day’s Epistle and Gospel, saints, fasting, the New Testament in Greek and English, and a word from the Fathers.">
+<meta name="description" content="Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.">
 <meta name="theme-color" content="#FAF7EF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -145,7 +146,7 @@
   .date{font:500 1.2rem/1.25 var(--serif);margin:0;cursor:pointer;text-wrap:balance;color:var(--ink)}
   .date .wd{font:inherit}
   .date .wd::after{content:","}
-  .altdate{font-size:.8rem;color:var(--muted);margin:2px 0 0}
+  .altdate{font-size:.8rem;color:var(--muted2);margin:2px 0 0}
   .todayrow{text-align:center;line-height:0}
   .todaylink{font:600 .78rem/1 var(--sans);color:var(--accent);padding:8px 12px;margin:2px 0 -2px;line-height:1.2}
   .dseason{margin:10px 8px 0;text-align:center;font-size:.84rem;line-height:1.4;color:var(--muted2)}
@@ -629,6 +630,7 @@
   .about .ver{font-size:.78rem;color:var(--muted2);margin:12px 0 0}
   .about p a,.about #reportLink{overflow-wrap:anywhere}
   .about .ver span{display:block;overflow-wrap:anywhere}
+  .about .tagline{font:500 1.02rem/1.3 var(--serif);color:var(--accent);margin:2px 0 8px;letter-spacing:.01em}
   /* ---------- Prayer book: the library ---------- */
   .prhome,.prpagebox{display:flex;flex-direction:column;gap:14px}
   .prcont{display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;width:100%}
@@ -1027,7 +1029,7 @@
             <div class="sgrp" data-grp="hymns">
               <a class="card erow" id="tdHymns" data-sec="hymns" href="https://www.holytrinityorthodox.com/calendar/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">
                 <span class="licon"><svg class="i"><use href="#i-note"/></svg></span>
-                <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar (Jordanville) · opens for this date</small></span><span class="larr">›</span>
+                <span class="ltxt">Troparia &amp; Kontakia of the Day<small>Holy Trinity calendar, as shown by Jordanville · opens for this date</small></span><span class="larr">›</span>
               </a>
             </div>
             <div class="sgrp" data-grp="notes">
@@ -1356,6 +1358,7 @@
       <details class="setgrp" id="about">
         <summary>About, privacy and sources<small id="aboutSub">Version</small></summary>
         <div class="set about">
+          <p class="tagline">Scripture. Fasting. Tradition.</p>
           <p class="aboutlead">Daily Readings is an independent Orthodox spiritual companion providing daily Scripture readings, fasting guidance, commemorations and patristic reflections, following the traditional liturgical calendar of the Russian Orthodox Church Outside Russia.</p>
           <p>It follows the Traditional Julian (Old) Calendar and ROCOR’s liturgical tradition. It is an independent app: it is not an official publication of ROCOR or of any diocese, bishop or parish, and it does not replace a prayer book, the services of the Church, or the guidance of your priest or spiritual father.</p>
           <p>Fasting follows the Typikon as kept in ROCOR and is the Church’s general norm: it does not apply in the same way to everyone, and individual fasting should be discussed with your spiritual father. Liturgical colours follow the ROCOR Liturgical Handbook (Diocese of Great Britain and Western Europe); a parish may differ.</p>
@@ -1371,7 +1374,7 @@
           <p class="eyebrow abouth">Privacy</p>
           <div id="privacyText">
             <p>Everything you keep in Daily Readings — notes, meal plans, bookmarks, highlights, favourites, commemoration lists, reading places and settings — is stored only on this device. There is no account, no advertising and no analytics.</p>
-            <p>To show the day’s readings and saints, the app asks orthocal.info for that date. Like any website request, this lets the server see your device’s IP address and the date asked for; nothing else about you is sent. Links you choose to open (the Holy Trinity calendar, OrthoChristian, the ROCOR diocese and others) take you to those websites under their own privacy policies.</p>
+            <p>To show the day’s readings and saints, the app asks orthocal.info for that date. Like any website request, this lets the server see your device’s IP address and the date asked for; nothing else about you is sent. The app’s own files come from the website that hosts it, which sees the same kind of request; no other service is contacted. Links you choose to open (the Holy Trinity calendar, OrthoChristian, the ROCOR diocese and others) take you to those websites under their own privacy policies.</p>
             <p>A backup file is made only when you ask, and goes only where you send it. It holds your private notes and commemoration names, so keep it safe. To remove your data, delete this site’s data in your browser’s settings or uninstall the app.</p>
           </div>
           <p id="nkjvNote" class="hidden">New King James Version® © 1982 Thomas Nelson.</p>
@@ -1549,7 +1552,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "a1beaa958e", APP_EDITION = "public";
+  var APP_VERSION = "39", APP_BUILD = "4d42dea5b2", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -1573,7 +1576,7 @@
       var m = {};
       return {
         getItem: function(k){ return Object.prototype.hasOwnProperty.call(m,k) ? m[k] : null; },
-        setItem: function(k,v){ m[k] = String(v); },
+        setItem: function(k,v){ m[k] = String(v); return true; },
         removeItem: function(k){ delete m[k]; },
         keys: function(){ return Object.keys(m); },
         shared: false
@@ -1581,7 +1584,8 @@
     }
     var api = {
       getItem: function(k){ return ls.getItem(STORE_NS+k); },
-      setItem: function(k,v){ ls.setItem(STORE_NS+k, v); },
+      // A write that the browser refuses (storage full, or blocked) is reported once, never thrown at the caller
+      setItem: function(k,v){ try{ ls.setItem(STORE_NS+k, v); return true; }catch(e){ storeRefused(k); return false; } },
       removeItem: function(k){ ls.removeItem(STORE_NS+k); },
       keys: function(){                            // this copy's own keys, without its prefix
         var out=[];
@@ -1615,10 +1619,17 @@
   function sessSet(k,v){ try{ sessionStorage.setItem(STORE_NS+k, v); }catch(e){} }
   function sessDel(k){ try{ sessionStorage.removeItem(STORE_NS+k); }catch(e){} }
   function jget(k, def){ try{ var r=store.getItem(k); return r ? JSON.parse(r) : def; }catch(e){ return def; } }
-  function jset(k, v){ try{ store.setItem(k, JSON.stringify(v)); }catch(e){} }
+  function jset(k, v){ try{ return store.setItem(k, JSON.stringify(v)); }catch(e){ return false; } }
+  // Tell the reader when one of their own records or settings could not be kept (at most once a minute). Saved days and
+  // offline texts are working copies and are not reported.
+  var storeWarnAt=0;
+  function storeRefused(k){
+    if(!/^(user|pref|reader|backup):/.test(String(k))) return;
+    var n=Date.now(); if(n-storeWarnAt<60000) return; storeWarnAt=n;
+    setTimeout(function(){ try{ toast("This change could not be saved on this device — its storage may be full or blocked.", 6000); }catch(e){} }, 0);
+  }
 
   var API = "https://orthocal.info/api";      // {cal}/{yyyy}/{m}/{d}/
-  var PROXY = "https://api.allorigins.win/raw?url="; // fallback if direct fetch is blocked
   // Saved preferences. Every key written by earlier versions keeps its name and format:
   //   pref:txt (kjv|nkjv) · pref:scale (percent) · pref:greek ("1"/"0") · pref:installDismissed
   //   day:julian:Y-M-D (saved days) · nkjv:book:chapter (saved NKJV chapters)
@@ -1676,9 +1687,9 @@
   function each(sel, fn){ Array.prototype.forEach.call(document.querySelectorAll(sel), fn); }
   function mk(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
   var toastT=null;
-  function toast(msg){
+  function toast(msg, ms){
     var t=el("toast"); t.textContent=msg; show(t,true);
-    clearTimeout(toastT); toastT=setTimeout(function(){ show(t,false); }, 1800);
+    clearTimeout(toastT); toastT=setTimeout(function(){ show(t,false); }, ms||1800);
   }
   function copyText(text, done){
     function fallback(){
@@ -1842,7 +1853,7 @@
     // Without the day's data the app shows only what it can work out exactly — the dates, the tone, the
     // season, a great feast and the fasting rule. Readings and saints are never guessed.
     var rule = dayRule(t0), fi = fastInfo(t0);
-    el("summary").textContent = data ? ((data.summary_title || (data.titles && data.titles[0])) || "") : (rule.feast || "");
+    el("summary").textContent = data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || "");
 
     // Fast — the ROCOR rule (Typikon), worked out on the device, in plain words (fastInfo in 20-engines.js), with the
     // reason for any allowance. The day's source calendar follows the OCA; where it gives a different allowance, that is
@@ -1860,8 +1871,8 @@
     el("fastNote").textContent = FAST_GENERAL_SHORT;
     // Where ROCOR practice for the day is an open question, the fast is marked "to be confirmed" and the question given
     show(el("fastFlag"), !!fi.verify);
-    el("fastFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed") : "";
-    el("fastVerify").textContent = fi.verify ? fi.verify.text : "";
+    el("fastFlag").textContent = fi.verify ? fi.verify.label : "";
+    el("fastVerify").textContent = fi.verify ? fi.verify.label+": "+fi.verify.text : "";
     show(el("fastVerify"), !!fi.verify);
     var srcF = sourceFast(data), fsEl = el("fastSrc");
     if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
@@ -1888,9 +1899,11 @@
         addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
       });
     });
-    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust)
+    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
+    // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
     var hidden = list.filter(isMemorialOnly).length;
-    list = list.filter(function(t){ return !isMemorialOnly(t); });
+    var moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
+    list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
     var ul = el("commemList"); ul.innerHTML="";
     list.forEach(function(t){ ul.appendChild(mk("li", "", t)); });
     // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT)
@@ -1900,9 +1913,10 @@
     var rocorFeast = supp.filter(function(x){ return x.feast; })[0];
     if(rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
     show(el("commemSuppNote"), supp.length>0);
-    el("commemHidden").textContent = hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
-      : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "";
-    show(el("commemHidden"), hidden>0);
+    el("commemHidden").textContent = [hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
+      : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "",
+      moved.map(function(m){ return "Not listed here: "+m.why+"."; }).join(" ")].filter(Boolean).join(" ");
+    show(el("commemHidden"), hidden>0 || moved.length>0);
     el("commemLink").setAttribute("href", orthoChristianURL(state.date));
     el("commemCount").textContent = String(list.length+supp.length);
     var peek = list.filter(function(t){ return !/^begin/i.test(t); });
@@ -2484,8 +2498,26 @@
     if(/^a saint with a polyeleos$/i.test(w)) return "for a saint commemorated with a polyeleos";
     return "for "+w;
   }
-  // Days whose ROCOR practice is an open question (see data/rocor/registry.json and docs/ROCOR-VERIFICATION.md)
-  function fastOpenQuestion(t, r){ return null; }
+  // Days whose ROCOR practice is an open question. The app keeps its rule and says so on the day, in the details and in
+  // every shared or printed copy. Each case, with its sources, is in data/rocor/registry.json ("questions") and
+  // docs/ROCOR-VERIFICATION.md. Nothing here changes the allowance.
+  var OPEN_Q = {
+    eves:"ROCOR parish tables differ for this Eve: some keep a strict fast (no oil); others allow food with oil — for example St George’s, Carlton NSW. Follow your parish’s practice.",
+    "matthew-andrew":"the Typikon’s instruction followed here gives wine and oil; the source calendar (orthocal.info) gives fish. Awaiting confirmation for ROCOR.",
+    kursk:"a ROCOR parish’s typikon note keeps this feast with a vigil, so fish is allowed, as shown; the same parish’s table for 1998 did not. Awaiting confirmation.",
+    "apostles-poly":"for a saint with a polyeleos on a Monday, Tuesday or Thursday of this fast the Typikon may allow more. The app shows the plainer rule until this is confirmed for ROCOR.",
+    "annunciation-holy-week":"the Annunciation falls in Holy Week; the app keeps the Holy Week rule. The Typikon’s provision for this is awaiting confirmation for ROCOR."
+  };
+  function openQ(id, kind){ return {q:id, kind:kind, label:(kind==="varies" ? "Practice varies" : "To be confirmed"), text:OPEN_Q[id]}; }
+  function fastOpenQuestion(t, r){
+    var dow=t.getDay(), k=mmdd(menaionOf(t)), weekday=(dow>=1 && dow<=5);
+    if((k==="1224" || k==="0105") && weekday && r.lv==="strict") return openQ("eves", "varies");
+    if(r.season==="nativity" && (k==="1116" || k==="1130") && (dow===1 || dow===3 || dow===5)) return openQ("matthew-andrew", "confirm");
+    if(k==="1127" && weekday) return openQ("kursk", "confirm");
+    if(r.season==="apostles" && POLY[k] && (dow===1 || dow===2 || dow===4)) return openQ("apostles-poly", "confirm");
+    if(r.season==="lent" && k==="0325" && r.name==="Holy Week") return openQ("annunciation-holy-week", "confirm");
+    return null;
+  }
   var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
   function fastInfo(d){
     var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
@@ -2510,7 +2542,8 @@
   // The whole of it on one line, for text and print: "Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast, for …"
   function fastLine(fi){
     var ctx=fastContext(fi);
-    return fi.label + (fi.excl ? " ("+fi.excl.charAt(0).toLowerCase()+fi.excl.slice(1)+")" : "") + (ctx ? " — "+ctx : "");
+    return fi.label + (fi.excl ? " ("+fi.excl.charAt(0).toLowerCase()+fi.excl.slice(1)+")" : "") + (ctx ? " — "+ctx : "") +
+      (fi.verify ? " ("+fi.verify.label.toLowerCase()+")" : "");
   }
   // Said once wherever the rule is shown: it is the Church's general rule, not a personal prescription
   var FAST_GENERAL = "The Church’s general rule (Typikon), as kept in ROCOR — not a personal rule. Follow your spiritual father’s guidance.";
@@ -2639,7 +2672,8 @@
   // ---------- Wisdom of the Fathers (bundled, rotates with the viewed day) ----------
   // fathers.json (format 2) gives each saying an id, its source and a status:
   //   "sourced"  the work (and where known the place in it) is identified and the wording is a faithful rendering
-  //   "adapted"  the passage is identified but the wording is condensed or paraphrased (shown as "adapted")
+  //   "adapted"  the passage is identified but the wording is condensed or paraphrased: shown without quotation marks,
+  //              as "Adapted from …", so that it is never presented as an exact quotation (version 39)
   //   "review"   the source is not yet confirmed, or the attribution needs a priest's or scholar's review.
   //              These are left out of the daily rotation unless the reader asks for them in Settings,
   //              and are then marked "Source awaiting review". Nothing is ever attributed by guesswork.
@@ -2655,13 +2689,16 @@
     return FATHERS.quotes.filter(function(q){ return state.reviewQuotes || quoteStatus(q)!=="review"; });
   }
   function quoteSource(q){
-    // "Work, place · tr. Translator", with "adapted" where the wording is condensed
+    // "Work, place"; "Adapted from Work, place" where the wording is condensed
     var parts=[];
     if(q.work) parts.push(q.work + (q.ref ? ", " + q.ref : ""));
     else if(q.src && quoteStatus(q)!=="review") parts.push(q.src);
-    if(quoteStatus(q)==="adapted" && !/adapted/i.test(parts.join(" "))) parts.push("adapted");
-    return parts.join(" · ");
+    var s=parts.join(" · ");
+    if(quoteStatus(q)==="adapted" && !/adapted/i.test(s)) s = "Adapted from " + (s || "the saint’s words");
+    return s;
   }
+  // The words themselves: an exact quotation in quotation marks; a condensed one without them
+  function quoteWords(q){ return quoteStatus(q)==="adapted" ? q.q : "“"+q.q+"”"; }
   function quoteForDay(d){
     var pool=quotePool(); if(!pool.length) return null;
     var start=new Date(d.getFullYear(),0,1), doy=Math.round((dayOnly(d)-start)/86400000);
@@ -2672,7 +2709,7 @@
     var q=quoteForDay(state.date);
     currentQuote=q;
     if(!q){ card.classList.add("hidden"); applyTodayLayoutSafe(); return; }
-    el("quoteText").textContent="“"+q.q+"”";
+    el("quoteText").textContent=quoteWords(q);
     var by=el("quoteBy"); by.textContent=q.by;
     var src=quoteSource(q);
     if(src) by.appendChild(mk("small","",src));
@@ -2689,7 +2726,7 @@
   function quoteLine(q){
     q = q || currentQuote; if(!q) return "";
     var src=quoteSource(q);
-    return "“"+q.q+"” — "+q.by+(src ? " ("+src+")" : "");
+    return quoteWords(q)+" — "+q.by+(src ? " ("+src+")" : "");
   }
   el("quoteMore").addEventListener("click", function(){
     var clamped = el("quoteText").classList.toggle("clamped");
@@ -2731,7 +2768,7 @@
     ids.slice().reverse().forEach(function(id){
       var q=quoteById(id); if(!q) return;
       var row=mk("div","sqrow");
-      row.appendChild(mk("p","sqtext","“"+q.q+"”"));
+      row.appendChild(mk("p","sqtext",quoteWords(q)));
       var by=mk("p","sqby",q.by); var src=quoteSource(q); if(src) by.appendChild(mk("small","",src)); row.appendChild(by);
       var acts=mk("div","sqacts");
       var cp=mk("button","linkbtn","Copy"); cp.addEventListener("click", function(){ copyText(quoteLine(q), function(){ toast("Copied"); }); });
@@ -2797,7 +2834,38 @@
     {m:11,d:19,t:"St Porphyrios of Kavsokalyvia (1991)",k:"porphyri",src:"parish"},
     {m:2,d:13,t:"St Seraphim (Sobolev), archbishop of Bogucharsk (1950)",k:"sobolev",src:"parish"}
   ];
-  var SUPP_SRC = { rocor:"ROCOR calendar", parish:"parish supplement" };
+  var SUPP_SRC = { rocor:"ROCOR calendar", parish:"parish supplement", moved:"source data, on its true date" };
+  // St John of Shanghai and San Francisco: "his memory is marked on the closest Saturday" to his repose, 19 June (Old
+  // Style) = 2 July — by decision of the ROCOR Synod of Bishops, 1994 (Western American Diocese and Eastern American
+  // Diocese reports, 4 July 2026). The source data gives him on 2 July itself.
+  function stJohnSaturday(y){
+    var d=new Date(y, 5, 19+calOffsetDays()), w=d.getDay();
+    return new Date(y, 5, 19+calOffsetDays() + (w===6 ? 0 : ((6-w)<=3 ? 6-w : -(w+1))));
+  }
+  function stJohnFixed(y){ return new Date(y, 5, 19+calOffsetDays()); }
+  // Entries the source data places on the wrong Old Style date: a New Style date put in an Old Style slot. They are not
+  // listed on that day; where the commemoration has a true date, it is shown there (see "to"). Evidence for each is in
+  // data/rocor/registry.json.
+  var MISDATED = [
+    {k:"1009", rx:/^repose of st\.? tikhon, patriarch of moscow/i, to:"0926",
+     t:"Glorification of St Tikhon, Patriarch of Moscow and All Russia, Enlightener of North America (1989)",
+     why:"the source data puts St Tikhon’s glorification (9 October, New Style) on 9 October Old Style; it is shown on its true day, 26 September (Old Style)"},
+    {k:"0207", rx:/^the synaxis of the new martyrs of russia$/i, to:null,
+     why:"the source data puts the Synaxis of the New Martyrs of Russia on 7 February Old Style, a New Style date; ROCOR keeps it on the Sunday nearest 25 January (Old Style)"}
+  ];
+  function misdatedOn(civilDate, t){
+    var k=mmdd(menaionOf(civilDate)), s=String(t||"").trim();
+    return MISDATED.filter(function(m){ return m.k===k && m.rx.test(s); })[0] || null;
+  }
+  // "(June 19 OC)" after a name in the source data gives the Old Calendar date of a New Style entry; on this calendar it
+  // is the day shown, so the tag is left off
+  // The day's headline from the source data, without the entries that are not listed (a headline can be several names
+  // joined by "; ")
+  function cleanHeadline(t, civilDate){
+    var parts=String(t||"").split(/;\s+/).filter(function(x){ return x && !isMemorialOnly(x) && !misdatedOn(civilDate, x); }).map(cleanSaintName);
+    return parts.join("; ");
+  }
+  function cleanSaintName(t){ return String(t||"").replace(/\s*\((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2} OC\)\s*$/i, ""); }
   // The Synaxis of the New Martyrs and Confessors of the Russian Church: the Sunday closest to 25 January (Old Style),
   // as ROCOR keeps it (25 January itself when it is a Sunday).
   function newMartyrsSunday(y){
@@ -2812,6 +2880,12 @@
       out.push({t:"Synaxis of the New Martyrs and Confessors of the Russian Church", src:SUPP_SRC.rocor});
     SUPPLEMENT.forEach(function(s){
       if(s.m===mm && s.d===dd && hay.indexOf(s.k)<0) out.push({t:s.t, src:SUPP_SRC[s.src], feast:!!s.feast});
+    });
+    var y=civilDate.getFullYear(), sat=stJohnSaturday(y);
+    if(sameDay(sat, civilDate) && !sameDay(sat, stJohnFixed(y)) && hay.indexOf("shanghai")<0)
+      out.push({t:"St John (Maximovich) of Shanghai and San Francisco, the Wonderworker (1966) — kept on the Saturday nearest his repose", src:SUPP_SRC.rocor});
+    MISDATED.forEach(function(m){
+      if(m.to && m.to===mmdd(md) && hay.indexOf("tikhon")<0) out.push({t:m.t, src:SUPP_SRC.moved});
     });
     return out;
   }
@@ -2873,6 +2947,13 @@
       }
       rs.forEach(function(r){ if(/unmercenaries/i.test(String(r.desc||""))){ r.demoted=true; r.demotedNote="the OCA’s Sunday transfer — not in the ROCOR calendar"; } });
       notes.push("ROCOR keeps the Holy Unmercenaries on 1 November (Old Style). The source calendar’s Sunday “Synaxis of the Holy Unmercenaries” is an OCA transfer, so it is not used as the day’s title and its readings are under Other readings.");
+    }
+    // 3. St John of Shanghai and San Francisco, kept on the Saturday nearest his repose
+    var cy=civilDate.getFullYear(), jsat=stJohnSaturday(cy), jfix=stJohnFixed(cy);
+    if(!sameDay(jsat, jfix)){
+      if(sameDay(civilDate, jfix)) notes.push("ROCOR keeps the feast of St John of Shanghai and San Francisco on the Saturday nearest his repose: this year, "+
+        jsat.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+".");
+      else if(sameDay(civilDate, jsat)) notes.push("ROCOR keeps the feast of St John of Shanghai and San Francisco today, the Saturday nearest his repose (19 June, Old Style).");
     }
     d.readings = rs;
     d.__rocor = {notes:notes};
@@ -3054,7 +3135,7 @@
         cell.appendChild(mks);
       }
       cell.setAttribute("aria-label", d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"long"})+" — "+fi.label+
-        (r.feast?" — "+r.feast:"")+(plan?" — meal plan":"")+(note ? " — your note: "+(note==="k" ? "kept" : "kept in part") : ""));
+        (fi.verify ? " ("+fi.verify.label.toLowerCase()+")" : "")+(r.feast?" — "+r.feast:"")+(plan?" — meal plan":"")+(note ? " — your note: "+(note==="k" ? "kept" : "kept in part") : ""));
       if(r.feast) cell.title=r.feast;
       (function(dd){ cell.addEventListener("click", function(){
         if(sameDay(dd,calSel)) openDay(dd); else selectDay(dd, true);   // first tap selects, second opens
@@ -3147,7 +3228,7 @@
       wx.appendChild(mk("small","",sub.join(" · ")));
       if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
       if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
-      if(fi.verify) wx.appendChild(mk("small","wflag", (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed")));
+      if(fi.verify) wx.appendChild(mk("small","wflag", fi.verify.label));
       var note=log[k]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
       var plan=meals[k];
       if(plan && !weekMeals) wx.appendChild(mk("small","wnote","Meal plan made"));
@@ -3243,7 +3324,7 @@
     var code=el("dpCode"); code.className="fbadge lv-"+fi.lv; code.textContent=fi.code;
     var pill=el("dpPill"); pill.className="lv-"+fi.lv+" cat-"+dr.cat; pill.textContent=fi.label;
     el("dpWhy").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
-    el("dpFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies: " : "To be confirmed: ")+fi.verify.text : "";
+    el("dpFlag").textContent = fi.verify ? fi.verify.label+": "+fi.verify.text : "";
     show(el("dpFlag"), !!fi.verify);
     el("dpFeast").textContent = fi.feast ? "✚ "+fi.feast : ""; show(el("dpFeast"), !!fi.feast);
     show(el("dpJournal"), fi.f>0 && calSel<=startOfToday());   // a note can be made on the day or afterwards
@@ -3499,7 +3580,7 @@
       (el("summary").textContent ? el("summary").textContent+"\n":"")+
       "Fasting (the Church’s general rule, ROCOR): "+fastLine(fi)+"\n"+
       (refs? "Readings: "+refs+"\n" : "")+ appURL();
-    shareText(txt, "Daily Orthodox Readings");
+    shareText(txt, "Daily Readings");
   }
   function shareText(txt, title){
     if(navigator.share){
@@ -3651,7 +3732,7 @@
         if(!blob) return;
         var f=new File([blob], name, {type:"image/png"});
         if(navigator.share && navigator.canShare && navigator.canShare({files:[f]})){
-          navigator.share({files:[f], title:"Daily Orthodox Readings"}).catch(function(){});
+          navigator.share({files:[f], title:"Daily Readings"}).catch(function(){});
         } else {
           var a=document.createElement("a");
           a.href=URL.createObjectURL(blob); a.download=f.name;
@@ -3877,7 +3958,7 @@
       r.appendChild(mk("td","pos", tMonthDay(menaionOf(d))));
       var f=mk("td","pf"); f.appendChild(mk("span","pcode", fi.code || "–"));
       f.appendChild(document.createTextNode(" "+fi.label+(fi.excl ? " ("+lcFirst(fi.excl)+")" : ""))); r.appendChild(f);
-      r.appendChild(mk("td","pr", [fi.feast ? "✚ "+fi.feast : "", fastContext(fi)].filter(Boolean).join(" · ")));
+      r.appendChild(mk("td","pr", [fi.feast ? "✚ "+fi.feast : "", fastContext(fi), fi.verify ? fi.verify.label : ""].filter(Boolean).join(" · ")));
       if(withMeals){
         var m=cleanMeal(meals[isoKey(d)]), mc=mk("td","pm");
         if(m) MEAL_FIELDS.forEach(function(k){ if(m[k]){ var p=mk("div"); p.appendChild(mk("b","",MEAL_NAMES[k]+": ")); p.appendChild(document.createTextNode(m[k])); mc.appendChild(p); } });
@@ -4018,7 +4099,7 @@
     var key = "nkjv:"+book+":"+ch;
     try{ var raw=store.getItem(key); if(raw) return Promise.resolve(JSON.parse(raw)); }catch(e){}
     var url = NKJV_API + book + "/" + ch + "/";
-    return fetchJSON(url).catch(function(){ return fetchJSON(PROXY+encodeURIComponent(url)); })
+    return fetchJSON(url)
       .then(function(arr){
         if(!Array.isArray(arr) || !arr.length) throw new Error("empty chapter");
         var slim = arr.map(function(v){ return {verse:v.verse, text:v.text}; });
@@ -5325,7 +5406,9 @@
   function paintSources(box){
     box.innerHTML="";
     var stats = (FATHERS && Array.isArray(FATHERS.quotes)) ? FATHERS.quotes.reduce(function(a,q){ a[quoteStatus(q)]=(a[quoteStatus(q)]||0)+1; return a; }, {}) : null;
-    SOURCES.forEach(function(s){
+    // The sources the app uses or links to; candidates that are not used stay in the register (data/sources.json,
+    // docs/LICENSING.md), and the parish's details appear only in the personal edition
+    SOURCES.filter(function(s){ return !/^not used/i.test(s.status||"") && !(s.id==="parish" && APP_EDITION!=="personal"); }).forEach(function(s){
       var det=document.createElement("details"); det.className="srcitem";
       var sum=document.createElement("summary"); sum.appendChild(mk("span","stitle",s.title||""));
       if(s.status) sum.appendChild(mk("span","stag"+(/paused/i.test(s.status) ? " paused" : (/link/i.test(s.status) ? " link" : "")), s.status));
@@ -6045,13 +6128,10 @@
       if(!r.ok) throw new Error("HTTP "+r.status); return r.json();
     }).then(function(j){ clearTimeout(timer); return j; }, function(e){ clearTimeout(timer); throw e; });
   }
-  function fetchDay(cal,d){
-    var url=apiUrl(cal,d);
-    return fetchJSON(url).catch(function(){
-      // fallback through a CORS proxy (covers unusual networks / transient blocks)
-      return fetchJSON(PROXY+encodeURIComponent(url));
-    });
-  }
+  // Version 39: the day is asked of orthocal.info only. Earlier versions retried through a public CORS proxy
+  // (allorigins.win), which would have shown that third party the request and could have altered the reply; that
+  // fallback is gone. When orthocal.info cannot be reached, a saved copy of the day is used, or the app says so.
+  function fetchDay(cal,d){ return fetchJSON(apiUrl(cal,d)); }
 
   // ---------- the app's own files, with recovery from a damaged offline copy ----------
   // If a stored file cannot be read (cut off mid-download, say), it is removed from the offline store and fetched
@@ -6132,8 +6212,8 @@
         // Nothing saved for this day: show only what the app can work out exactly, and say so plainly
         render(null, {offline:true});
         var e=el("errorBanner"); e.textContent="";
-        e.appendChild(document.createTextNode(whyNot()+" The readings, saints and fast for "+fmtDate(shown)+
-          " are not on this device, so they are not shown. Try again when you are connected, or open "));
+        e.appendChild(document.createTextNode(whyNot()+" The readings and saints for "+fmtDate(shown)+
+          " are not on this device, so they are not shown; the fast and the season, which the app works out itself, are. Try again when you are connected, or open "));
         var a=mk("a","","orthocal.info"); a.href="https://orthocal.info/"; a.target="_blank"; a.rel="noopener";
         e.appendChild(a); e.appendChild(document.createTextNode("."));
         e.classList.add("show");
@@ -6317,6 +6397,8 @@
   window.__rocorAdjust = rocorAdjust;
   window.__newMartyrsSunday = newMartyrsSunday;
   window.__isMemorialOnly = isMemorialOnly;
+  window.__stJohnSaturday = stJohnSaturday; window.__misdatedOn = misdatedOn; window.__cleanSaintName = cleanSaintName; window.__cleanHeadline = cleanHeadline;
+  window.__fastOpenQuestion = function(d){ return fastInfo(d).verify; };
   window.__fastRule = fastRule;
   window.__dayRule = dayRule;
   window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine

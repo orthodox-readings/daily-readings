@@ -1,7 +1,8 @@
   // ---------- Wisdom of the Fathers (bundled, rotates with the viewed day) ----------
   // fathers.json (format 2) gives each saying an id, its source and a status:
   //   "sourced"  the work (and where known the place in it) is identified and the wording is a faithful rendering
-  //   "adapted"  the passage is identified but the wording is condensed or paraphrased (shown as "adapted")
+  //   "adapted"  the passage is identified but the wording is condensed or paraphrased: shown without quotation marks,
+  //              as "Adapted from …", so that it is never presented as an exact quotation (version 39)
   //   "review"   the source is not yet confirmed, or the attribution needs a priest's or scholar's review.
   //              These are left out of the daily rotation unless the reader asks for them in Settings,
   //              and are then marked "Source awaiting review". Nothing is ever attributed by guesswork.
@@ -17,13 +18,16 @@
     return FATHERS.quotes.filter(function(q){ return state.reviewQuotes || quoteStatus(q)!=="review"; });
   }
   function quoteSource(q){
-    // "Work, place · tr. Translator", with "adapted" where the wording is condensed
+    // "Work, place"; "Adapted from Work, place" where the wording is condensed
     var parts=[];
     if(q.work) parts.push(q.work + (q.ref ? ", " + q.ref : ""));
     else if(q.src && quoteStatus(q)!=="review") parts.push(q.src);
-    if(quoteStatus(q)==="adapted" && !/adapted/i.test(parts.join(" "))) parts.push("adapted");
-    return parts.join(" · ");
+    var s=parts.join(" · ");
+    if(quoteStatus(q)==="adapted" && !/adapted/i.test(s)) s = "Adapted from " + (s || "the saint’s words");
+    return s;
   }
+  // The words themselves: an exact quotation in quotation marks; a condensed one without them
+  function quoteWords(q){ return quoteStatus(q)==="adapted" ? q.q : "“"+q.q+"”"; }
   function quoteForDay(d){
     var pool=quotePool(); if(!pool.length) return null;
     var start=new Date(d.getFullYear(),0,1), doy=Math.round((dayOnly(d)-start)/86400000);
@@ -34,7 +38,7 @@
     var q=quoteForDay(state.date);
     currentQuote=q;
     if(!q){ card.classList.add("hidden"); applyTodayLayoutSafe(); return; }
-    el("quoteText").textContent="“"+q.q+"”";
+    el("quoteText").textContent=quoteWords(q);
     var by=el("quoteBy"); by.textContent=q.by;
     var src=quoteSource(q);
     if(src) by.appendChild(mk("small","",src));
@@ -51,7 +55,7 @@
   function quoteLine(q){
     q = q || currentQuote; if(!q) return "";
     var src=quoteSource(q);
-    return "“"+q.q+"” — "+q.by+(src ? " ("+src+")" : "");
+    return quoteWords(q)+" — "+q.by+(src ? " ("+src+")" : "");
   }
   el("quoteMore").addEventListener("click", function(){
     var clamped = el("quoteText").classList.toggle("clamped");
@@ -93,7 +97,7 @@
     ids.slice().reverse().forEach(function(id){
       var q=quoteById(id); if(!q) return;
       var row=mk("div","sqrow");
-      row.appendChild(mk("p","sqtext","“"+q.q+"”"));
+      row.appendChild(mk("p","sqtext",quoteWords(q)));
       var by=mk("p","sqby",q.by); var src=quoteSource(q); if(src) by.appendChild(mk("small","",src)); row.appendChild(by);
       var acts=mk("div","sqacts");
       var cp=mk("button","linkbtn","Copy"); cp.addEventListener("click", function(){ copyText(quoteLine(q), function(){ toast("Copied"); }); });

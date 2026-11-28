@@ -38,7 +38,7 @@
     // Without the day's data the app shows only what it can work out exactly — the dates, the tone, the
     // season, a great feast and the fasting rule. Readings and saints are never guessed.
     var rule = dayRule(t0), fi = fastInfo(t0);
-    el("summary").textContent = data ? ((data.summary_title || (data.titles && data.titles[0])) || "") : (rule.feast || "");
+    el("summary").textContent = data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || "");
 
     // Fast — the ROCOR rule (Typikon), worked out on the device, in plain words (fastInfo in 20-engines.js), with the
     // reason for any allowance. The day's source calendar follows the OCA; where it gives a different allowance, that is
@@ -56,8 +56,8 @@
     el("fastNote").textContent = FAST_GENERAL_SHORT;
     // Where ROCOR practice for the day is an open question, the fast is marked "to be confirmed" and the question given
     show(el("fastFlag"), !!fi.verify);
-    el("fastFlag").textContent = fi.verify ? (fi.verify.kind==="varies" ? "Practice varies" : "To be confirmed") : "";
-    el("fastVerify").textContent = fi.verify ? fi.verify.text : "";
+    el("fastFlag").textContent = fi.verify ? fi.verify.label : "";
+    el("fastVerify").textContent = fi.verify ? fi.verify.label+": "+fi.verify.text : "";
     show(el("fastVerify"), !!fi.verify);
     var srcF = sourceFast(data), fsEl = el("fastSrc");
     if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
@@ -84,9 +84,11 @@
         addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
       });
     });
-    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust)
+    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
+    // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
     var hidden = list.filter(isMemorialOnly).length;
-    list = list.filter(function(t){ return !isMemorialOnly(t); });
+    var moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
+    list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
     var ul = el("commemList"); ul.innerHTML="";
     list.forEach(function(t){ ul.appendChild(mk("li", "", t)); });
     // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT)
@@ -96,9 +98,10 @@
     var rocorFeast = supp.filter(function(x){ return x.feast; })[0];
     if(rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
     show(el("commemSuppNote"), supp.length>0);
-    el("commemHidden").textContent = hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
-      : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "";
-    show(el("commemHidden"), hidden>0);
+    el("commemHidden").textContent = [hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
+      : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "",
+      moved.map(function(m){ return "Not listed here: "+m.why+"."; }).join(" ")].filter(Boolean).join(" ");
+    show(el("commemHidden"), hidden>0 || moved.length>0);
     el("commemLink").setAttribute("href", orthoChristianURL(state.date));
     el("commemCount").textContent = String(list.length+supp.length);
     var peek = list.filter(function(t){ return !/^begin/i.test(t); });

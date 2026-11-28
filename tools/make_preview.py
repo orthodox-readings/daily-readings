@@ -16,9 +16,10 @@ The copy is meant to be served at <site>/daily-readings/preview/. It differs fro
     their first visit to /preview/ through the live service worker, which keeps a copy of whatever page it
     fetched as the live app's offline page. The script puts the real live page back a few seconds later;
   * the production service worker's "leave /preview/ alone" line is removed (it has no meaning inside the copy);
+  * its Content-Security-Policy names its own two inline scripts (their hashes differ from the live page's);
   * nothing else: readings, data files, fonts and the version number are identical to the production build.
 """
-import json, os, re, shutil, sys
+import base64, hashlib, json, os, re, shutil, sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO, "..", "preview-build")
@@ -66,6 +67,13 @@ REPAIR = r'''<script>
 </script>
 </body>'''
 html = sub_once(html, "</body>", REPAIR, "</body>")
+# The page's Content-Security-Policy names each inline script by its hash; this copy's scripts differ, so name them again
+def script_hashes(page):
+    return " ".join("'sha256-%s'" % base64.b64encode(hashlib.sha256(m.group(1).encode("utf-8")).digest()).decode()
+                    for m in re.finditer(r"<script>(.*?)</script>", page, re.S))
+html, n = re.subn(r"script-src [^;]*;", lambda m: "script-src %s;" % script_hashes(html), html, count=1)
+if n != 1:
+    sys.exit("make_preview: expected one Content-Security-Policy script-src, found %d" % n)
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
 
 sw = open(os.path.join(REPO, "sw.js"), encoding="utf-8").read()

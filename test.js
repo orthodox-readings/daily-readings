@@ -2300,7 +2300,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dr-test-'));
   const V34 = path.join(tmp, 'v34'), PREV = path.join(tmp, 'preview');
   let haveV34 = false;
-  try { fs.mkdirSync(V34); execSync(`git -C "${DIR}" archive backup-v34 | tar -x -C "${V34}"`); haveV34 = fs.existsSync(path.join(V34,'sw.js')); } catch(e) {}
+  // version 34 as published: the backup branch, or (in a fresh clone, as in GitHub Actions) its remote copy or the v34 tag
+  fs.mkdirSync(V34);
+  for(const ref of ['backup-v34', 'origin/backup-v34', 'v34']){
+    try { execSync(`git -C "${DIR}" archive ${ref} | tar -x -C "${V34}"`, {stdio:'pipe'}); haveV34 = fs.existsSync(path.join(V34,'sw.js')); } catch(e) {}
+    if(haveV34) break;
+  }
   execSync(`python3 "${path.join(DIR,'tools','make_preview.py')}" "${PREV}"`);
   let liveRoot = DIR;
   const SWPORT = 8098, swBase = `http://localhost:${SWPORT}/daily-readings/`;

@@ -450,6 +450,8 @@
     #printArea .pkey,#printArea .pnote,#printArea .pfoot{font-size:9pt;margin:8pt 0 0}
     #printArea .pnote{font-weight:700}
   }
+  /* the code stays clear of a selection ring */
+  .cd.sel .fc,.mpgrid .cd.picked .fc{left:6px;bottom:5px}
   /* ---------- Scripture reader ---------- */
   .rbar{display:flex;align-items:center;gap:6px}
   .pick{display:inline-flex;align-items:center;gap:8px;font:600 1.3rem/1.2 var(--serif);padding:8px 4px;min-width:0;text-align:left}
@@ -1440,7 +1442,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "38", APP_BUILD = "248b135370";
+  var APP_VERSION = "38", APP_BUILD = "1969447717";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";

@@ -63,3 +63,5 @@
     #printArea .pkey,#printArea .pnote,#printArea .pfoot{font-size:9pt;margin:8pt 0 0}
     #printArea .pnote{font-weight:700}
   }
+  /* the code stays clear of a selection ring */
+  .cd.sel .fc,.mpgrid .cd.picked .fc{left:6px;bottom:5px}

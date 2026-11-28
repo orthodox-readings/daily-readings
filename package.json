@@ -1,14 +1,18 @@
 {
-  "name": "orthodox-readings",
-  "version": "1.0.0",
-  "description": "",
+  "name": "daily-readings",
+  "version": "39.0.0",
+  "description": "Daily Readings \u2014 an independent Orthodox companion on the ROCOR (Julian) calendar. A static web app; these packages are for its tests only.",
   "main": "sw.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "python3 tools/build.py",
+    "check": "python3 tools/build.py --check",
+    "test": "node test.js",
+    "build:personal": "python3 tools/build.py --edition personal --out ../personal-build",
+    "preview": "python3 tools/make_preview.py ../preview-build"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "UNLICENSED",
   "dependencies": {
     "jsqr": "^1.4.0",
     "playwright": "^1.65.1",
@@ -22,5 +26,6 @@
   "bugs": {
     "url": "https://github.com/orthodox-readings/daily-readings/issues"
   },
-  "homepage": "https://github.com/orthodox-readings/daily-readings#readme"
+  "homepage": "https://github.com/orthodox-readings/daily-readings#readme",
+  "private": true
 }

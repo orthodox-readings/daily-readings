@@ -1,0 +1,29 @@
+# Builds Daily Readings and runs its automated tests on every push and pull request.
+# It never deploys: publishing to GitHub Pages stays a manual step, approved by JK (docs/BUILD-AND-DEPLOY.md).
+name: Build and test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0            # the update test unpacks the tag backup-v34
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: The built files match the sources
+        run: npm run check
+      - name: Automated tests
+        run: npm test

@@ -1,5 +1,87 @@
 # Daily Readings — changelog
 
+## Version 39 — final refinement, accuracy and release preparation (development version, for review; not live)
+
+Built on version 38; nothing that worked has been removed, and every setting and record saved by earlier versions is
+kept. No new features beyond what the brief asked for. The live site stays on version 34 until JK approves.
+
+### Design: quieter, more space, less to read
+- **Header:** the small cross and "Daily Readings" only (no subtitle); theme and Settings buttons.
+- **Today**, in order: the civil and Old Style dates → the season and feast → **the fast in one line** (its code and
+  plain words; "To be confirmed" or "Practice varies" where ROCOR practice is unsettled) with its reasons, the source
+  calendar's line, the countdown, the colour and the week's fasting behind a small (i) → the Epistle → the Gospel →
+  Saints (the first name; the full list and Lives on request) → Wisdom of the Fathers → **More for today** (other
+  readings, prayers, hymns, notes, resources), closed until opened. Language and text size sit behind one "Aa" control.
+  On every screen size tested — 360×780, 390×844, the Galaxy Fold cover (344×882) and inner (690×829) screens, a tablet
+  (768×1024) and a desktop (1280×800) — both reading headings are on the first screen, on the longest fast line of the
+  year, without smaller text.
+- **Calendar:** title and view switch in one row; the month first; the key folded under a row of codes; the fasting
+  periods ahead one line each; the week planner's summary as codes and counts; a day's meal plan as one line that
+  opens in place.
+- **Scripture reader:** book and chapter, the language switch, and one menu (text size, bookmarks and highlights,
+  distraction-free reading); the page without a frame.
+- **Prayer:** four groups (Daily prayers; Holy Communion; Canons and akathists; Needs, the living and the departed),
+  then External resources; Favourites and saved sayings appear only when there is something in them; one line
+  explains "In the app / Online / Awaiting permission" at the foot of each page.
+- **Settings:** seven closed groups — Appearance; Reading preferences; Calendar and tradition; Customise Today; Offline
+  content; Personal data and backups; About, privacy and sources.
+- Fewer borders and cards in light mode, none in dark; burgundy for headings and actions; gold only for small labels.
+
+### Meals
+- **Repeating or copying a plan keeps the plans already there unless "Replace them" is chosen** (was: replace).
+
+### ROCOR accuracy
+- **Open questions are marked on the day** — 14 days in 2026–2027: the weekday Eves of the Nativity and Theophany
+  ("Practice varies": ROCOR parish tables differ); St Matthew and St Andrew on a Monday (2027); the Kursk Root Icon;
+  polyeleos saints early in the week of the Apostles' Fast; the Annunciation in Holy Week. The allowance is unchanged;
+  the reason is in the details, and shared and printed copies say so.
+- **St John of Shanghai and San Francisco** is shown on the Saturday nearest 19 June OS, as ROCOR keeps him (Synod of
+  Bishops, 1994; confirmed by the Synod's and three dioceses' reports for 4 July 2026). On 2 July a note gives the day.
+- **St Tikhon of Moscow:** the source data's "Repose" entry on 9 October Old Style is the OCA's New Style date of his
+  glorification; it is no longer listed there and is shown on its true day, 26 September OS (9 October).
+- **New Martyrs:** a fixed entry the source data puts on 7 February Old Style (a New Style date) is no longer listed;
+  ROCOR's Sunday nearest 25 January is shown as before.
+- "(June 19 OC)"-style tags are left off names on this Old Calendar app.
+- A structured registry, `data/rocor/registry.json`: every rule and correction with its sources and a status
+  (verified, supported, secondary, computed, inherited, corrected, open), the open questions and the days they touch,
+  what has and has not been verified, and the datasets considered. `docs/ROCOR-VERIFICATION.md` is the report.
+- Corrected an earlier claim: the St George (Carlton) pages read in version 39 do not say fish is allowed on Tuesdays
+  and Thursdays in the Apostles' Fast; the claim made in version 36 is withdrawn.
+
+### Sources and licences
+- `data/sources.json` now gives every source a category, a review status and what may be redistributed where; new
+  entries for the app's icons and images (own work), the CC BY-SA Prologue from Ochrid (candidate), OCFT (nothing
+  released yet) and the ROCOR reports used as evidence. Settings lists only the sources the app uses or links to;
+  `docs/LICENSING.md` is the full register.
+
+### Wisdom of the Fathers
+- Every saying states its licence and translation (where known). Six new sayings from public-domain translations (the
+  Life of Antony; St Cyril of Jerusalem), each checked word for word against two copies. Condensed ("adapted") sayings
+  are now shown **without quotation marks**, as "Adapted from …". Unconfirmed sayings stay out of the rotation.
+
+### Privacy, security and reliability
+- **No third parties:** the fallback through the public proxy allorigins.win is removed; the app now contacts only
+  itself and orthocal.info.
+- **Content-Security-Policy:** only the page's own script may run (named by its hash, computed by the build), and the
+  page may connect only to itself and orthocal.info. The review copy gets its own policy.
+- Remote calendar data is shown as text, never markup (tested with hostile data).
+- A change the browser refuses to save (storage full or blocked) is reported instead of being lost silently.
+- The offline notice no longer says the fast is missing when the app works it out itself.
+- **Editions:** `tools/build.py` makes the public edition by default (no parish bank details) and a personal edition
+  with `--edition personal --out DIR`.
+
+### About
+- The positioning statement, the tagline "Scripture. Fasting. Tradition.", independence from any official body, the
+  known limitations, how to report an inaccuracy, and the privacy policy, in Settings → About.
+- The installed app is named "Daily Readings".
+
+### Tests and build
+- 415 automated checks, all passing (Chromium, viewport emulation — not physical devices), including the new version 39 section:
+  open questions, ROCOR saints, Sydney daylight saving and the new year, six screen sizes, contrast in light and dark,
+  the reader, the manifest, hostile data, the Content-Security-Policy, third parties, a refused write.
+- `npm test`, `npm run build`, `npm run check`; a GitHub Actions workflow that builds and tests (it does not deploy).
+
+
 ## Version 38 — the core experience and the fasting planner (development version, for review; not live)
 
 Built on version 37. Everything in version 37 is kept, including the prayer book, which is not expanded in this

@@ -1,5 +1,12 @@
-DAILY READINGS  —  v38  (ROCOR, Old Calendar: daily readings, fasting planner and prayer book, a home-screen web app)
+DAILY READINGS  —  v39  (ROCOR, Old Calendar: Scripture. Fasting. Tradition. A home-screen web app)
 =====================================================================================
+
+VERSION 39 IN BRIEF
+  A quieter design (Today: the day, the fast in one line, the Epistle and Gospel, then the rest on request),
+  open ROCOR questions marked on the day, corrected ROCOR saints, a structured ROCOR registry, a licence register,
+  no third-party requests, a Content-Security-Policy, and release documents in docs/ (start with
+  docs/READINESS.md). The description below is from version 38; CHANGELOG.md lists every v39 change.
+  Build: npm run build · Check: npm run check · Test: npm test · Site files: python3 tools/make_site.py OUT
 
 WHAT THIS IS
 Each day's Orthodox calendar as kept by the Russian Orthodox Church Outside of Russia (ROCOR),

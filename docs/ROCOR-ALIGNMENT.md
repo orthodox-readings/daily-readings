@@ -1,4 +1,12 @@
-# ROCOR alignment — what the app follows, and why (version 36; unchanged in versions 37 and 38)
+# ROCOR alignment — what the app follows, and why (version 36; updated in version 39)
+
+> **Version 39:** the full, structured record is now `data/rocor/registry.json`, reported in
+> `docs/ROCOR-VERIFICATION.md` (rules with their evidence and status, open questions, what was and was not verified,
+> datasets considered) and `docs/CLERGY-QUESTIONS.md`. New in version 39: open questions marked on the day; St John of
+> Shanghai on the Saturday nearest 19 June OS; St Tikhon's glorification moved from 9 October OS to its true day;
+> the New Martyrs' fixed New Style entry no longer listed; the Holy Trinity calendar recorded as an MP parish's
+> (Baltimore) calendar shown on Jordanville's website — secondary evidence; open question 1 below restated (the St George
+> pages read in version 39 do not show fish on Tuesdays and Thursdays). The summary below is kept as it was.
 
 The full discrepancy report (sources, every difference found, open questions) was delivered with version 36.
 Version 37 (the prayer book) and version 38 (the fast in plain words, the week planner and meal plans) change none

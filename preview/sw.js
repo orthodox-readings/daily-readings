@@ -1,4 +1,4 @@
-/* Daily Readings — offline support (service worker), version 39, build daf2cf1ac5.
+/* Daily Readings — offline support (service worker), version 39, build ad3810671f.
    Made by tools/build.py from src/sw.template.js: edit the template, not sw.js.
 
    What it keeps:
@@ -11,7 +11,7 @@
    Day data (readings, saints, fasts) is kept by the page itself, not here. Nothing personal is ever stored here:
    commemoration lists, favourites and reading places stay in the page's own storage on the device. */
 var PREFIX = "dr-preview-";
-var CACHE = PREFIX + "v39-daf2cf1ac5";
+var CACHE = PREFIX + "v39-ad3810671f";
 var GREEK_CACHE = PREFIX + "greek-1";
 var TEXT_CACHE = PREFIX + "texts-1";
 var PRAYER_CACHE = PREFIX + "prayers-1";

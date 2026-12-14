@@ -402,7 +402,8 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await clk(page, '#livesList details summary');
   const livesAttr = await page.$eval('#livesCard .tattr', e=>e.textContent);
   await clk(page, '#commemHead');
-  check('Lives of the Saints inside Saints of the Day: expandable entries, Abbamoses attribution', /Sergius/.test(lifeTitle) && lifeParas===2 && /Abbamoses/.test(livesAttr) && /John Brady/.test(livesAttr));
+  check('Lives of the Saints inside Saints of the Day: expandable entries, credited to John Brady through orthocal.info (his former web address is not named)', /Sergius/.test(lifeTitle) && lifeParas===2 &&
+    livesAttr==='Lives of the Saints by John Brady, provided through orthocal.info.' && !/abbamoses/i.test(livesAttr));
 
   // --- the supplement: ROCOR commemorations and the parish supplement ---
   const suppUnit = await page.evaluate(()=>({
@@ -712,6 +713,19 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     ['Scripture','Quotations','Lives of the saints','Prayers','Calendar data','Font','Icons','Images'].every(c=>reg.sources.some(s=>s.category===c)) || console.log(reg.sources.filter(s=>!(s.category && s.reviewStatus)).map(s=>s.id)));
   check('registry: NKJV shown as paused; the sayings show how many are sourced, adapted and awaiting review', /Paused/.test(nkjvItem) &&
     sayItem.indexOf(counts.sourced+' sourced · '+counts.adapted+' adapted · '+counts.review+' awaiting review')>-1);
+  const abbaLinks = await page.evaluate(()=>document.querySelectorAll('a[href*="abbamoses" i]').length);
+  const sById = id => reg.sources.find(s=>s.id===id) || {};
+  check('credits (14 Dec 2026): orthocal.info’s confirmation is recorded; the Lives are credited to John Brady through orthocal.info, with no link to the address that is no longer his',
+    !/not yet been confirmed/i.test(sById('orthocal').licence) && /10 December 2026/.test(sById('orthocal').licence) &&
+    sById('abbamoses').url==='' && sById('abbamoses').attribution==='Lives of the Saints by John Brady, provided through orthocal.info' &&
+    abbaLinks===0 && !reg.sources.some(s=>/abbamoses/i.test(s.url||'')) &&
+    // the old address appears nowhere a reader could see or follow it: not in the page as built, nor in any register entry's wording
+    !/abbamoses\.com/i.test(fs.readFileSync(path.join(DIR,'index.html'),'utf8')) && !/abbamoses\.com/i.test(JSON.stringify(reg)));
+  check('permissions (14 Dec 2026): the Prayer Book agreement, with its citation exactly as required, and the St. Innocent Press blessing are in the register and listed in Settings',
+    sById('htp-prayerbook').attribution==='Prayer Book, Fourth Edition - Revised (Jordanville, New York: Holy Trinity Publications, 2005) ISBN 9780884651758' &&
+    /11 December 2026/.test(sById('htp-prayerbook').licence) && !/^not used/i.test(sById('htp-prayerbook').status) &&
+    /St\. Innocent Press/.test(sById('stinnocent').attribution) && /14 December 2026/.test(sById('stinnocent').licence) &&
+    ['Prayer Book (the Jordanville Prayer Book)','St. Innocent Liturgical Calendar'].every(t=>srcs.titles.includes(t)));
   check('reading-size control in Settings shows the size', /^\d+%$/.test(await page.textContent('#scaleLbl')));
   await clk(page, '#reviewQuotesSw');
   const revOn = await page.evaluate(ids=>{ let n=0; for(let i=0;i<400;i++){ const q=window.__quoteForDay(new Date(2026,0,1+i)); if(q && ids.includes(q.id)) n++; } return {n, store:localStorage.getItem('pref:reviewQuotes')}; },

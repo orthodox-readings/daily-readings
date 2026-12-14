@@ -10,6 +10,9 @@ Stated plainly, so that nobody relies on the app for more than it can give.
 - **2027 is not independently verified.** Great Lent, Holy Week and the Apostles' and Dormition Fasts of 2027 have been
   tested against the app's own rules only; no ROCOR calendar for 2027 was available. The Nativity Fast of 2026 was
   checked day by day against a ROCOR parish's table (39 of 40 days agree; the difference is an open question).
+  One month of a printed ROCOR calendar has since been compared: on the January 2027 page of the St. Innocent Press
+  wall calendar the app agrees on 26 of 31 days and differs on 6, 18, 20, 22 and 27 January. Those days are not yet
+  corrected (see `READINESS.md`, item 5).
 - **Open questions** (15, listed in `CLERGY-QUESTIONS.md`) are unresolved; 14 days in 2026–2027 are marked on the day.
 - **Strict fast** does not distinguish dry eating (xerophagy) from cooked food without oil.
 - **Liturgical colours** follow the ROCOR handbook of the Diocese of Great Britain and Western Europe; the ANZ diocese
@@ -20,8 +23,10 @@ Stated plainly, so that nobody relies on the app for more than it can give.
   identified; only 6 of 121 sayings are checked word for word against public-domain copies. 36 await a source and stay
   out of the rotation unless turned on.
 - **Prayer book:** two texts are in the app (Psalm 50; the Jesus Prayer, whose ROCOR wording is to be confirmed). The
-  complete Morning and Evening Prayers and most other prayers open on ROCOR diocesan or parish websites, because the
-  Jordanville texts need permission.
+  complete Morning and Evening Prayers and most other prayers open on ROCOR diocesan or parish websites. Holy Trinity
+  Publications gave permission on 11 December 2026 for the Morning Prayers and Prayers before Sleep of the Jordanville
+  Prayer Book, but the text has not yet been copied from the printed book and checked, so they are not in the app
+  yet. The other Jordanville texts still need permission.
 - **Scripture:** English is the King James Version only (the NKJV is paused until its publisher grants permission).
   The Patriarchal Text is the public-domain transcription, which is unaccented and in lower case; no freely licensed
   accented (polytonic) transcription of the 1904/1912 edition was found, and accents will not be added by software.

@@ -1,5 +1,30 @@
 # Daily Readings — changelog
 
+## Version 39, maintenance update of 14 December 2026 — credits and permissions (for review; not live)
+
+No change to how the app works, and no new features. The credits and records are brought into line with the replies
+received in December 2026, each of which is recorded in `docs/PERMISSIONS.md`. The version number stays 39; the build
+number changes, so installed copies update themselves. The live site stays on version 34.
+
+- **orthocal.info:** its maintainer's written confirmation of 10 December 2026 is recorded. The wording that its terms
+  were “not yet confirmed” is gone.
+- **Lives of the Saints:** the credit on Today now reads “Lives of the Saints by John Brady, provided through
+  orthocal.info.” The link to abbamoses.com is removed from Settings → Sources and the address is no longer named,
+  because it now carries a different blog that does not name the author.
+- **Prayer Book (Holy Trinity Publications):** the agreement of 11 December 2026 for the Morning Prayers and the
+  Prayers before Sleep is listed in Settings → Sources, with the citation it requires. **The prayers themselves are
+  not added yet:** they still open on the ROCOR diocese's website, and their pages now say that permission has been
+  given and that the text will be added from the printed book.
+- **St. Innocent Liturgical Calendar:** St. Innocent Press's blessing of 14 December 2026 is listed in Settings →
+  Sources. **Nothing is applied yet:** no fast, reading or saint has been changed on the strength of it.
+- **Parish bank details:** Fr Dionysios's approval is recorded. The public build still leaves them out until launch.
+- **Documents:** new `docs/PERMISSIONS.md`. `READINESS.md`, `CLERGY-QUESTIONS.md`, `LIMITATIONS.md`,
+  `PRAYER-SOURCES.md`, `PRAYER-DATA-FORMAT.md`, `MAINTENANCE.md`, `ABOUT.md` and `README.txt` are brought up to date.
+  `READINESS.md` and `LIMITATIONS.md` now record the one month of a printed ROCOR calendar compared so far (January
+  2027: 26 of 31 days agree; 6, 18, 20, 22 and 27 January differ and are not yet corrected).
+- **Tests:** the check on the Lives credit expects the new wording. Two checks are added: the credits (and that no
+  link to the old address remains), and the permissions (including the Prayer Book citation, letter for letter).
+
 ## Version 39 — final refinement, accuracy and release preparation (development version, for review; not live)
 
 Built on version 38; nothing that worked has been removed, and every setting and record saved by earlier versions is

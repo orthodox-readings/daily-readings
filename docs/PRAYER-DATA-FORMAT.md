@@ -24,7 +24,8 @@ against its SHA-256 before saving or showing it.
  "format": "daily-readings-prayer-library", "schema": 1, "updated": "2026-11-28",
  "pastoral": "Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.",
  "aid": "This prayer book is an aid to prayer at home. …",
- "why": { "permission": "…", "none": "…" },            // standard notes an entry can name by key
+ "why": { "permission": "…", "none": "…", "granted": "…" },   // standard notes an entry can name by key
+                                                        // ("granted": permission received, text not yet added)
  "categories": [ { "id": "communion", "title": "Holy Communion", "sub": "…", "icon": "cross",
                    "groups": [ {"id": "before", "title": "Before Communion"}, … ], "notes": ["…"] } ],
  "entries": [ … ],

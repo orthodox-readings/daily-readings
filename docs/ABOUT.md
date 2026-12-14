@@ -39,8 +39,8 @@ The full policy is in `docs/PRIVACY.md`.
 
 ## Sources and acknowledgments
 
-The readings and calendar are shown via orthocal.info (Brian Glass); the Lives of the Saints by John Brady
-(Abbamoses.com), with permission given to orthocal.info; the King James Version; the Byzantine Textform (Robinson &
+The readings and calendar are shown via orthocal.info (Brian Glass); the Lives of the Saints are by John Brady,
+provided through orthocal.info; the King James Version; the Byzantine Textform (Robinson &
 Pierpont, 2018) and the Patriarchal Text (Antoniades, 1904/1912, transcribed by M. A. Robinson & J. Ala-Konni); Psalm
 50 from Brenton's Septuagint (1851); the Literata typeface (SIL Open Font License). Every source, its licence and its
 status are listed in the app and in `docs/LICENSING.md`.

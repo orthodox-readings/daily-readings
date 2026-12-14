@@ -34,7 +34,7 @@ A look at a printed copy of the 1851 edition would settle both.
 
 | Source | Tradition | What it holds | May it be copied into the app? | Status |
 |---|---|---|---|---|
-| **Holy Trinity Publications, *Prayer Book* (the Jordanville Prayer Book)** — compiled by Holy Trinity Monastery; hardback 2003 (ISBN 9780884651758), first edition 1979 | ROCOR | Morning and evening prayers "and much more besides" | **No, not without permission.** "Copyright © 2025 Holy Trinity Monastery. All Rights Reserved." Quoting more than 400 words from one work needs permission through the publisher's web form; "the royalty fee to be charged, if any" is worked out from circulation and price | Not used — **request permission** (§5) |
+| **Holy Trinity Publications, *Prayer Book* (the Jordanville Prayer Book)** — compiled by Holy Trinity Monastery; hardback 2003 (ISBN 9780884651758), first edition 1979 | ROCOR | Morning and evening prayers "and much more besides" | **Two sections, yes, by written permission** (see Status). Otherwise no, not without permission: "Copyright © 2025 Holy Trinity Monastery. All Rights Reserved." Quoting more than 400 words from one work needs permission through the publisher's web form; "the royalty fee to be charged, if any" is worked out from circulation and price | **Permission granted on 11 December 2026** for the Morning Prayers (pages 7–34) and the Prayers before Sleep (pages 39–64): non-exclusive, for this free app, royalty waived, with the publisher's citation after both sections. **The text is not yet in the app** (§5, step 4). Nothing else in the book is covered |
 | **ROCOR Diocese of Great Britain and Western Europe — "Personal Prayers"** (orthodox-europe.org) | ROCOR; its morning and evening prayers "conform in the version provided here to the practice of the Russian Orthodox Church Outside of Russia", "as laid out in the Jordanville Prayer Book" | Complete Morning and Evening Prayers; the Order of Preparation for Holy Communion; the Canons for Holy Communion; the Prayers after Holy Communion; the Prayer of St Ephrem (translation from the 1990 All-Night Vigil Sluzhebnik); akathists to the Sweetest Lord Jesus, the Theotokos, "Joy of All Who Sorrow" and the Kursk Root Icon; prayers for a mother during pregnancy | **No, not without permission.** "Copyright (c) 2010-2026, Diocese of Great Britain and Western Europe (ROCOR)". No reuse permission stated anywhere, including its policy documents page | **Linked** from the app — **request permission** (§5) |
 | **St Nicholas Orthodox Church, McKinney, Texas** (orthodox.net, Priest Seraphim Holland) | ROCOR (its Small Compline prays for the First Hierarch of the Russian Church Abroad) | Small Compline (PDF, set out for church use, with the evening prayers I–X inside it); the Paschal Hours (PDF) | No. "Copyright www.orthodox.net 1996-2023 All rights reserved." | **Linked**; one sentence quoted (the Bright Week custom) with its source |
 | **Brenton's English Septuagint** (1851), eBible.org edition | Holy Scripture (the Septuagint) | The whole Old Testament, Septuagint numbering | Yes: public domain | **In use** (Psalm 50) |
@@ -61,8 +61,8 @@ text is never counted as proof that it is complete.
 
 | Phase 2A item | In the app | Where the complete text is | Status |
 |---|---|---|---|
-| Morning Prayers (complete rule) | Psalm 50; your commemoration lists at "For the Living" / "For the Departed"; the 18 section headings | ROCOR GB diocese, online | **Not complete in the app** — needs permission |
-| Prayers Before Sleep (complete rule) | The 13 section headings | ROCOR GB diocese, online | **Not complete in the app** — needs permission |
+| Morning Prayers (complete rule) | Psalm 50; your commemoration lists at "For the Living" / "For the Departed"; the 18 section headings | ROCOR GB diocese, online | **Not complete in the app** — permission granted for the Jordanville Prayer Book's text (Holy Trinity Publications, 11 December 2026); to be added from the printed book |
+| Prayers Before Sleep (complete rule) | The 13 section headings | ROCOR GB diocese, online | **Not complete in the app** — permission granted for the Jordanville Prayer Book's text (Holy Trinity Publications, 11 December 2026); to be added from the printed book |
 | Trisagion Prayers | — | ROCOR GB diocese (they begin the Morning and Evening Prayers) | Needs permission |
 | The Lord's Prayer | The Gospel passages (Matthew 6:9–13, Luke 11:2–4) in the app's Scripture reader | ROCOR GB diocese | The prayer as said in church needs permission |
 | The Creed | — | ROCOR GB diocese (after Psalm 50 in the Morning Prayers) | Needs permission |
@@ -89,10 +89,14 @@ Repentance (see the questions) · Akathists to St Nicholas, St John of Shanghai 
 Sarov · Prayers in illness, for the sick, in anxiety and sorrow, in temptation, of repentance, for husband, wife and
 family, for children, for parents, before a journey, of thanksgiving, for those who wrong us, for the departed.
 
-Online only (needs permission to include): Morning Prayers · Prayers Before Sleep · Trisagion Prayers · the Lord's
-Prayer · the Creed · the Order of Preparation for Holy Communion · the Canons for Holy Communion · Akathists to the
-Sweetest Lord Jesus, the Theotokos, "Joy of All Who Sorrow" and the Kursk Root Icon · Prayers of Thanksgiving ·
-Small Compline · the Paschal Hours · the Prayer of St Ephrem · prayers for a mother during pregnancy.
+Online only for now, with permission to include (the text has still to be added from the printed Jordanville Prayer
+Book): Morning Prayers · Prayers Before Sleep. The Trisagion Prayers, the Lord's Prayer and the Creed are said within
+the Morning Prayers and will be readable there.
+
+Online only (needs permission to include): the Trisagion Prayers, the Lord's Prayer and the Creed as separate
+entries · the Order of Preparation for Holy Communion · the Canons for Holy Communion · Akathists to the Sweetest
+Lord Jesus, the Theotokos, "Joy of All Who Sorrow" and the Kursk Root Icon · Prayers of Thanksgiving · Small
+Compline · the Paschal Hours · the Prayer of St Ephrem · prayers for a mother during pregnancy.
 
 ## 5. Getting permission — the steps
 
@@ -103,6 +107,11 @@ Small Compline · the Paschal Hours · the Prayer of St Ephrem · prayers for a 
    Order of Preparation for Holy Communion and the Prayers of Thanksgiving, for a free app with no
    advertising, for the parish and its people. Ask whether they can supply the text digitally. Their reply will say
    any royalty and the citation to print.
+   **Done for two sections.** The form was sent on 9 December 2026 for the Morning Prayers and the Prayers before
+   Sleep only. Permission came on 11 December 2026: non-exclusive, royalty waived, with this citation to follow both
+   sections: *Prayer Book*, Fourth Edition - Revised (Jordanville, New York: Holy Trinity Publications, 2005)
+   ISBN 9780884651758. No digital text was supplied. Small Compline, the Order of Preparation for Holy Communion and
+   the Prayers of Thanksgiving were not asked for and are not covered. The record is in `docs/PERMISSIONS.md`.
 2. **ROCOR Diocese of Great Britain and Western Europe.** The Chancellery's contact form
    (https://orthodox-europe.org/english/diocese/chancellery/) or post to 483 Green Lanes, London N13 4BS, United
    Kingdom. The page says email "is not a routine method of diocesan communication", so a reply may come by post.
@@ -111,5 +120,8 @@ Small Compline · the Paschal Hours · the Prayer of St Ephrem · prayers for a 
 4. When permission arrives: keep the written permission with the source files, add the texts to
    `data/prayers/texts/` exactly as supplied (format in `docs/PRAYER-DATA-FORMAT.md`), record the permission in each
    text's `licence`, compare each text with the printed book, and only then change the entry's status to `included`.
+   For the two sections now permitted, this step is still to do: the text must be copied from the printed book
+   (pages 7–34 and 39–64) and checked word for word. It is not to be written from memory. Until then both entries
+   stay `external` and say that permission has been given (`why: "granted"`).
 
 Draft wording for both requests is in the version 37 report.

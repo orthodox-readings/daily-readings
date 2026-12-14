@@ -7,6 +7,24 @@ keeps its present rule and, where a question touches a particular day, marks tha
 
 The evidence for each question is in `docs/ROCOR-VERIFICATION.md` (generated from `data/rocor/registry.json`).
 
+## Where things stand (14 December 2026)
+
+- **Fr Dionysios's direction.** About 1 December 2026 he asked that the app use the Jordanville calendar, and that
+  Vladyka's blessing be asked when it is ready to launch. The fasting questions below (1–7) are therefore to be
+  settled from the printed calendar. Until a copy is in hand the app keeps its present rules and its marks on the day.
+- **Which printed calendar.** St. Innocent Press, which compiles the calendar sold by Jordanville, gave its blessing
+  on 14 December 2026 for the app to follow its liturgical calendar. On 11 December 2026 JK asked Fr Dionysios
+  whether the parish's own printed calendar, obtained through the Kazan Convent, should be followed instead. No
+  answer yet.
+- **Question 11** (a yearly calendar to check the readings against): covered by the same calendar.
+- **Question 13** (Morning and Evening Prayers): answered. Holy Trinity Publications granted permission on
+  11 December 2026 for the Morning Prayers and Prayers before Sleep of the Jordanville Prayer Book.
+- **Question 14** (bank details): answered. Fr Dionysios has approved them (as JK reported in December 2026); they
+  will appear in the public edition at launch.
+- **Still for Fr Dionysios:** questions 8, 9, 10, 12 and 15.
+
+The record of each permission and blessing is in `docs/PERMISSIONS.md`.
+
 ## Fasting
 
 1. **The Eves of the Nativity and of Theophany on a weekday.** The app gives a strict fast without oil (the

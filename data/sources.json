@@ -1,7 +1,7 @@
 {
  "format": "daily-readings-sources",
  "version": 1,
- "updated": "2026-11-28",
+ "updated": "2026-12-14",
  "about": "Every source of content in Daily Readings: what it is used for, how it reaches the app, its licence and how far it has been checked. Shown in Settings → About & sources.",
  "sources": [
   {
@@ -13,13 +13,13 @@
    "tradition": "Slavic tradition on the Julian calendar. orthocal.info says its Slavic tradition reflects the practice of the OCA and ROCOR; its own documentation says the Slavic data is compiled and checked against the OCA’s calendar (oca.org).",
    "use": "Each day’s Epistle and Gospel and other readings (KJV text), commemorations, service notes and Lives of the Saints. Its fasting line is not used as the day’s rule: it is shown, labelled as the OCA’s, only where it differs from the ROCOR rule.",
    "how": "Fetched for each day; the days you open or save are kept on this device",
-   "licence": "Free public service. Its terms for reuse have not yet been confirmed in writing.",
+   "licence": "Free public service. Its maintainer confirmed in writing on 10 December 2026 that this app’s use of it is welcome.",
    "attribution": "Readings & calendar via orthocal.info",
    "status": "In use",
-   "checked": "2026-11-28",
-   "review": "Ask the maintainer to confirm that a free parish app may rely on the service before any public release. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain.",
+   "checked": "2026-12-14",
+   "review": "Confirmed by the maintainer, Brian Glass, on 10 December 2026. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain.",
    "category": "Calendar data",
-   "reviewStatus": "Needs confirmation before public release",
+   "reviewStatus": "Confirmed in writing by the maintainer (10 December 2026)",
    "redistribution": "Fetched live; nothing redistributed beyond the days a reader saves on their own device."
   },
   {
@@ -100,18 +100,17 @@
    "id": "abbamoses",
    "title": "Lives of the Saints",
    "author": "John Brady",
-   "publisher": "Abbamoses.com",
-   "url": "https://www.abbamoses.com/",
+   "url": "",
    "tradition": "Follows the Greek Horologion (a saint’s date can differ from the Slavic calendar by a day or two)",
    "use": "Lives of the Saints under Saints of the Day",
    "how": "Delivered by orthocal.info with each day",
-   "licence": "Used by orthocal.info with the author’s permission",
-   "attribution": "Lives by John Brady (Abbamoses.com), with permission",
+   "licence": "Used by orthocal.info with the author’s permission. Its maintainer wrote on 10 December 2026 that he believes the author is content for others to use the Lives, which is why the service offers them.",
+   "attribution": "Lives of the Saints by John Brady, provided through orthocal.info",
    "status": "In use",
-   "checked": "2026-11-28",
-   "review": "Confirm directly with the author before any public release.",
+   "checked": "2026-12-14",
+   "review": "Not confirmed with the author directly. The address of his former website now carries a different blog that does not name him (seen 14 December 2026), so it is no longer linked or named.",
    "category": "Lives of the saints",
-   "reviewStatus": "Needs confirmation before public release",
+   "reviewStatus": "Relies on orthocal.info’s permission and its maintainer’s assurance (10 December 2026)",
    "redistribution": "Shown live through orthocal.info, which has the author’s permission; not bundled."
   },
   {
@@ -258,11 +257,11 @@
    "licence": "Provided by the parish",
    "attribution": "",
    "status": "In use (private review copy)",
-   "checked": "2026-11-28",
-   "review": "Written authorisation from the parish is needed before any public release. The app must not suggest that it is endorsed by the parish or the diocese unless that is given.",
+   "checked": "2026-12-14",
+   "review": "Fr Dionysios has approved the parish’s bank details appearing in the app (as JK reported in December 2026). They stay out of the public edition until the app is launched. The app must not suggest that it is endorsed by the parish or the diocese unless that is given.",
    "category": "Parish information",
-   "reviewStatus": "Personal edition only — needs the parish’s authorisation to publish",
-   "redistribution": "Not published in the public edition."
+   "reviewStatus": "Approved by the parish priest — public edition at launch",
+   "redistribution": "Not yet published in the public edition; approved for it at launch."
   },
   {
    "id": "jordanville-daily",
@@ -281,6 +280,24 @@
    "category": "Calendar data",
    "reviewStatus": "Reference only",
    "redistribution": "Not reproduced in the app (link or reference only)."
+  },
+  {
+   "id": "stinnocent",
+   "title": "St. Innocent Liturgical Calendar",
+   "author": "St. Innocent Press (Fr John Whiteford, general editor)",
+   "publisher": "St. Innocent Press",
+   "url": "https://www.stinnocentpress.com/",
+   "tradition": "ROCOR. Published with the blessing of Metropolitan Nicholas, First Hierarch of the Russian Orthodox Church Outside of Russia; it follows the format of the Jordanville Liturgical Calendar.",
+   "use": "The printed ROCOR calendar this app may follow for each day’s fasting rule, Scripture references and main saints. Not yet applied: the app will be matched to the 2027 calendar day by day once a copy is in hand.",
+   "how": "Not yet applied. It will be shown in the app’s own layout; the calendar’s pages and service instructions are not reproduced",
+   "licence": "Copyright St. Innocent Press. By email received on 14 December 2026 the press passed on Fr Daniel’s blessing for this app to show each day’s fasting rule, the Scripture references and the names of the main saints from its liturgical calendars, with credit to St. Innocent Press.",
+   "attribution": "St. Innocent Liturgical Calendar, St. Innocent Press",
+   "status": "Permission given — not yet applied",
+   "checked": "2026-12-14",
+   "review": "Fr Dionysios asked, about 1 December 2026, that the app use the Jordanville calendar, with Vladyka’s blessing to be asked before launch. Whether the parish’s own printed calendar, obtained through the Kazan Convent, should be followed instead has been put to him.",
+   "category": "Calendar data",
+   "reviewStatus": "Permission given in writing — not yet applied",
+   "redistribution": "Facts only (the fast, Scripture references, names of saints) in the app’s own layout; no pages or service instructions reproduced."
   },
   {
    "id": "rocor-anz",
@@ -361,16 +378,16 @@
    "publisher": "Holy Trinity Publications, Jordanville",
    "url": "https://holytrinitypublications.com/product/prayer-book/",
    "tradition": "ROCOR",
-   "use": "The English prayer book of ROCOR. Not included: its texts are the ones the prayer book should use once permission is granted.",
-   "how": "—",
-   "licence": "Copyright © Holy Trinity Monastery. Quoting more than 400 words from one of its books needs the publisher’s written permission, asked for through its web form (holytrinitypublications.com/permissions); a royalty may be charged.",
-   "attribution": "",
-   "status": "Not used — permission needed",
-   "checked": "2026-11-28",
-   "review": "Ask for permission to include the Morning and Evening Prayers, Small Compline, the Order of Preparation for Holy Communion and the Thanksgiving (draft request in the v37 report).",
+   "use": "The English prayer book of ROCOR. Its Morning Prayers and Prayers before Sleep (pages 7–34 and 39–64) may now be included in full. Not yet in the app: the text will be copied from the printed book and checked word for word. Until then these prayers open on the website of the ROCOR Diocese of Great Britain and Western Europe.",
+   "how": "Not yet included",
+   "licence": "Copyright © Holy Trinity Monastery. By a written agreement of 11 December 2026, Holy Trinity Publications granted the app’s maker, acting on behalf of Holy Dormition Church, Corrimal, the non-exclusive right to include these two sections in this free app; the royalty fee was waived.",
+   "attribution": "Prayer Book, Fourth Edition - Revised (Jordanville, New York: Holy Trinity Publications, 2005) ISBN 9780884651758",
+   "status": "Permission granted — text to be added",
+   "checked": "2026-12-14",
+   "review": "The citation above must follow both sections. The agreement covers these two sections only; Small Compline and the Communion prayers remain links.",
    "category": "Prayers",
-   "reviewStatus": "Needs permission — not used",
-   "redistribution": "Copyright © Holy Trinity Monastery."
+   "reviewStatus": "Permission granted in writing — text not yet added",
+   "redistribution": "Copyright © Holy Trinity Monastery. These two sections may be shown in this app under the agreement of 11 December 2026."
   },
   {
    "id": "rocor-gb-prayers",

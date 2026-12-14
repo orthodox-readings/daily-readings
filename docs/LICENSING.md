@@ -8,10 +8,11 @@ Australia is the first territory considered; the United States, the United Kingd
 
 | Source | Edition / translator | Publisher | Licence | Attribution | Review status | Redistribution | Checked |
 |---|---|---|---|---|---|---|---|
-| Orthocal — Orthodox calendar and daily readings ([link](https://orthocal.info/)) |  | orthocal.info | Free public service. Its terms for reuse have not yet been confirmed in writing. | Readings & calendar via orthocal.info | Needs confirmation before public release | Fetched live; nothing redistributed beyond the days a reader saves on their own device. | 2026-11-28 |
+| Orthocal — Orthodox calendar and daily readings ([link](https://orthocal.info/)) |  | orthocal.info | Free public service. Its maintainer confirmed in writing on 10 December 2026 that this app’s use of it is welcome. | Readings & calendar via orthocal.info | Confirmed in writing by the maintainer (10 December 2026) | Fetched live; nothing redistributed beyond the days a reader saves on their own device. | 2026-12-14 |
 | ROCOR commemorations and the parish supplement ([link](https://www.rocor.org.au/)) |  | Prepared for Holy Dormition parish, Corrimal | Names and dates only (facts); no text reproduced | ROCOR calendar · parish supplement | Cleared (facts only); parish entries to be confirmed | Names and dates are facts, not protected text. | 2026-11-28 |
 | Worked out by the app |  | Daily Readings | The app’s own work |  | Cleared (own work) | The app’s own work. | 2026-11-28 |
 | Daily Orthodox Calendar ([link](https://jordanville.org/daily-orthodox-calendar/)) |  | jordanville.org | Not reproduced in the app |  | Reference only | Not reproduced in the app (link or reference only). | 2026-11-28 |
+| St. Innocent Liturgical Calendar ([link](https://www.stinnocentpress.com/)) |  | St. Innocent Press | Copyright St. Innocent Press. By email received on 14 December 2026 the press passed on Fr Daniel’s blessing for this app to show each day’s fasting rule, the Scripture references and the names of the main saints from its liturgical calendars, with credit to St. Innocent Press. | St. Innocent Liturgical Calendar, St. Innocent Press | Permission given in writing — not yet applied | Facts only (the fast, Scripture references, names of saints) in the app’s own layout; no pages or service instructions reproduced. | 2026-12-14 |
 | Diocesan calendar — ROCOR Diocese of Australia and New Zealand ([link](https://www.rocor.org.au/)) |  | rocor.org.au | Not reproduced in the app (Scripture references only) |  | Reference only | Not reproduced in the app (link or reference only). | 2026-11-28 |
 | ROCOR Synod and diocesan reports (synod.com, eadiocese.org, orthodox-europe.org, rocor.org.au) |  |  | Not reproduced in the app |  | Reference only | Not reproduced in the app (link or reference only). | 2026-11-28 |
 
@@ -28,7 +29,7 @@ Australia is the first territory considered; the United States, the United Kingd
 
 | Source | Edition / translator | Publisher | Licence | Attribution | Review status | Redistribution | Checked |
 |---|---|---|---|---|---|---|---|
-| Lives of the Saints ([link](https://www.abbamoses.com/)) |  | Abbamoses.com | Used by orthocal.info with the author’s permission | Lives by John Brady (Abbamoses.com), with permission | Needs confirmation before public release | Shown live through orthocal.info, which has the author’s permission; not bundled. | 2026-11-28 |
+| Lives of the Saints |  | John Brady | Used by orthocal.info with the author’s permission. Its maintainer wrote on 10 December 2026 that he believes the author is content for others to use the Lives, which is why the service offers them. | Lives of the Saints by John Brady, provided through orthocal.info | Relies on orthocal.info’s permission and its maintainer’s assurance (10 December 2026) | Shown live through orthocal.info, which has the author’s permission; not bundled. | 2026-12-14 |
 | Morning and Evening Prayers; the Prologue of Ohrid ([link](https://www.myrrh-bearers.org/)) | Prologue: Lazarica Press translation | Holy Myrrh-bearers Orthodox Church | Not reproduced in the app |  | Link only | Not reproduced in the app (link or reference only). | 2026-11-28 |
 | OrthoChristian.com — calendar and St Theophan’s thoughts for each day ([link](https://orthochristian.com/)) |  | Pravoslavie.ru / Sretensky Monastery | Not reproduced in the app |  | Link only | Not reproduced in the app (link or reference only). | 2026-11-28 |
 | The Prologue from Ochrid — a new translation from the Serbian ([link](https://www.ochrid.com/about)) |  | ochrid.com | Creative Commons Attribution-ShareAlike 4.0 (ochrid.com/about: “licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)”) | Marcian Sakarya, ochrid.com — CC BY-SA 4.0 | Candidate — free licence | CC BY-SA 4.0 allows copying with attribution; adaptations must carry the same licence. | 2026-11-28 |
@@ -61,7 +62,7 @@ Australia is the first territory considered; the United States, the United Kingd
 
 | Source | Edition / translator | Publisher | Licence | Attribution | Review status | Redistribution | Checked |
 |---|---|---|---|---|---|---|---|
-| Parish bank details for gifts |  | Holy Dormition parish, Corrimal | Provided by the parish |  | Personal edition only — needs the parish’s authorisation to publish | Not published in the public edition. | 2026-11-28 |
+| Parish bank details for gifts |  | Holy Dormition parish, Corrimal | Provided by the parish |  | Approved by the parish priest — public edition at launch | Not yet published in the public edition; approved for it at launch. | 2026-12-14 |
 
 ## Calendar rules
 
@@ -75,7 +76,7 @@ Australia is the first territory considered; the United States, the United Kingd
 
 | Source | Edition / translator | Publisher | Licence | Attribution | Review status | Redistribution | Checked |
 |---|---|---|---|---|---|---|---|
-| Prayer Book (the Jordanville Prayer Book) ([link](https://holytrinitypublications.com/product/prayer-book/)) |  | Holy Trinity Publications, Jordanville | Copyright © Holy Trinity Monastery. Quoting more than 400 words from one of its books needs the publisher’s written permission, asked for through its web form (holytrinitypublications.com/permissions); a royalty may be charged. |  | Needs permission — not used | Copyright © Holy Trinity Monastery. | 2026-11-28 |
+| Prayer Book (the Jordanville Prayer Book) ([link](https://holytrinitypublications.com/product/prayer-book/)) |  | Holy Trinity Publications, Jordanville | Copyright © Holy Trinity Monastery. By a written agreement of 11 December 2026, Holy Trinity Publications granted the app’s maker, acting on behalf of Holy Dormition Church, Corrimal, the non-exclusive right to include these two sections in this free app; the royalty fee was waived. | Prayer Book, Fourth Edition - Revised (Jordanville, New York: Holy Trinity Publications, 2005) ISBN 9780884651758 | Permission granted in writing — text not yet added | Copyright © Holy Trinity Monastery. These two sections may be shown in this app under the agreement of 11 December 2026. | 2026-12-14 |
 | Personal Prayers — Morning and Evening Prayers, Holy Communion, Akathists ([link](https://orthodox-europe.org/english/liturgics/prayers/)) |  | orthodox-europe.org | “Copyright (c) 2010-2026, Diocese of Great Britain and Western Europe (ROCOR)”. No permission to reuse the texts is stated. | ROCOR Diocese of Great Britain and Western Europe | Link only — permission needed to include | Copyright Diocese of Great Britain and Western Europe; linked, not copied. | 2026-11-28 |
 | Small Compline and the Paschal Hours ([link](https://new.orthodox.net/services/small-compline.pdf)) |  | orthodox.net | “Copyright www.orthodox.net 1996-2023 All rights reserved.” | St Nicholas Orthodox Church, McKinney, Texas | Link only | Not reproduced in the app (link or reference only). | 2026-11-28 |
 | The Septuagint Version of the Old Testament (English translation) ([link](https://ebible.org/study/content/texts/eng-Brenton/about.html)) | 1851; digital edition by eBible.org (eng-Brenton, source files dated 4 November 2026) | eBible.org | Public domain. eBible.org: “Published in 1851, and now in the Public Domain.” | Brenton’s English Septuagint (1851), public domain | Cleared | 1851: public domain worldwide (eBible.org edition). | 2026-11-28 |
@@ -105,25 +106,26 @@ Australia is the first territory considered; the United States, the United Kingd
 
 ## Notes on review
 
-- **Orthocal — Orthodox calendar and daily readings** — Ask the maintainer to confirm that a free parish app may rely on the service before any public release. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain.
+- **Orthocal — Orthodox calendar and daily readings** — Confirmed by the maintainer, Brian Glass, on 10 December 2026. ROCOR differences found so far are corrected and marked in the app and listed in the ROCOR discrepancy report; others may remain.
 - **The Holy Bible, King James Version (1769 text)** — Confirmed for Australia. A store release that includes the United Kingdom should note the Crown patent.
 - **The New Testament in the Original Greek: Byzantine Textform 2018** — Confirmed.
 - **Η Καινή Διαθήκη — the Patriarchal Text** — This transcription is unaccented and in lower case. A polytonic Patriarchal Text (planned for a later stage) needs a public-domain or licensed accented source.
 - **New King James Version** — Kept switched off until HarperCollins Christian Publishing grants permission in writing. The King James Version is used instead.
-- **Lives of the Saints** — Confirm directly with the author before any public release.
+- **Lives of the Saints** — Not confirmed with the author directly. The address of his former website now carries a different blog that does not name him (seen 14 December 2026), so it is no longer linked or named.
 - **Sayings of the Fathers (Wisdom of the Fathers)** — Version 39 audit: every saying now states its licence; condensed (“adapted”) sayings are shown without quotation marks, as “Adapted from …”; sayings whose source is not confirmed stay out of the rotation unless the reader turns them on. Before public release: identify the translation behind each saying and obtain permission, or replace it with a public-domain rendering checked against two copies.
 - **ROCOR commemorations and the parish supplement** — The ROCOR entries are confirmed by the ROCOR diocesan calendar (Australia and New Zealand) and ROCOR diocesan reports. The six parish-supplement entries are to be confirmed by Fr Dionysios.
 - **Worked out by the app** — Open questions for Fr Dionysios are listed in the ROCOR discrepancy report (for example the Typikon allowance for ranked saints on Monday, Tuesday and Thursday of the Apostles’ Fast).
 - **Literata typeface** — Confirmed.
 - **Morning and Evening Prayers; the Prologue of Ohrid** — A prayer book inside the app (a later stage) needs its own public-domain or licensed source.
 - **Holy Trinity calendar — saints, troparia and readings of the day** — Corrected in version 36: earlier versions called this “Jordanville Calendar (ROCOR)”.
-- **Parish bank details for gifts** — Written authorisation from the parish is needed before any public release. The app must not suggest that it is endorsed by the parish or the diocese unless that is given.
+- **Parish bank details for gifts** — Fr Dionysios has approved the parish’s bank details appearing in the app (as JK reported in December 2026). They stay out of the public edition until the app is launched. The app must not suggest that it is endorsed by the parish or the diocese unless that is given.
 - **Daily Orthodox Calendar** — The monastery’s printed annual calendar was not available to check; it would settle the open fasting questions.
+- **St. Innocent Liturgical Calendar** — Fr Dionysios asked, about 1 December 2026, that the app use the Jordanville calendar, with Vladyka’s blessing to be asked before launch. Whether the parish’s own printed calendar, obtained through the Kazan Convent, should be followed instead has been put to him.
 - **Diocesan calendar — ROCOR Diocese of Australia and New Zealand** — Its full calendar is published through Google Calendar, which could not be read for checking; only the days shown on the diocese’s home page were checked.
 - **Liturgical Handbook of the Russian Orthodox Church Abroad — vestment colours** — The handbook notes limited variations within ROCOR. No colour guide from the Australian and New Zealand diocese was found; Fr Dionysios may wish to confirm.
 - **Typikon — the rules of fasting (chapters 32–33), with the Nativity Fast table** — The table and the text differ in two places (noted in the ROCOR report).
 - **Fasting table (lay practice)** — Which convention the parish should follow is for Fr Dionysios to decide.
-- **Prayer Book (the Jordanville Prayer Book)** — Ask for permission to include the Morning and Evening Prayers, Small Compline, the Order of Preparation for Holy Communion and the Thanksgiving (draft request in the v37 report).
+- **Prayer Book (the Jordanville Prayer Book)** — The citation above must follow both sections. The agreement covers these two sections only; Small Compline and the Communion prayers remain links.
 - **Personal Prayers — Morning and Evening Prayers, Holy Communion, Akathists** — Ask the diocesan Chancellery (contact form or post, 483 Green Lanes, London N13 4BS) for permission to include the texts in a free parish app.
 - **Small Compline and the Paschal Hours** — A parish text set out for church use. Prefer the Jordanville Horologion or a diocesan text once one can be included.
 - **The Septuagint Version of the Old Testament (English translation)** — Compared word for word with the Ponomar project’s copy; two small differences between digital copies are listed with the text. Not yet compared with a printed copy. The Jordanville Prayer Book has its own translation of the Psalms.

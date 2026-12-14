@@ -66,6 +66,12 @@ A text is added only with its source, licence and a word-for-word check; the bui
 or with markup. Copyrighted texts (for example the Jordanville Prayer Book) are linked, not copied, until permission
 is given in writing.
 
+Every permission and blessing received is recorded in `PERMISSIONS.md`, with its date and conditions. Keep to each
+one's conditions: for example, Holy Trinity Publications requires its citation after both sections of its Prayer
+Book, and St. Innocent Press's blessing does not cover reproducing its calendar's pages or service instructions.
+A permitted text is still added only from the printed book or the publisher's own file, never from memory, and is
+compared with it word for word.
+
 ## Sources and licences
 
 Every source the app uses or links to is in `data/sources.json` (category, licence, attribution, review status, what

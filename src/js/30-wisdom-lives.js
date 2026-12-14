@@ -109,7 +109,7 @@
   }
   el("savedQuotesLink").addEventListener("click", function(){ renderSavedQuotes(); openSheet("savedQuotesSheet"); });
 
-  // ---------- Lives of the Saints (Abbamoses notes carried by orthocal) ----------
+  // ---------- Lives of the Saints (John Brady's Lives, carried by orthocal.info) ----------
   function renderLives(data){
     var stories=(data && (data.stories || data.lives)) || [];
     var lw=el("livesList"); lw.innerHTML="";

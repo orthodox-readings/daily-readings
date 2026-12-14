@@ -122,8 +122,10 @@ REVIEW COPY (preview)
 
 SOURCES AND LICENCES (full registry: data/sources.json, shown in Settings → About & sources)
   Readings & saints: orthocal.info (Slavic tradition, maintained against the OCA's calendar), KJV text.
+  Its maintainer confirmed this app's use in writing on 10 December 2026.
   Fasting: the Typikon as kept in ROCOR (computed). Colours: ROCOR Liturgical Handbook (computed).
-  Lives of the Saints: Abbamoses.com (John Brady), used with permission via orthocal.
+  Lives of the Saints: by John Brady, provided through orthocal.info (his former web address is no
+  longer his, so it is not linked or named).
   KJV: public domain (eBible.org; Crown patent in the UK). Byzantine Textform: public domain.
   Patriarchal Text transcription: public domain. Literata: SIL Open Font License (fonts/OFL-Literata.txt).
   NKJV: © 1982 Thomas Nelson — PAUSED (no permission). Not shown, not fetched.
@@ -133,3 +135,10 @@ SOURCES AND LICENCES (full registry: data/sources.json, shown in Settings → Ab
   sentence, as worded by the OCA). The complete ROCOR texts (Jordanville Prayer Book; ROCOR
   Diocese of Great Britain; St Nicholas, McKinney) are © their publishers: LINKED, not copied,
   until permission is granted. Details: docs/PRAYER-SOURCES.md.
+  Holy Trinity Publications gave written permission on 11 December 2026 for the Morning Prayers
+  and Prayers before Sleep of the Jordanville Prayer Book (royalty waived; its citation must follow
+  both). They are still linked until the text has been copied from the printed book and checked.
+  Calendar: St. Innocent Press gave its blessing on 14 December 2026 for the app to follow the
+  St. Innocent Liturgical Calendar (the fast, Scripture references, main saints), with credit.
+  Not yet applied.
+  Every permission and blessing received, with its date and conditions: docs/PERMISSIONS.md.

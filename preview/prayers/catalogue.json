@@ -1,8 +1,8 @@
 {
  "format": "daily-readings-prayer-catalogue",
  "schema": 1,
- "version": "231c54b790ad",
- "updated": "2026-11-28",
+ "version": "b9ad194741c0",
+ "updated": "2026-12-14",
  "pastoral": "Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.",
  "aid": "This prayer book is an aid to prayer at home. It does not replace the services of the Church or the Holy Mysteries.",
  "categories": [
@@ -97,7 +97,7 @@
    "title": "Morning Prayers",
    "sub": "The morning rule of prayer",
    "status": "external",
-   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "why": "The complete text is not yet in the app. Holy Trinity Publications has given permission for the Morning Prayers and the Prayers before Sleep of the Jordanville Prayer Book to be included. They will be added once the text has been copied from the printed book and checked word for word. Until then the complete text opens on the website named above, and needs a connection.",
    "today": "morning",
    "links": [
     {
@@ -190,7 +190,7 @@
    "title": "Prayers Before Sleep",
    "sub": "The evening rule of prayer",
    "status": "external",
-   "why": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
+   "why": "The complete text is not yet in the app. Holy Trinity Publications has given permission for the Morning Prayers and the Prayers before Sleep of the Jordanville Prayer Book to be included. They will be added once the text has been copied from the printed book and checked word for word. Until then the complete text opens on the website named above, and needs a connection.",
    "today": "evening",
    "links": [
     {

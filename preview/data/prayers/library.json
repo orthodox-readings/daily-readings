@@ -1,13 +1,14 @@
 {
  "format": "daily-readings-prayer-library",
  "schema": 1,
- "updated": "2026-11-28",
+ "updated": "2026-12-14",
  "about": "The prayer book's library: categories, entries and seasonal notes. tools/build.py checks this file and the texts in data/prayers/texts/, then writes prayers/catalogue.json and the text files the app ships. See docs/PRAYER-DATA-FORMAT.md.",
  "pastoral": "Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.",
  "aid": "This prayer book is an aid to prayer at home. It does not replace the services of the Church or the Holy Mysteries.",
  "why": {
   "permission": "The complete text is not yet in the app. The English texts used in ROCOR — the Jordanville Prayer Book, and the diocesan text that follows it — need their publishers’ permission before they can be included. Until then the complete text opens on the website named above, and needs a connection.",
-  "none": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source."
+  "none": "Not yet in the app. No English text approved for use in ROCOR has yet been found that the app is permitted to include. It will be added only from such a source.",
+  "granted": "The complete text is not yet in the app. Holy Trinity Publications has given permission for the Morning Prayers and the Prayers before Sleep of the Jordanville Prayer Book to be included. They will be added once the text has been copied from the printed book and checked word for word. Until then the complete text opens on the website named above, and needs a connection."
  },
  "categories": [
   {"id": "daily", "title": "Daily Prayers", "sub": "Morning and evening prayers, Psalm 50, the Creed and short prayers through the day", "icon": "candle"},
@@ -31,7 +32,7 @@
   {"id": "external", "title": "External Orthodox Resources", "sub": "Calendars, service texts and reading for the day, on other websites", "icon": "ext", "special": "external"}
  ],
  "entries": [
-  {"id": "morning-prayers", "cat": "daily", "title": "Morning Prayers", "sub": "The morning rule of prayer", "status": "external", "why": "permission", "today": "morning",
+  {"id": "morning-prayers", "cat": "daily", "title": "Morning Prayers", "sub": "The morning rule of prayer", "status": "external", "why": "granted", "today": "morning",
    "links": [{"label": "Morning and Evening Prayers", "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/", "by": "ROCOR Diocese of Great Britain and Western Europe"}],
    "notes": ["The diocese says its text of the morning and evening prayers is made to “conform in the version provided here to the practice of the Russian Orthodox Church Outside of Russia”, “as laid out in the Jordanville Prayer Book”."],
    "outline": {"by": "The sections of the diocese’s text, as published (read 28 November 2026)", "items": [
@@ -56,7 +57,7 @@
    ]},
    "seasonal": ["bright-week"], "sources": ["rocor-gb-prayers", "htp-prayerbook"], "related": ["evening-prayers", "psalm-50", "commem-lists"]},
 
-  {"id": "evening-prayers", "cat": "daily", "title": "Prayers Before Sleep", "sub": "The evening rule of prayer", "status": "external", "why": "permission", "today": "evening",
+  {"id": "evening-prayers", "cat": "daily", "title": "Prayers Before Sleep", "sub": "The evening rule of prayer", "status": "external", "why": "granted", "today": "evening",
    "links": [{"label": "Morning and Evening Prayers", "url": "https://orthodox-europe.org/english/liturgics/prayers/morning-and-evening-prayers/", "by": "ROCOR Diocese of Great Britain and Western Europe"}],
    "notes": ["The evening prayers follow the morning prayers on the same page of the diocese’s website."],
    "outline": {"by": "The sections of the diocese’s text, as published (read 28 November 2026)", "items": [

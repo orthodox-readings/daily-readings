@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-a0srde3p3DQIw5WyowCAoOkD3UJPSLyNSbU72Uejv8s=' 'sha256-cShL4jO7fE1bDksRPDd4rdZCLsdPZKpeKpqjheh7154='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-gK5FpE1L4v9yZNu/v4CE4EBOOV/Q8IvghgfB/PXXxAE=' 'sha256-cShL4jO7fE1bDksRPDd4rdZCLsdPZKpeKpqjheh7154='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Readings (Preview)</title>
 <meta name="description" content="Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.">
@@ -981,7 +981,7 @@
             <div class="lives hidden" id="livesCard">
               <p class="eyebrow">Lives of the Saints</p>
               <div id="livesList"></div>
-              <p class="tattr">Lives by John Brady (Abbamoses.com), with permission.</p>
+              <p class="tattr">Lives of the Saints by John Brady, provided through orthocal.info.</p>
             </div>
           </div>
         </section>
@@ -1553,7 +1553,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "4d42dea5b2", APP_EDITION = "public";
+  var APP_VERSION = "39", APP_BUILD = "daf2cf1ac5", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "dr-preview-";
@@ -2781,7 +2781,7 @@
   }
   el("savedQuotesLink").addEventListener("click", function(){ renderSavedQuotes(); openSheet("savedQuotesSheet"); });
 
-  // ---------- Lives of the Saints (Abbamoses notes carried by orthocal) ----------
+  // ---------- Lives of the Saints (John Brady's Lives, carried by orthocal.info) ----------
   function renderLives(data){
     var stories=(data && (data.stories || data.lives)) || [];
     var lw=el("livesList"); lw.innerHTML="";

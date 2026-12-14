@@ -10,9 +10,10 @@ Stated plainly, so that nobody relies on the app for more than it can give.
 - **2027 is not independently verified.** Great Lent, Holy Week and the Apostles' and Dormition Fasts of 2027 have been
   tested against the app's own rules only; no ROCOR calendar for 2027 was available. The Nativity Fast of 2026 was
   checked day by day against a ROCOR parish's table (39 of 40 days agree; the difference is an open question).
-  One month of a printed ROCOR calendar has since been compared: on the January 2027 page of the St. Innocent Press
-  wall calendar the app agrees on 26 of 31 days and differs on 6, 18, 20, 22 and 27 January. Those days are not yet
-  corrected (see `READINESS.md`, item 5).
+  The fast has since been compared with a printed ROCOR calendar, the 2027 St. Innocent Liturgical Calendar
+  (14 January 2027 to 13 January 2028): the app agrees on 331 of 365 days and differs on 34, always in how strict the
+  fast is, never in whether there is one. Those days are not yet corrected, and the readings and saints have not yet
+  been compared (see `READINESS.md`, item 5).
 - **Open questions** (15, listed in `CLERGY-QUESTIONS.md`) are unresolved; 14 days in 2026–2027 are marked on the day.
 - **Strict fast** does not distinguish dry eating (xerophagy) from cooked food without oil.
 - **Liturgical colours** follow the ROCOR handbook of the Diocese of Great Britain and Western Europe; the ANZ diocese

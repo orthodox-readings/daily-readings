@@ -16,7 +16,7 @@ _Last updated 14 December 2026._
 | 8 December 2026 | Holy Trinity Publications, Jordanville (its editorial department, to whom the letter was passed) | Guidance on where each request belongs | See below | Followed |
 | 10 December 2026 | orthocal.info (its maintainer, Brian Glass) | Confirmation that this app's use of the service is welcome | Nothing stated | In use. Credited with a link |
 | 11 December 2026 | Holy Trinity Publications | Written agreement: the Morning Prayers and the Prayers before Sleep of its *Prayer Book* may be included in the app. Royalty waived | Its citation after both sections | Recorded. **Text not yet in the app** |
-| 14 December 2026 | St. Innocent Press | Its blessing for the app to follow the St. Innocent liturgical calendars for each day's fast, Scripture references and main saints | Credit to St. Innocent Press. No pages or service instructions reproduced | Recorded. **Not yet applied** |
+| 14 December 2026 | St. Innocent Press | Its blessing for the app to follow the St. Innocent liturgical calendars for each day's fast, Scripture references and main saints | Credit to St. Innocent Press. No pages or service instructions reproduced. The purchased PDF is not to be posted online or copied for others | Recorded. The 2027 calendar has been bought and compared. **Not yet applied** |
 | December 2026 | Fr Dionysios | Approval for the parish's bank details to appear in the app (as JK reported) | — | In the personal edition only, until launch |
 
 ## Each one in detail
@@ -102,8 +102,13 @@ of the data from the St. Innocent liturgical calendars just as that description 
 - **Asked in return:** credit to St. Innocent Press (already part of the description). No fee and no particular
   wording for the credit were mentioned. The press asked to be told when the app is available.
 - **Not covered:** the calendar's pages and its service instructions.
-- **Still to do.** A copy of the 2027 calendar is needed before any day can be matched. Nothing in the app has been
-  changed on the strength of this blessing yet.
+- **The copy.** The 2027 calendar was bought as a PDF on 14 December 2026. The note that came with it,
+  from Archpriest Daniel Marshall, asks “that you not post its contents online or make copies of the file for others.”
+  The file is therefore kept privately. It is not in this repository and must never be added to it, and neither may
+  any transcription of its pages or service instructions. What the app may show is what the blessing above describes:
+  each day's fast, the Scripture references and the names of the main saints, in the app's own layout, with credit.
+- **Still to do.** The app's fast has been compared with the calendar (see `READINESS.md`, item 5). Nothing in the app
+  has been changed on the strength of this blessing yet.
 
 About the calendar itself: it is compiled by St. Innocent Press (Fr John Whiteford, general editor), follows the
 format of the Jordanville Liturgical Calendar, and is published with the blessing of Metropolitan Nicholas, First

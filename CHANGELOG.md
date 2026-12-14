@@ -20,8 +20,9 @@ number changes, so installed copies update themselves. The live site stays on ve
 - **Parish bank details:** Fr Dionysios's approval is recorded. The public build still leaves them out until launch.
 - **Documents:** new `docs/PERMISSIONS.md`. `READINESS.md`, `CLERGY-QUESTIONS.md`, `LIMITATIONS.md`,
   `PRAYER-SOURCES.md`, `PRAYER-DATA-FORMAT.md`, `MAINTENANCE.md`, `ABOUT.md` and `README.txt` are brought up to date.
-  `READINESS.md` and `LIMITATIONS.md` now record the one month of a printed ROCOR calendar compared so far (January
-  2027: 26 of 31 days agree; 6, 18, 20, 22 and 27 January differ and are not yet corrected).
+  `READINESS.md` and `LIMITATIONS.md` now record the comparison of the app's fast with the 2027 St. Innocent
+  Liturgical Calendar, made on 14 December 2026 (14 January 2027 to 13 January 2028: 331 of 365 days agree; 34 differ
+  in how strict the fast is, and are not yet corrected).
 - **Tests:** the check on the Lives credit expects the new wording. Two checks are added: the credits (and that no
   link to the old address remains), and the permissions (including the Prayer Book citation, letter for letter).
 

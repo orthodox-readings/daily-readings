@@ -40,9 +40,11 @@
     var rule = dayRule(t0), fi = fastInfo(t0);
     el("summary").textContent = data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || "");
 
-    // Fast — the ROCOR rule (Typikon), worked out on the device, in plain words (fastInfo in 20-engines.js), with the
-    // reason for any allowance. The day's source calendar follows the OCA; where it gives a different allowance, that is
-    // shown beneath, so nothing from another tradition is passed off as ROCOR's.
+    // Fast — in plain words (fastInfo in 20-engines.js), with the reason for any allowance. On the days a printed ROCOR
+    // calendar covers (the St. Innocent Liturgical Calendar, 21-fast-calendar.js) it is that calendar's fast, and the note
+    // names it. On other days it is the ROCOR rule (Typikon) worked out on the device; the day's source data follows the
+    // OCA, and where that gives a different allowance it is shown beneath, so nothing from another tradition is passed off
+    // as ROCOR's.
     var fdesc = (data && (data.fast_level_desc || data.fast_level_description)) || "";
     var fw = el("fastWrap");
     fw.className = "fastline lv-"+fi.lv;
@@ -53,14 +55,15 @@
     el("fastText").textContent = fi.label;
     // The reasons, the notes and the source calendar's own view wait behind the (i) button
     el("fastExc").textContent = [fi.excl, fastContext(fi)].filter(Boolean).join(" · ");
-    el("fastNote").textContent = FAST_GENERAL_SHORT;
+    el("fastNote").textContent = fastGeneralShort(fi);
     // Where ROCOR practice for the day is an open question, the fast is marked "to be confirmed" and the question given
     show(el("fastFlag"), !!fi.verify);
     el("fastFlag").textContent = fi.verify ? fi.verify.label : "";
     el("fastVerify").textContent = fi.verify ? fi.verify.label+": "+fi.verify.text : "";
     show(el("fastVerify"), !!fi.verify);
+    // (not on a day taken from the printed ROCOR calendar: there the comparison with the OCA's data has no purpose)
     var srcF = sourceFast(data), fsEl = el("fastSrc");
-    if(srcF && srcF.lv!==rule.lv){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
+    if(srcF && srcF.lv!==rule.lv && !fi.cal){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
 
     // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline

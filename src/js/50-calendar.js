@@ -223,6 +223,8 @@
       wx.appendChild(mk("small","",sub.join(" · ")));
       if(fi.feast) wx.appendChild(mk("small","wfeast","✚ "+fi.feast));
       if(fi.reason && !(fi.feast && fi.reason.indexOf(fi.feast)>-1)) wx.appendChild(mk("small","wwhy", fi.reason.charAt(0).toUpperCase()+fi.reason.slice(1)));
+      // the kind of strict fast, on a day taken from the printed calendar: xerophagy, or food without oil
+      if(fi.kindText) wx.appendChild(mk("small","wwhy wkind", fi.kindText.charAt(0).toUpperCase()+fi.kindText.slice(1)));
       if(fi.verify) wx.appendChild(mk("small","wflag", fi.verify.label));
       var note=log[k]; if(note) wx.appendChild(mk("small","wnote", note==="k" ? "Your note: kept" : "Your note: kept in part"));
       var plan=meals[k];

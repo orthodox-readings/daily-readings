@@ -193,7 +193,9 @@
     return t>=ap && x>=500 && x<=628;
   }
   var WEEKDAY_OF = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  function fastRule(d){
+  // The app's own rules. fastRule() below is what the rest of the app asks: it gives a printed calendar's fast where one
+  // is recorded for the day, and these rules everywhere else.
+  function fastRuleOwn(d){
     var t=dayOnly(d), y=t.getFullYear(), P=paschaCivil(y), diff=Math.round((t-P)/86400000), dow=t.getDay();
     var md=menaionOf(t), x=(md.getMonth()+1)*100+md.getDate(), k=mmdd(md);
     var weekend=(dow===0||dow===6), wedfri=(dow===3||dow===5);
@@ -270,6 +272,24 @@
     }
     return res("free", "none", "No fast", "", 0);
   }
+  // The day's fast. Where a printed ROCOR calendar's fast is recorded for the day (21-fast-calendar.js: the St. Innocent
+  // Liturgical Calendar), that is the fast shown, with the calendar's finer kind of strict fast (xerophagy, food without
+  // oil, or a complete fast). The rules above still give the season and the day's name. Outside the tables the rules
+  // above decide, unchanged. r.cal names the table, r.own keeps what the rules alone would have given.
+  function fastRule(d){
+    var t=dayOnly(d), r=fastRuleOwn(t), c=calFast(t);
+    if(!c) return r;
+    r.cal=c.id; r.calTitle=c.title; r.kind=c.kind; r.own=r.lv;
+    if(c.lv===r.lv) return r;
+    var wasFree=(r.lv==="free");
+    r.lv=c.lv; r.fish=(c.lv==="fish"||c.lv==="meat"); r.wineOil=(c.lv==="oil"||c.lv==="caviar");
+    // The rules' reason explained the rules' own allowance, so it is not claimed for the calendar's. The Paschal season
+    // is the setting of the day either way, and is kept.
+    if(r.season!=="paschal") r.why="";
+    if(c.lv==="free"){ r.f=0; if(!wasFree){ r.season="none"; r.name="No fast"; } }
+    else if(wasFree){ r.f=1; r.season="calday"; r.name="Fast day"; }
+    return r;
+  }
   // What each level allows, in words
   var LV_WORDS = { strict:"no wine or oil", wine:"wine allowed, no oil", oil:"wine and oil allowed",
                    caviar:"wine, oil and caviar allowed", fish:"fish, wine and oil allowed",
@@ -310,7 +330,7 @@
     var w = String(r.why||"");
     if(r.lv==="free") return (r.season==="free" && (dow===3 || dow===5)) ? "no fast, even on a "+WEEKDAY_OF[dow] : "";
     if(!w){
-      if(r.lv==="oil" && (r.season==="apostles" || r.season==="nativity") && (dow===2 || dow===4)) return "eased on Tuesdays and Thursdays";
+      if(r.lv==="oil" && (r.season==="apostles" || r.season==="nativity") && (dow===2 || dow===4) && !/^Eve of/.test(String(r.name||""))) return "eased on Tuesdays and Thursdays";
       return "";
     }
     if(/^(saturday|sunday)$/i.test(w)) return "eased at the weekend";
@@ -336,6 +356,7 @@
   };
   function openQ(id, kind){ return {q:id, kind:kind, label:(kind==="varies" ? "Practice varies" : "To be confirmed"), text:OPEN_Q[id]}; }
   function fastOpenQuestion(t, r){
+    if(r.cal) return null;          // the printed calendar's fast is shown for this day: nothing is left open
     var dow=t.getDay(), k=mmdd(menaionOf(t)), weekday=(dow>=1 && dow<=5);
     if((k==="1224" || k==="0105") && weekday && r.lv==="strict") return openQ("eves", "varies");
     if(r.season==="nativity" && (k==="1116" || k==="1130") && (dow===1 || dow===3 || dow===5)) return openQ("matthew-andrew", "confirm");
@@ -345,23 +366,47 @@
     return null;
   }
   var EASED_ONLY = /^eased (at the weekend|on Tuesdays and Thursdays|in the Paschal season)$/;
+  // The plain weekday pattern of a fasting setting, by the app's rules above (and the printed calendar's weekday pattern
+  // is the same): what the day would be with no feast or saint. null where there is no such pattern.
+  function plainLevel(season, dow, late){
+    var weekend=(dow===0 || dow===6), tueThu=(dow===2 || dow===4);
+    if(season==="wedfri") return "strict";
+    if(season==="lent" || season==="dormition") return weekend ? "oil" : "strict";
+    if(season==="apostles") return weekend ? "fish" : (tueThu ? "oil" : "strict");
+    if(season==="nativity") return weekend ? (late ? "oil" : "fish") : (tueThu ? "oil" : "strict");
+    return null;
+  }
   function fastInfo(d){
     var t=dayOnly(d), r=fastRule(t), dow=t.getDay(), c=FAST_CAT[r.lv] || FAST_CAT.free;
-    var label=c.label, short=c.short;
+    var label=c.label, short=c.short, kindText="";
     if(r.lv==="free" && r.season==="free"){ label="Fast-free"; short="Fast-free"; }
+    // The kind of strict fast, where a printed calendar gives it (the app's own rules do not tell these apart)
+    if(r.lv==="strict" && r.kind==="none"){ label="Complete fast — no food"; short="Complete fast"; }
+    else if(r.lv==="strict" && r.kind==="xero") kindText="xerophagy (dry eating)";
+    else if(r.lv==="strict" && r.kind==="nooil") kindText="food without oil";
     var name = (r.season==="wedfri" || r.season==="paschal") ? WEEKDAY_OF[dow]+" fast" : (r.season==="none" ? "" : r.name);
     var reason = fastReason(r, dow);
     // A day worth pointing out when planning: a great feast, an allowance given for a feast or saint or an appointed day,
     // or a single fast day outside the fasting seasons
     var notable = !!r.feast || (!!r.why && !EASED_ONLY.test(reason)) || r.season==="eve" || r.season==="fastday" || /^Eve of/.test(r.name) ||
                   (r.lv==="free" && r.season==="free" && (dow===3 || dow===5));
+    // A printed calendar's allowance for which the rules above have no reason of their own: pointed out when it is not
+    // the plain pattern of that weekday (fish on an ordinary Wednesday, say), so that a week is not said to have no
+    // exceptions when it has one. The calendar's reason is not given, because it is not recorded here.
+    if(!notable && r.cal && r.own!==r.lv){
+      var plain=plainLevel(r.season, dow, r.f===2);
+      notable = r.season==="calday" || (plain!==null && plain!==r.lv);
+    }
     return { lv:r.lv, code:c.code, label:label, short:short, excl:c.excl, name:name, reason:reason, notable:notable,
-             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r, verify:fastOpenQuestion(t, r) };
+             why:r.why, feast:r.feast, f:r.f, season:r.season, rule:r, verify:fastOpenQuestion(t, r),
+             kind:r.kind||"", kindText:kindText, cal:r.cal||"", calTitle:r.calTitle||"" };
   }
-  // The setting of the fast and the reason for its allowance: "Nativity Fast, for St Nicholas the Wonderworker"
+  // The setting of the fast and the reason for its allowance: "Nativity Fast, for St Nicholas the Wonderworker". On a day
+  // taken from a printed calendar, the calendar's kind of strict fast follows: "Great Lent, xerophagy (dry eating)".
   function fastContext(fi){
     var parts=[]; if(fi.name) parts.push(fi.name);
     if(fi.reason) parts.push(fi.reason);
+    if(fi.kindText) parts.push(fi.kindText);
     var s=parts.join(", ");
     return s ? s.charAt(0).toUpperCase()+s.slice(1) : "";
   }
@@ -374,6 +419,20 @@
   // Said once wherever the rule is shown: it is the Church's general rule, not a personal prescription
   var FAST_GENERAL = "The Church’s general rule (Typikon), as kept in ROCOR — not a personal rule. Follow your spiritual father’s guidance.";
   var FAST_GENERAL_SHORT = "The Church’s general rule (Typikon, as kept in ROCOR). For your own rule, follow your spiritual father.";
+  // On a day whose fast is taken from a printed calendar, the note names the calendar (the credit its publisher asks)
+  function fastGeneralShort(fi){
+    return (fi && fi.cal) ? "The Church’s general rule, as given in the "+fi.calTitle+" (ROCOR). For your own rule, follow your spiritual father." : FAST_GENERAL_SHORT;
+  }
+  // The same credit for a schedule of several days: which printed calendar the fasts come from, and for which dates
+  function fastCalNote(days){
+    var seen={}, out=[], fmt=function(x){ return x.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}); };
+    days.forEach(function(d){
+      var c=calFast(d), sp=c && calFastSpan(c.id); if(!sp || seen[c.id]) return;
+      seen[c.id]=1;
+      out.push("From "+fmt(sp.from)+" to "+fmt(sp.to)+" the fast is as given in the "+c.title+" (St. Innocent Press).");
+    });
+    return out.join(" ");
+  }
 
   // The day's fast as orthocal.info gives it (Slavic tradition, maintained against the OCA's calendar), as a level
   function sourceFast(data){

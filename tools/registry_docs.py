@@ -25,8 +25,7 @@ def rocor_report(R):
            "| What | Checked against | Result | Kind of check |", "|---|---|---|---|"]
     for v in R["verification"]:
         out.append("| %s | %s | %s | %s |" % (cell(v["what"]), cell(v["against"]), cell(v["result"]), cell(v["kind"])))
-    out += ["", "Testing the app's own rules (the automated tests) is not the same as checking them against a Church "
-            "calendar: the table above says which is which. 2027 has been tested against the app's rules only.", "",
+    out += ["", R["verificationNote"], "",
             "## Rules and corrections", "",
             "| Id | Area | Rule | Status | Evidence | Notes |", "|---|---|---|---|---|---|"]
     for r in R["rules"]:
@@ -44,15 +43,15 @@ def rocor_report(R):
         extra = []
         if q.get("app"): extra.append("The app: " + q["app"] + ".")
         if q.get("sources"): extra.append("Sources: " + "; ".join(q["sources"]) + ".")
-        if q.get("days"): extra.append("Days in 2026–2027: " + ", ".join(q["days"]) + ".")
+        if q.get("days"): extra.append("Days marked in 2026–2028: " + ", ".join(q["days"]) + ".")
+        if q.get("calendar"): extra.append("The printed calendar: " + q["calendar"])
         if extra: out.append("  " + " ".join(extra))
         out.append("")
     out += ["## Datasets considered as a replacement for, or supplement to, orthocal.info", "",
             "| Dataset | Licence | Status | Note |", "|---|---|---|---|"]
     for d in R["datasets"]:
         out.append("| %s | %s | %s | %s |" % (cell(d["name"]), cell(d["licence"]), cell(d["status"]), cell(d["note"])))
-    out += ["", "No legally usable ROCOR calendar dataset was found. orthocal.info stays the source of the day's readings "
-            "and saints, corrected only where a rule above is documented.", "",
+    out += ["", R["datasetsNote"], "",
             "## Sources", "", "| Id | Source | Publisher | Kind | Read | Link |", "|---|---|---|---|---|---|"]
     for s in R["sources"]:
         out.append("| %s | %s | %s | %s | %s | %s |" % (s["id"], cell(s["title"]), cell(s.get("publisher", "")), cell(s.get("kind", "")),

@@ -8,7 +8,8 @@ through the same steps: edit → `npm run build` → `npm test` → review → d
 
 Before each civil year (or each Church year, 1/14 September):
 
-1. Obtain the ANZ diocesan calendar (or the Jordanville calendar) for the year.
+1. Obtain the ANZ diocesan calendar (or the Jordanville calendar, or the St. Innocent Liturgical Calendar, which
+   follows its format) for the year. For the fast, see the next section.
 2. Compare, at least: Pascha and the movable feasts; the first and last days of each fast; every Wednesday and Friday
    of the Paschal season; the Eves of the Nativity and Theophany; Cheesefare week; the fast-free weeks; the memorial
    Saturdays; the New Martyrs' Sunday; St John of Shanghai's Saturday; the ROCOR feasts the source data lacks (Kazan
@@ -17,10 +18,34 @@ Before each civil year (or each Church year, 1/14 September):
    `python3 tools/registry_docs.py`.
 4. Any difference: see the next section.
 
+## Once a year: the fast from the printed calendar
+
+The app's own fasting rules are not the last word. Where the St. Innocent Liturgical Calendar's fast for a day is
+recorded, that is what the app shows (`src/js/21-fast-calendar.js`; rule F12 in `data/rocor/registry.json`). The
+2027 edition is recorded: 14 January 2027 to 13 January 2028. **After 13 January 2028 the app falls back to its own
+rules until the next edition is added**, so do this each year, about December:
+
+1. Buy the next year's St. Innocent Liturgical Calendar (stinnocentpress.com; the PDF edition can be read by
+   machine). Keep the file privately. **It must never be added to this repository, shared or posted**, and neither
+   may any transcription of its pages or service instructions: the press's blessing covers each day's fast, the
+   Scripture references and the names of the main saints, in the app's own layout, with credit (`PERMISSIONS.md`).
+2. Read the fasting line of every day (each day's heading is followed by one: “No fast”, “Fast: Wine and oil
+   allowed”, and so on). Read it twice by different means, and read by eye every day on which the app's own rules
+   differ, and the days of the first week of Lent and of Holy Week.
+3. Add a table to `CAL_FAST` in `src/js/21-fast-calendar.js`: the first civil date and one letter a day
+   (N no fast · F fish · O wine and oil · K caviar · W wine without oil · M Cheesefare · X xerophagy · U food
+   without oil · C complete fast). Keep the earlier tables, so that past days do not change.
+4. Record it in `data/rocor/registry.json` (a source, a rule like F12 with the days that differ from the app's own
+   rules, the `verification` entry, the `days` of the open questions) and in `data/sources.json`; run
+   `python3 tools/registry_docs.py`.
+5. Extend section 18 of `test.js` for the new table (its checksum, its counts, the days that differ) and section 17's
+   list of marked days. Then build and test as usual.
+
 ## Correcting a fasting rule
 
-The only fasting engine is `fastRule()` in `src/js/20-engines.js`; everything else describes its result
-(`fastInfo()`), so a correction there reaches Today, the Calendar, the week, the day panel, shared text and print.
+The app's own rules are `fastRuleOwn()` in `src/js/20-engines.js`. `fastRule()` is what every screen asks: it gives
+the printed calendar's fast where one is recorded and `fastRuleOwn()` everywhere else. Everything else describes its
+result (`fastInfo()`), so a correction reaches Today, the Calendar, the week, the day panel, shared text and print.
 
 1. Find a written ROCOR source (diocesan calendar, Synod or diocesan report, ROCOR parish typikon) and add it to
    `data/rocor/registry.json`. Do not change a rule without one, and do not resolve two sources that disagree by

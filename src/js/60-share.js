@@ -7,7 +7,7 @@
     var fi=fastInfo(state.date);
     var txt="☦ "+el("date").textContent+" (Old Calendar)\n"+
       (el("summary").textContent ? el("summary").textContent+"\n":"")+
-      "Fasting (the Church’s general rule, ROCOR): "+fastLine(fi)+"\n"+
+      (fi.cal ? "Fasting (the Church’s general rule, as given in the "+fi.calTitle+", ROCOR): " : "Fasting (the Church’s general rule, ROCOR): ")+fastLine(fi)+"\n"+
       (refs? "Readings: "+refs+"\n" : "")+ appURL();
     shareText(txt, "Daily Readings");
   }
@@ -119,6 +119,8 @@
         x.fillStyle=p.ink; x.fillText(pill, TILE/2, py);
       }
       tSpaced(x,"Daily Readings · Old Calendar",TILE/2,TILE-92,23,p.muted,"500",4);
+      // On a day whose fast is taken from the printed calendar, a small line of credit under the footer
+      if(dfi.cal){ x.font="400 20px "+T_SANS; x.fillStyle=p.muted; x.fillText("The fast as given in the "+dfi.calTitle, TILE/2, TILE-58); }
     }
     return c;
   }

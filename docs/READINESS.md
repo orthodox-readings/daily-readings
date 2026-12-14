@@ -2,14 +2,15 @@
 
 An honest view of what each kind of release would need. “Blocking” items must be settled first; the others should be.
 
-_Updated 14 December 2026, after the permissions and blessings recorded in `PERMISSIONS.md`. Nothing here is live:
+_Updated 14 December 2026, after the permissions and blessings recorded in `PERMISSIONS.md` and the change of the
+fast to the printed calendar's. Nothing here is live:
 the public site stays on version 34 until JK approves the update and Vladyka's blessing has been asked._
 
 | Release | Verdict | Why |
 |---|---|---|
 | **Personal use** (JK and household) | **Ready, after JK's review** | Automated tests pass; data stays on the device; open questions are marked on the day; the review copy keeps its own data. |
-| **Private beta** (a few parishioners, by link) | **Nearly ready** | Fr Dionysios has asked that the app use the Jordanville calendar. The fasting questions most likely to mislead (the Eves of the Nativity and Theophany) wait on the printed calendar. Still needed: a round of physical-device testing, and a short note to testers on backups. |
-| **Public website** | **Not ready** | Blocking: the sayings' translations (permission or public-domain replacements); 2027 matched day by day to the printed ROCOR calendar, which also settles the open fasting questions; physical-device testing; Vladyka's blessing, which Fr Dionysios has asked to be sought before launch. |
+| **Private beta** (a few parishioners, by link) | **Nearly ready** | Fr Dionysios has asked that the app use the Jordanville calendar. From 14 January 2027 to 13 January 2028 the fast now follows the St. Innocent Liturgical Calendar, which keeps that calendar's format. Before 14 January 2027 the app's own rules still apply, and the Eve of the Nativity (6 January 2027) is marked “Practice varies”. Still needed: a round of physical-device testing, and a short note to testers on backups. |
+| **Public website** | **Not ready** | Blocking: the sayings' translations (permission or public-domain replacements); 2027's readings and saints compared with the printed ROCOR calendar (its fast is done: item 5); physical-device testing; Vladyka's blessing, which Fr Dionysios has asked to be sought before launch. |
 | **Google Play** | **Not ready** | Everything for the public website, plus: packaging (TWA needs a domain that can serve Digital Asset Links, or Capacitor), a developer account (a fee — not to be bought without approval), the Data safety form (no data collected), content rating, store screenshots, physical-device testing on Android. |
 | **Apple App Store** | **Not ready** | Everything for the public website, plus: a Capacitor build on a Mac with Xcode, the Apple Developer Program (a yearly fee — not without approval), the privacy label, testing on iPhones, and the risk that Apple's review treats a web wrapper as too thin. |
 
@@ -30,18 +31,27 @@ the public site stays on version 34 until JK approves the update and Vladyka's b
    calendar, and that Vladyka's blessing be asked when it is ready to launch. The fasting questions in
    `CLERGY-QUESTIONS.md` (1–7) are therefore to be settled from the printed calendar, not one by one. Questions 13
    (the Morning and Evening Prayers) and 14 (the bank details) are answered. Questions 8–10, 12 and 15 remain for him.
-5. **2027 verification** — **fasting compared; corrections not yet made.** St. Innocent Press gave its blessing on
-   14 December 2026 for the app to follow the St. Innocent Liturgical Calendar (the fast, Scripture references and main
-   saints). The 2027 calendar was bought as a PDF and read the same day. It runs by the Old Style year: 1 January to
-   31 December 2027 Old Style, which is 14 January 2027 to 13 January 2028. The app's own fast agrees with the
-   calendar's fasting line on **331 of those 365 days** and differs on **34**. On no day does one show a fast and the
-   other none: every difference is in how strict the fast is. For 1–13 January 2027, which that edition does not cover,
-   the January page of the press's wall calendar (sold by Holy Trinity Church Supplies as the Jordanville Wall
-   Calendar) was read from the product photograph: one difference, 6 January, the Eve of the Nativity. **None of these
-   days is corrected yet**, and the readings and saints have not yet been compared. (An earlier note here also listed
-   22 January 2027. That was a misreading of the photograph: the Liturgical Calendar gives wine and oil that day, as
-   the app does.) JK has also asked Fr Dionysios whether the parish's own printed calendar, obtained through the Kazan
-   Convent, should be followed instead; no answer yet.
+5. **2027 verification** — **the fast: done for the calendar's year. Readings and saints: not yet compared.**
+   St. Innocent Press gave its blessing on 14 December 2026 for the app to follow the St. Innocent Liturgical Calendar
+   (the fast, Scripture references and main saints). The 2027 calendar was bought as a PDF and read the same day. It
+   runs by the Old Style year: 1 January to 31 December 2027 Old Style, which is 14 January 2027 to 13 January 2028.
+   Before any change the app's own fast agreed with the calendar's fasting line on **331 of those 365 days** and
+   differed on **34**, always in how strict the fast is; on no day did one show a fast and the other none.
+   **From 14 January 2027 to 13 January 2028 the app now shows the calendar's fast on every day**, says whether a
+   strict fast is xerophagy, food without oil or a complete fast, and credits the calendar. The table in the app was
+   checked against the calendar itself: every day by two separate machine readings, and 70 days by eye (the 34 that
+   differed among them). The 34 days are listed in `ROCOR-VERIFICATION.md`, rule F12. Still open:
+   - The **readings and saints** have not yet been compared with the calendar.
+   - **1–13 January 2027** are in the 2026 edition, which the app does not have, so the app's own rules apply there.
+     The January page of the press's wall calendar (sold by Holy Trinity Church Supplies as the Jordanville Wall
+     Calendar) was read from the product photograph: it appears to give wine and oil on 6 January, the Eve of the
+     Nativity, where the app gives a strict fast marked “Practice varies”. A photograph is not a sure enough reading,
+     and nothing was changed on it. (An earlier note here also listed 22 January 2027. That was a misreading of the
+     photograph: the Liturgical Calendar gives wine and oil that day, as the app does.)
+   - **After 13 January 2028** the app's own rules apply again until the 2028 edition's table is added
+     (`MAINTENANCE.md`).
+   - JK has also asked Fr Dionysios whether the parish's own printed calendar, obtained through the Kazan Convent,
+     should be followed instead; no answer yet.
 6. **Parish details** — **approved.** Fr Dionysios has approved the parish's bank details appearing in the app (as JK
    reported in December 2026). They stay out of the public build until launch.
 7. **Physical devices** — **open.** JK has had the review copy on his own phone since early December 2026. The

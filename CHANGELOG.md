@@ -1,5 +1,47 @@
 # Daily Readings — changelog
 
+## Version 39, second maintenance update of 14 December 2026 — the fast follows the printed calendar for its year (for review; not live)
+
+A content correction, made on documented evidence; no new feature. Fr Dionysios asked that the app use the Jordanville
+calendar. St. Innocent Press, whose Liturgical Calendar keeps that calendar's format and is published with the
+blessing of Metropolitan Nicholas, gave its blessing on 14 December 2026 for the app to show each day's fast from it,
+with credit. This follows the update below and replaces its “nothing is applied yet”. The version number stays 39;
+the build number changes. The live site stays on version 34.
+
+- **The fast, 14 January 2027 to 13 January 2028** (the 2027 edition's year: 1 January – 31 December 2027, Old
+  Style): each day now shows the fast printed for it in the St. Innocent Liturgical Calendar 2027. Before the change
+  the app's own rules agreed with the calendar on 331 of the 365 days. The other 34 now follow the calendar; on none of
+  them did one show a fast and the other none. They are listed, with what changed, in `docs/ROCOR-VERIFICATION.md`
+  (rule F12): the two weekday Eves (wine and oil, not a strict fast), nine Wednesdays and Fridays of the Paschal season
+  (wine and oil, not fish), four days of the fifth and sixth weeks of Lent, and nineteen other days, most of them
+  saints' days.
+- **The kind of strict fast** is said on those days, as the calendar gives it: “Complete fast — no food” (Clean
+  Monday, Tuesday and Thursday; Great Friday), “xerophagy (dry eating)” or “food without oil”. Outside the calendar's
+  year “strict fast” still does not say which.
+- **Credit to the calendar:** in the day's fasting note on Today, in the day shared as text, on shared and printed
+  weeks and months, in Settings → Sources, and in the notes under the Calendar and in About.
+- **“To be confirmed” and “Practice varies”** are not shown on the calendar's days: its fast settles them for that
+  year. Twelve days of 2026–2028 outside its year keep their marks.
+- **The OCA's allowance** (from orthocal.info) is no longer set beside the fast on the calendar's days.
+- **Where the calendar gives an allowance the app's rules do not,** the allowance is shown without a reason, because
+  the calendar's reason is not recorded. Such a day is still listed under a week's “Feasts and exceptions”.
+- **The week view** adds a line for xerophagy or food without oil.
+- **Nothing outside those dates is changed.** The app's own rules are untouched and still decide every day before
+  14 January 2027 and after 13 January 2028. The Eve of the Nativity on 6 January 2027 is in the 2026 edition, which
+  the app does not have: it stays a strict fast marked “Practice varies”.
+- **The calendar itself is not in the app or in this repository.** The app holds one letter a day for the level of
+  the fast and words it itself. The press asked that the file not be copied or posted.
+- **Checked against the calendar:** all 365 fasting lines were read twice by machine, by two different methods, with
+  the same result; 70 days were then read by eye from the page images, the 34 changed days among them. This is a
+  check of the fast only. The calendar's readings and saints have not yet been compared with the app's.
+- **Tests:** a new section (18) checks that the app shows the table on every one of the 365 days, changes nothing
+  outside them (2020–2035), words the kinds of fast, carries the credit and keeps the calendar's file out. The tests
+  of the app's own rules now ask those rules directly, with the same expectations. Seven checks whose expected values
+  fell in the calendar's year were moved to dates outside it or given the calendar's values; none was loosened.
+- **Documents:** `READINESS.md`, `LIMITATIONS.md`, `CLERGY-QUESTIONS.md`, `PERMISSIONS.md`, `MAINTENANCE.md` (a yearly
+  step: add the next edition's table), `ABOUT.md`, `ROCOR-ALIGNMENT.md` and `README.txt` are brought up to date;
+  `ROCOR-VERIFICATION.md` and `LICENSING.md` are regenerated.
+
 ## Version 39, maintenance update of 14 December 2026 — credits and permissions (for review; not live)
 
 No change to how the app works, and no new features. The credits and records are brought into line with the replies

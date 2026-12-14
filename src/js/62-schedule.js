@@ -55,6 +55,7 @@
     });
     L.push("");
     L.push(FAST_GENERAL);
+    var calNote=fastCalNote(days); if(calNote) L.push(calNote);          // credit to the printed calendar, where used
     L.push("Daily Readings · "+appURL());
     return L.join("\n");
   }
@@ -108,7 +109,8 @@
       }
     }
     mc.font="400 23px "+T_SANS;
-    var keyLines=cWrap(mc, SCHED_KEY, 900), noteLines=cWrap(mc, FAST_GENERAL, 900);
+    var calNoteI=fastCalNote(days);                                             // credit to the printed calendar, where used
+    var keyLines=cWrap(mc, SCHED_KEY, 900), noteLines=cWrap(mc, FAST_GENERAL+(calNoteI ? " "+calNoteI : ""), 900);
     var foot = 40 + (keyLines.length+noteLines.length)*32 + 130;
     var c=document.createElement("canvas"); c.width=W; c.height=Math.round(head+H+foot);
     var x=c.getContext("2d"); tBase(x, false, W, c.height);
@@ -221,6 +223,7 @@
     tb.appendChild(body); box.appendChild(tb);
     box.appendChild(mk("p","pkey", SCHED_KEY));
     box.appendChild(mk("p","pnote", FAST_GENERAL));
+    var calNoteP=fastCalNote(days); if(calNoteP) box.appendChild(mk("p","pnote", calNoteP));   // credit to the printed calendar
     box.appendChild(mk("p","pfoot","Daily Readings · printed "+fmtDate(new Date())));
     var done=function(){ window.removeEventListener("afterprint", done); setTimeout(function(){ box.innerHTML=""; }, 500); };
     window.addEventListener("afterprint", done);

@@ -10,13 +10,18 @@ The evidence for each question is in `docs/ROCOR-VERIFICATION.md` (generated fro
 ## Where things stand (14 December 2026)
 
 - **Fr Dionysios's direction.** About 1 December 2026 he asked that the app use the Jordanville calendar, and that
-  Vladyka's blessing be asked when it is ready to launch. The fasting questions below (1–7) are therefore to be
-  settled from the printed calendar. Until a copy is in hand the app keeps its present rules and its marks on the day.
+  Vladyka's blessing be asked when it is ready to launch. The fasting questions below (1–7) are therefore settled
+  from the printed calendar, for the year it covers.
 - **Which printed calendar.** St. Innocent Press, which compiles the calendar sold by Jordanville, gave its blessing
-  on 14 December 2026 for the app to follow its liturgical calendar. On 11 December 2026 JK asked Fr Dionysios
-  whether the parish's own printed calendar, obtained through the Kazan Convent, should be followed instead. No
-  answer yet.
-- **Question 11** (a yearly calendar to check the readings against): covered by the same calendar.
+  on 14 December 2026 for the app to follow its liturgical calendar. The 2027 edition was read the same day. On
+  11 December 2026 JK asked Fr Dionysios whether the parish's own printed calendar, obtained through the Kazan
+  Convent, should be followed instead. No answer yet.
+- **What the app now does.** From 14 January 2027 to 13 January 2028 (the 2027 edition's year) it shows the fast
+  printed for each day in the St. Innocent Liturgical Calendar, and marks nothing in that year. What that calendar
+  gives on each fasting question is noted under the question below. Before 14 January 2027 and after 13 January 2028
+  the app keeps its own rules and its marks on the day, until that year's edition is in hand.
+- **Question 11** (a yearly calendar to check the readings against): the 2027 calendar is in hand. Its readings and
+  saints have not yet been compared with the app's.
 - **Question 13** (Morning and Evening Prayers): answered. Holy Trinity Publications granted permission on
   11 December 2026 for the Morning Prayers and Prayers before Sleep of the Jordanville Prayer Book.
 - **Question 14** (bank details): answered. Fr Dionysios has approved them (as JK reported in December 2026); they
@@ -29,23 +34,34 @@ The record of each permission and blessing is in `docs/PERMISSIONS.md`.
 
 1. **The Eves of the Nativity and of Theophany on a weekday.** The app gives a strict fast without oil (the
    St Nicholas parish, McKinney TX, ROCOR). St George's, Carlton NSW, publishes that “on Christmas Eve and Epiphany …
-   food with vegetable oil is allowed”. Which should the app show? *(Marked: 6 Jan 2026, 6 Jan 2027, 18 Jan 2027.)*
+   food with vegetable oil is allowed”. Which should the app show? *(Marked: 6 Jan 2026, 6 Jan 2027, 18 Jan 2028.)*
+   **The 2027 calendar gives wine and oil** on both weekday Eves it covers (Theophany, Mon 18 Jan 2027; the Nativity,
+   Thu 6 Jan 2028), and the app shows that on those two days. The Eve of the Nativity on Wed 6 Jan 2027 is in the 2026
+   edition, which the app does not have: it still shows the strict fast, marked “Practice varies”.
 2. **St Matthew (16 Nov OS) and St Andrew (30 Nov OS) on a Monday, Wednesday or Friday of the Nativity Fast.** The
    app follows the Typikon's instruction for 14 November (wine and oil); orthocal.info gives fish. *(Marked: 29 Nov and
-   13 Dec 2027.)*
+   13 Dec 2028.)* **The 2027 calendar gives** wine and oil for St Matthew (Mon 29 Nov 2027) and fish for St Andrew
+   (Mon 13 Dec 2027).
 3. **The Kursk Root Icon (27 Nov OS) on a weekday.** The McKinney parish's Typikon note keeps it with a vigil (fish,
-   which the app shows); the same parish's table for 1998 gave it no allowance. *(Marked: 10 Dec 2026, 10 Dec 2027.)*
+   which the app shows); the same parish's table for 1998 gave it no allowance. *(Marked: 10 Dec 2026.)* **The 2027
+   calendar gives** fish (Fri 10 Dec 2027).
 4. **Polyeleos saints on a Monday, Tuesday or Thursday of the Apostles' Fast.** Does the diocese allow more than the
-   weekday rule (fish on Tuesday and Thursday; wine and oil on Monday)? *(Marked: six days in 2026–2027.)*
+   weekday rule (fish on Tuesday and Thursday; wine and oil on Monday)? *(Marked: four days in 2026 and one in 2028.)*
+   **The 2027 calendar** keeps the plain weekday rule on Mon 28 and Tue 29 June 2027, and gives fish on Tue 6 July
+   2027.
 5. **The Annunciation in Holy Week** (as on Great Tuesday, 7 April 2026; next in 2029): fish, wine and oil, or the
    Holy Week rule? *(Marked: 7 Apr 2026.)*
 6. **Polyeleos saints on an ordinary Wednesday or Friday (wine and oil), and the Leavetaking of Theophany / St Sava
    on a Wednesday or Friday (fish).** The evidence is the Holy Trinity calendar shown on Jordanville's website, which
-   is compiled by a Moscow Patriarchate parish in Baltimore. Does the diocese keep these allowances?
+   is compiled by a Moscow Patriarchate parish in Baltimore. Does the diocese keep these allowances? **The 2027
+   calendar** also gives wine and oil for ranked saints on a Wednesday or Friday, though not always for the same
+   saints as the app's list; on Wed 27 Jan 2027 (the Leavetaking of Theophany, St Sava) it gives wine and oil, not
+   fish.
 7. **The Typikon or a table for lay people?** The app shows the Typikon's rule as the Church's general norm and says
    that each person's fast is for their spiritual father. Should it instead follow a simplified table, and if so,
    which one? (Version 36 said St George's table allows fish on Tuesdays and Thursdays; the pages read for version 39
-   do not show that, so that statement has been withdrawn.)
+   do not show that, so that statement has been withdrawn.) **Answered by Fr Dionysios's direction:** the Jordanville
+   calendar.
 
 ## The calendar
 

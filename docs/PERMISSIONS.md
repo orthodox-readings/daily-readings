@@ -11,12 +11,12 @@ _Last updated 14 December 2026._
 
 | Date | From | What was given | What it asks | Where the app stands |
 |---|---|---|---|---|
-| About 1 December 2026 | Fr Dionysios, parish priest, Holy Dormition, Corrimal | Direction: the app is to use the Jordanville calendar; Vladyka's blessing is to be asked when it is ready to launch | — | Calendar not yet matched (a copy of the 2027 calendar is needed). Blessing not yet asked |
+| About 1 December 2026 | Fr Dionysios, parish priest, Holy Dormition, Corrimal | Direction: the app is to use the Jordanville calendar; Vladyka's blessing is to be asked when it is ready to launch | — | The fast follows the St. Innocent Liturgical Calendar, which keeps the Jordanville calendar's format, from 14 January 2027 to 13 January 2028. Readings and saints not yet compared. Blessing not yet asked |
 | 1 December 2026 | Archbishop George of Sydney, Australia and New Zealand | His blessing for JK to write to Bishop Luke of Holy Trinity Monastery, Jordanville, about the calendar and the Prayer Book | — | Letter sent the same day. **This is not a blessing of the app, and the app does not claim one** |
 | 8 December 2026 | Holy Trinity Publications, Jordanville (its editorial department, to whom the letter was passed) | Guidance on where each request belongs | See below | Followed |
 | 10 December 2026 | orthocal.info (its maintainer, Brian Glass) | Confirmation that this app's use of the service is welcome | Nothing stated | In use. Credited with a link |
 | 11 December 2026 | Holy Trinity Publications | Written agreement: the Morning Prayers and the Prayers before Sleep of its *Prayer Book* may be included in the app. Royalty waived | Its citation after both sections | Recorded. **Text not yet in the app** |
-| 14 December 2026 | St. Innocent Press | Its blessing for the app to follow the St. Innocent liturgical calendars for each day's fast, Scripture references and main saints | Credit to St. Innocent Press. No pages or service instructions reproduced. The purchased PDF is not to be posted online or copied for others | Recorded. The 2027 calendar has been bought and compared. **Not yet applied** |
+| 14 December 2026 | St. Innocent Press | Its blessing for the app to follow the St. Innocent liturgical calendars for each day's fast, Scripture references and main saints | Credit to St. Innocent Press. No pages or service instructions reproduced. The purchased PDF is not to be posted online or copied for others | **In use for the fast**, 14 January 2027 to 13 January 2028, with credit. Readings and saints not yet compared |
 | December 2026 | Fr Dionysios | Approval for the parish's bank details to appear in the app (as JK reported) | — | In the personal edition only, until launch |
 
 ## Each one in detail
@@ -107,8 +107,12 @@ of the data from the St. Innocent liturgical calendars just as that description 
   The file is therefore kept privately. It is not in this repository and must never be added to it, and neither may
   any transcription of its pages or service instructions. What the app may show is what the blessing above describes:
   each day's fast, the Scripture references and the names of the main saints, in the app's own layout, with credit.
-- **Still to do.** The app's fast has been compared with the calendar (see `READINESS.md`, item 5). Nothing in the app
-  has been changed on the strength of this blessing yet.
+- **Applied so far.** The fast, from 14 January 2027 to 13 January 2028 (`READINESS.md`, item 5;
+  `ROCOR-VERIFICATION.md`, rule F12). The app holds one letter a day for the level of the fast and words it itself;
+  nothing of the calendar's text is in the app or in this repository. The credit appears in the day's fasting note,
+  in the day shared as text, on shared and printed schedules, and in Settings → Sources.
+- **Still to do.** Compare the calendar's Scripture references and saints with the app's. Tell the press when the app
+  is available. Buy the 2028 edition in time for dates after 13 January 2028.
 
 About the calendar itself: it is compiled by St. Innocent Press (Fr John Whiteford, general editor), follows the
 format of the Jordanville Liturgical Calendar, and is published with the blessing of Metropolitan Nicholas, First

@@ -13,17 +13,20 @@ It follows the Traditional Julian (Old) Calendar and ROCOR's liturgical traditio
 an official publication of ROCOR or of any diocese, bishop or parish, and it does not replace a prayer book, the
 services of the Church, or the guidance of your priest or spiritual father.
 
-Fasting follows the Typikon as kept in ROCOR and is the Church's general norm: it does not apply in the same way to
-everyone, and individual fasting should be discussed with your spiritual father. Liturgical colours follow the ROCOR
-Liturgical Handbook (Diocese of Great Britain and Western Europe); a parish may differ.
+Fasting follows the Typikon as kept in ROCOR — on the days it covers, as given in the St. Innocent Liturgical
+Calendar — and is the Church's general norm: it does not apply in the same way to everyone, and individual fasting
+should be discussed with your spiritual father. Liturgical colours follow the ROCOR Liturgical Handbook (Diocese of
+Great Britain and Western Europe); a parish may differ.
 
 ## Known calendar limitations
 
 - The day's readings and saints come from orthocal.info, whose data follows the OCA's calendar. The ROCOR differences
   confirmed so far are corrected and marked on the day; others may remain.
-- Fasting is worked out on the device from the Typikon as kept in ROCOR. Days with an open question are marked “To be
-  confirmed” or “Practice varies”.
-- A strict fast may mean dry food (xerophagy) or food without oil; the app does not tell these apart.
+- On the days covered by the St. Innocent Liturgical Calendar (listed under Sources) the fast is the one that calendar
+  gives. On other days it is worked out on the device from the Typikon as kept in ROCOR; days with an open question
+  are marked “To be confirmed” or “Practice varies”.
+- A strict fast may mean dry food (xerophagy) or food without oil; the app tells these apart only on days taken from
+  the St. Innocent Liturgical Calendar.
 - The Lives of the Saints follow the Greek Horologion, whose date for a saint can differ by a day or two.
 
 ## Report an inaccuracy

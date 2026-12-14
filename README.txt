@@ -15,7 +15,9 @@ saints and Lives of the Saints, a saying from the Fathers, and a prayer book. A 
 reader (English and Greek) and a fasting calendar with a week planner and private meal plans
 sit alongside.
 The fasting rule (Typikon, as kept in ROCOR), the liturgical colours (ROCOR Liturgical
-Handbook), the season and the ROCOR feasts are worked out on the device. The day's readings
+Handbook), the season and the ROCOR feasts are worked out on the device. From 14 January 2027
+to 13 January 2028 the fast shown is the one printed for each day in the St. Innocent
+Liturgical Calendar, used with St. Innocent Press's blessing. The day's readings
 and saints come live from orthocal.info, whose Slavic data follows the OCA's calendar; the
 ROCOR differences confirmed so far are corrected in the app and marked on the day.
 
@@ -140,5 +142,7 @@ SOURCES AND LICENCES (full registry: data/sources.json, shown in Settings → Ab
   both). They are still linked until the text has been copied from the printed book and checked.
   Calendar: St. Innocent Press gave its blessing on 14 December 2026 for the app to follow the
   St. Innocent Liturgical Calendar (the fast, Scripture references, main saints), with credit.
-  Not yet applied.
+  In use for the fast from 14 January 2027 to 13 January 2028 (one letter a day; none of the
+  calendar's text or pages is in the app or in this folder). Readings and saints: not yet
+  compared.
   Every permission and blessing received, with its date and conditions: docs/PERMISSIONS.md.

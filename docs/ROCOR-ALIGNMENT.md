@@ -72,7 +72,7 @@ shared copy and print uses it, so a day reads the same everywhere.
 
 | Engine level | Words | Code | Notes |
 |---|---|---|---|
-| `strict` | Strict fast — no meat, dairy, eggs, fish, wine or oil | S | The engine does not tell dry eating (xerophagy) from cooked food without oil; neither does the wording |
+| `strict` | Strict fast — no meat, dairy, eggs, fish, wine or oil | S | The app's own rules do not tell dry eating (xerophagy) from cooked food without oil. On days taken from the St. Innocent Liturgical Calendar (14 Jan 2027 – 13 Jan 2028) the words add “xerophagy (dry eating)” or “food without oil”, and a complete fast reads “Complete fast — no food” |
 | `wine` | Wine permitted, without oil | W | Great Saturday |
 | `oil` | Wine and oil permitted | WO | |
 | `caviar` | Caviar, wine and oil permitted | C | Lazarus Saturday |

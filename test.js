@@ -445,7 +445,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     /Nativity Fast\|Sat Nov 28 2026\|Wed Jan 06 2027/.test(yr.fasts[4]));
 
   // --- the ROCOR fasting rule (Typikon) + the colour categories built on it; section 14 checks it against the references ---
-  const fr = await page.evaluate(()=>{ const f=(y,m,d)=>{ const r=window.__fastRule(new Date(y,m,d)); return r.lv+'/'+r.f; }; return {
+  // These are the app's own rules (fastRuleOwn). From 14 Jan 2027 to 13 Jan 2028 the app shows the fast printed in the
+  // St. Innocent Liturgical Calendar instead (section 18); the rules are still tested here on those dates, because they
+  // decide every day outside that calendar's year.
+  const fr = await page.evaluate(()=>{ const f=(y,m,d)=>{ const r=window.__fastRuleOwn(new Date(y,m,d)); return r.lv+'/'+r.f; }; return {
     bright:f(2026,3,13), ordWed:f(2027,6,21), ordThu:f(2026,6,23), transfig:f(2026,7,19), dorm:f(2026,7,20), exalt:f(2026,8,27), exaltMon:f(2027,8,27), beheading:f(2026,8,11),
     trinityFri:f(2026,5,5), apSat:f(2026,5,13), apMon:f(2027,5,28), apTue:f(2027,5,29), apWed:f(2027,5,30), forerunWed:f(2027,6,7),
     natMon:f(2026,10,30), natTue:f(2026,11,1), natWed:f(2026,11,2), natSat:f(2026,10,28), entryFri:f(2026,11,4), nicholasSat:f(2026,11,19),
@@ -454,7 +457,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     lent5Wed:f(2027,3,14), lent5Fri:f(2027,3,16), lazarus:f(2027,3,24), palm:f(2027,3,25), gthu:f(2027,3,29), gfri:f(2027,3,30), gsat:f(2027,4,1),
     cheesefareWed:f(2027,2,10), publicanWed:f(2027,1,24), paschalWed:f(2027,4,12), midfeast:f(2027,4,26), leavetakingPascha:f(2027,5,9),
     philipFri:f(2026,10,27), kazanWed:f(2026,10,4), polyFri:f(2027,6,23), savaWed:f(2027,0,27),
-    feastEntry:window.__fastRule(new Date(2026,11,4)).feast, why:window.__fastRule(new Date(2026,11,4)).why }; });
+    feastEntry:window.__fastRuleOwn(new Date(2026,11,4)).feast, why:window.__fastRuleOwn(new Date(2026,11,4)).why }; });
   check('fastRule: Bright Monday free · ordinary Wednesday strict · ordinary Thursday no fast · Trinity-week Friday free',
     fr.bright==='free/0' && fr.ordWed==='strict/1' && fr.ordThu==='free/0' && fr.trinityFri==='free/0');
   check('fastRule: Transfiguration fish · Dormition weekday strict · Exaltation and Beheading wine and oil, whatever the weekday',
@@ -473,7 +476,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     fr.cheesefareWed==='meat/1' && fr.publicanWed==='free/0' && fr.paschalWed==='fish/1' && fr.midfeast==='fish/1' && fr.leavetakingPascha==='fish/1');
   check('fastRule: ranked days on Wednesday or Friday — Apostle Philip wine and oil · Kazan Icon fish · a polyeleos saint wine and oil · St Sava fish',
     fr.philipFri==='oil/1' && fr.kazanWed==='fish/1' && fr.polyFri==='oil/1' && fr.savaWed==='fish/1');
-  const cats = await page.evaluate(()=>{ const c=(y,m,d)=>window.__dayRule(new Date(y,m,d)); return [c(2026,3,13),c(2027,6,21),c(2026,11,4),c(2026,11,1),c(2027,2,17),c(2027,2,10),c(2027,3,24),c(2027,4,1)].map(r=>r.cat+':'+r.label); });
+  const cats = await page.evaluate(()=>{ const c=(y,m,d)=>window.__dayRule(new Date(y,m,d)); return [c(2026,3,13),c(2026,6,22),c(2026,11,4),c(2026,11,1),c(2027,2,17),c(2027,2,10),c(2027,3,24),c(2027,4,1)].map(r=>r.cat+':'+r.label); });
   check('fasting categories and plain words: free · fast · fish · wine & oil · strict · cheesefare · caviar · wine without oil', cats.join('|')===
     'free:No fast|fast:Fast day — no wine or oil|fish:Fast — fish, wine and oil allowed|wine:Fast — wine and oil allowed|strict:Strict fast — no wine or oil|fish:Cheesefare week — meat excluded; dairy, eggs and fish allowed|wine:Fast — wine, oil and caviar allowed|strict:Strict fast — wine allowed, no oil');
   const season = await page.evaluate(()=>{ const s=window.__seasonOf(new Date(2026,11,4)); return s && s.name+'|'+s.day+'|'+s.len; });
@@ -966,13 +969,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await ctx.close();
 
   // ================= 10. FASTING STATES, FALLBACKS, ERRORS =================
-  for(const [mock, name, iso] of [[MOCK_STRICT,'strict','2027-07-21'],[MOCK_NOFAST,'nofast','2026-07-28']]){
+  for(const [mock, name, iso] of [[MOCK_STRICT,'strict','2026-07-22'],[MOCK_NOFAST,'nofast','2026-07-28']]){
     ctx = await browser.newContext({ viewport:{width:390,height:844} }); page = await ctx.newPage(); await mockApi(page, mock);
     await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:5000});
-    await setDate(page, iso); await page.waitForFunction(d=>document.getElementById('date').textContent.indexOf(d)>-1, iso==='2027-07-21' ? '21 July 2027' : '28 July 2026', {timeout:5000});
+    await setDate(page, iso); await page.waitForFunction(d=>document.getElementById('date').textContent.indexOf(d)>-1, iso==='2026-07-22' ? '22 July 2026' : '28 July 2026', {timeout:5000});
     const f = await page.evaluate(()=>({ txt:document.getElementById('fastText').textContent, exc:document.getElementById('fastExc').textContent, cat:document.getElementById('fastWrap').getAttribute('data-cat'),
       lv:document.getElementById('fastWrap').getAttribute('data-lv'), code:document.getElementById('fastDot').textContent, src:!document.getElementById('fastSrc').classList.contains('hidden') }));
-    if(name==='strict') check('a plain Wednesday (21 Jul 2027): “Strict fast — no meat, dairy, eggs, fish, wine or oil · Wednesday fast”, code S, the source agrees so no second line',
+    if(name==='strict') check('a plain Wednesday (22 Jul 2026): “Strict fast — no meat, dairy, eggs, fish, wine or oil · Wednesday fast”, code S, the source agrees so no second line',
       f.txt==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && f.exc==='Wednesday fast' && f.cat==='fast' && f.lv==='strict' && f.code==='S' && !f.src);
     else check('No-Fast day: no allowance shown and no second line (St Vladimir on a Tuesday, 28 Jul 2026)', f.txt==='No fast' && f.exc.trim()==='' && f.cat==='free' && !f.src);
     await ctx.close();
@@ -1263,9 +1266,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
   const rocor = await page.evaluate(([oc, diff])=>{
     const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-    const lv=(y,m,d)=>window.__fastRule(new Date(y,m,d)).lv;
+    // The app's own rules (fastRuleOwn) against the earlier references. From 14 Jan 2027 to 13 Jan 2028 the app shows the
+    // St. Innocent Liturgical Calendar's fast instead; that is checked in section 18, not here.
+    const lv=(y,m,d)=>window.__fastRuleOwn(new Date(y,m,d)).lv;
     const ocOut=[]; let ocSame=0, ocDiff=0;
-    for(const k in oc){ const p=k.split('-'), a=window.__fastRule(new Date(+p[0],+p[1]-1,+p[2])).lv, exp=diff[k] ? diff[k][0] : oc[k];
+    for(const k in oc){ const p=k.split('-'), a=window.__fastRuleOwn(new Date(+p[0],+p[1]-1,+p[2])).lv, exp=diff[k] ? diff[k][0] : oc[k];
       if(a===exp){ if(diff[k]) ocDiff++; else ocSame++; } else ocOut.push(k+': app '+a+', expected '+exp); }
     // T98 applied to the Nativity Fast of 2026 (28 Nov 2026 – 6 Jan 2027)
     const t98=d=>{ const os=new Date(d.getFullYear(),d.getMonth(),d.getDate()-13), key=(os.getMonth()+1)*100+os.getDate(), w=d.getDay();
@@ -1277,7 +1282,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       return 'strict'; };
     const tOut=[]; let tN=0;
     for(let d=new Date(2026,10,28); d<=new Date(2027,0,6); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
-      tN++; const a=window.__fastRule(d).lv, e=t98(d); if(a!==e) tOut.push(iso(d)+': app '+a+', T98 '+e); }
+      tN++; const a=window.__fastRuleOwn(d).lv, e=t98(d); if(a!==e) tOut.push(iso(d)+': app '+a+', T98 '+e); }
     return { ocOut, ocSame, ocDiff, tOut, tN,
       ht:{ apr22:lv(2026,3,22), apr24:lv(2026,3,24), apr29:lv(2026,3,29), philip:lv(2026,10,27), sava:lv(2027,0,27),
            poly:[lv(2027,6,23),lv(2027,6,30),lv(2027,7,6),lv(2027,8,8),lv(2027,8,24)] },
@@ -1298,14 +1303,14 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
             apWk:window.__litKey(new Date(2027,5,29), null), apSun:window.__litKey(new Date(2026,5,14), null), prophet:window.__litKey(new Date(2026,6,16), {summary_title:'Holy Prophet Elias'}),
             venerable:window.__litKey(new Date(2026,9,8), {summary_title:'Repose of Ven. Sergius of Radonezh'}), martyr:window.__litKey(new Date(2026,9,20), {summary_title:'Great-martyr Artemius'}) } };
   }, [OC_LIVE, ROCOR_DIFF]);
-  check('ROCOR fasting: the orthocal.info dates where ROCOR agrees ('+rocor.ocSame+') give the same allowance', rocor.ocSame===56 && rocor.ocOut.length===0 || console.log(rocor.ocOut));
-  check('ROCOR fasting: the six orthocal.info dates where ROCOR differs give the ROCOR allowance (Kazan, Kursk Root, Conception, St Sava, Paschal season)', rocor.ocDiff===6);
-  check('ROCOR fasting: the Nativity Fast of 2026, day by day, follows the ROCOR parish table (T98) on '+(rocor.tN-rocor.tOut.length)+' of '+rocor.tN+' days — the one difference is the Kursk Root Icon (vigil)',
+  check('ROCOR fasting, the app’s own rules: the orthocal.info dates where ROCOR agrees ('+rocor.ocSame+') give the same allowance', rocor.ocSame===56 && rocor.ocOut.length===0 || console.log(rocor.ocOut));
+  check('ROCOR fasting, the app’s own rules: the six orthocal.info dates where ROCOR differs give the ROCOR allowance (Kazan, Kursk Root, Conception, St Sava, Paschal season)', rocor.ocDiff===6);
+  check('ROCOR fasting, the app’s own rules: the Nativity Fast of 2026, day by day, follows the ROCOR parish table (T98) on '+(rocor.tN-rocor.tOut.length)+' of '+rocor.tN+' days — the one difference is the Kursk Root Icon (vigil)',
     rocor.tN===40 && rocor.tOut.length===1 && rocor.tOut[0]==='2026-12-10: app fish, T98 oil' || console.log(rocor.tOut));
-  check('ROCOR fasting: Holy Trinity calendar — fish on Paschal-season Wednesdays and Fridays (22, 24, 29 Apr 2026)', rocor.ht.apr22==='fish' && rocor.ht.apr24==='fish' && rocor.ht.apr29==='fish');
-  check('ROCOR fasting: Holy Trinity calendar — wine and oil for a polyeleos saint on a Wednesday or Friday; fish on the Leavetaking of Theophany (St Sava)',
+  check('ROCOR fasting, the app’s own rules: Holy Trinity calendar — fish on Paschal-season Wednesdays and Fridays (22, 24, 29 Apr 2026)', rocor.ht.apr22==='fish' && rocor.ht.apr24==='fish' && rocor.ht.apr29==='fish');
+  check('ROCOR fasting, the app’s own rules: Holy Trinity calendar — wine and oil for a polyeleos saint on a Wednesday or Friday; fish on the Leavetaking of Theophany (St Sava)',
     rocor.ht.poly.every(x=>x==='oil') && rocor.ht.sava==='fish');
-  check('ROCOR fasting: Jordanville’s daily calendar, Friday 27 Nov 2026 (Apostle Philip): “Food with Oil”, tone eight', rocor.ht.philip==='oil' && rocor.tones[4]===8);
+  check('ROCOR fasting, the app’s own rules: Jordanville’s daily calendar, Friday 27 Nov 2026 (Apostle Philip): “Food with Oil”, tone eight', rocor.ht.philip==='oil' && rocor.tones[4]===8);
   check('ROCOR tones: the diocesan calendar (ANZ), Nov 2026 — 1 Nov tone 5, 7 Nov tone 5, 8 Nov tone 6, 15 Nov tone 7', rocor.tones.slice(0,4).join(',')==='5,5,6,7');
   check('memorial Saturdays: Demetrius Saturday 7 Nov 2026 (ANZ) and 6 Nov 2027; Saturdays of the Departed in Lent; Radonitsa',
     /Demetrius Saturday/.test(rocor.demetrius) && /Demetrius Saturday/.test(rocor.demetrius27) && /2nd Saturday of Great Lent — Saturday of the Departed/.test(rocor.lentSat) && /^Radonitsa/.test(rocor.radonitsa));
@@ -1768,11 +1773,12 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   // 16b. Fasting in plain English, from the one engine, for every day of 2026 and 2027
   await open38();
   const eng = await page.evaluate(()=>{
-    const out={ bad:[], labels:{}, perYear:{} }, FC=window.__FAST_CAT;
+    const out={ bad:[], labels:{}, perYear:{}, complete:[] }, FC=window.__FAST_CAT;
     for(let d=new Date(2026,0,1); d<=new Date(2027,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
       const r=window.__fastRule(d), fi=window.__fastInfo(d);
       if(fi.lv!==r.lv || !FC[fi.lv] || fi.code!==FC[fi.lv].code || !fi.label) out.bad.push(d.toDateString());
       out.labels[fi.label]=(out.labels[fi.label]||0)+1;
+      if(fi.label==='Complete fast — no food') out.complete.push(d.toDateString()+' '+fi.lv+' '+fi.code+(fi.cal ? '' : ' (not from the printed calendar)'));
       const y=d.getFullYear(); out.perYear[y]=out.perYear[y]||{}; out.perYear[y][fi.lv]=(out.perYear[y][fi.lv]||0)+1;
     }
     const L=(y,m,dd)=>{ const fi=window.__fastInfo(new Date(y,m,dd)); return fi.code+' | '+window.__fastLine(fi); };
@@ -1781,10 +1787,13 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     return out; });
   const LBL = ['Strict fast — no meat, dairy, eggs, fish, wine or oil','Wine permitted, without oil','Wine and oil permitted','Caviar, wine and oil permitted',
                'Fish, wine and oil permitted','Cheesefare — no meat; dairy, eggs and fish permitted','No fast','Fast-free'];
-  check('v38 fasting words: every day of 2026–2027 takes its level, code and words from the one ROCOR engine, in the eight plain-English forms only',
-    eng.bad.length===0 && Object.keys(eng.labels).every(l=>LBL.includes(l)) && LBL.every(l=>eng.labels[l]>0) || console.log(eng.bad.slice(0,5), eng.labels));
-  check('v38 fasting words keep the engine’s distinctions: caviar only on Lazarus Saturday and wine without oil only on Great Saturday, once a year; Cheesefare seven days',
-    [2026,2027].every(y=>eng.perYear[y].caviar===1 && eng.perYear[y].wine===1 && eng.perYear[y].meat===7));
+  // Since the St. Innocent Liturgical Calendar's fast is shown from 14 Jan 2027 (section 18), a ninth form appears on the
+  // four days that calendar gives a complete fast, and nowhere else; and 2027 has wine without oil twice, as it prints.
+  check('v38 fasting words: every day of 2026–2027 takes its level, code and words from the one engine, in the eight plain-English forms — and “Complete fast — no food” only on the four days the printed calendar gives one (Clean Monday, Tuesday and Thursday; Great Friday 2027)',
+    eng.bad.length===0 && Object.keys(eng.labels).every(l=>LBL.includes(l) || l==='Complete fast — no food') && LBL.every(l=>eng.labels[l]>0) &&
+    eng.complete.join('|')==='Mon Mar 15 2027 strict S|Tue Mar 16 2027 strict S|Thu Mar 18 2027 strict S|Fri Apr 30 2027 strict S' || console.log(eng.bad.slice(0,5), eng.labels, eng.complete));
+  check('v38 fasting words keep the distinctions: caviar only on Lazarus Saturday; wine without oil only on Great Saturday in 2026, and in 2027 also on Friday 16 April, as the printed calendar gives; Cheesefare seven days',
+    [2026,2027].every(y=>eng.perYear[y].caviar===1 && eng.perYear[y].meat===7) && eng.perYear[2026].wine===1 && eng.perYear[2027].wine===2 || console.log(eng.perYear));
   const S38 = eng.samples;
   check('v38 the reason for an allowance is given: St Nicholas, the Kazan Icon (vigil), Tuesday in the Nativity Fast, the weekend in Lent',
     S38.nicholas==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast, for St Nicholas the Wonderworker' &&
@@ -1981,9 +1990,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const mon = await page.evaluate(()=>({ tod:document.querySelectorAll('#calGrid .cd.tod').length, todN:(document.querySelector('#calGrid .cd.tod .n')||{}).textContent,
     fp:[...document.querySelectorAll('#fpList .fprow')].map(r=>r.querySelector('b').textContent+' | '+[...r.querySelectorAll('small')].map(s=>s.textContent).join(' | ')),
     fpShown:!document.getElementById('fastPeriods').classList.contains('hidden') }));
-  check('v39 month: today highlighted; the fasting periods ahead, one line each, with their first and last days (Nativity Fast now, then the Eve of Theophany, Great Lent, the Apostles’ Fast)',
+  check('v39 month: today highlighted; the fasting periods ahead, one line each, with their first and last days (Nativity Fast now, then the Eve of Theophany — wine and oil, as the printed calendar gives it — Great Lent, the Apostles’ Fast)',
     mon.tod===1 && mon.todN==='16' && mon.fpShown && mon.fp.length===4 && mon.fp[0]==='Nativity Fast | 28 Nov 2026 – 6 Jan 2027 · 40 days · now, day 19 of 40' &&
-    mon.fp[1]==='Eve of Theophany | Mon, 18 Jan 2027 · Strict fast · in 33 days' && mon.fp[2]==='Great Lent & Holy Week | 15 Mar – 1 May 2027 · 48 days · in 89 days' &&
+    mon.fp[1]==='Eve of Theophany | Mon, 18 Jan 2027 · Wine & oil · in 33 days' && mon.fp[2]==='Great Lent & Holy Week | 15 Mar – 1 May 2027 · 48 days · in 89 days' &&
     /^Apostles’ Fast \| 28 June – 11 July 2027 · 14 days · in \d+ days$/.test(mon.fp[3]) || console.log(mon));
   await ctx.close();
 
@@ -2076,31 +2085,33 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage(); await mockApi(page, MOCK);
   page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
-  const oq = await page.evaluate(()=>{ const out=[]; for(let d=new Date(2026,0,1); d<=new Date(2027,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+  // (2026–2028, so that the year whose fast is taken from the printed calendar, 14 Jan 2027 – 13 Jan 2028, lies inside it:
+  // nothing is marked in that year, because the calendar's own fast is shown; the marks resume after it)
+  const oq = await page.evaluate(()=>{ const out=[]; for(let d=new Date(2026,0,1); d<=new Date(2028,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
       const v=window.__fastInfo(d).verify; if(v) out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+v.q+' '+window.__fastRule(d).lv+' '+v.label); }
     return out; });
   const OQ = ['2026-01-06 eves strict Practice varies','2026-04-07 annunciation-holy-week strict To be confirmed','2026-06-23 apostles-poly oil To be confirmed','2026-06-29 apostles-poly strict To be confirmed',
-    '2026-07-02 apostles-poly oil To be confirmed','2026-07-09 apostles-poly oil To be confirmed','2026-12-10 kursk fish To be confirmed','2027-01-06 eves strict Practice varies','2027-01-18 eves strict Practice varies',
-    '2027-06-28 apostles-poly strict To be confirmed','2027-06-29 apostles-poly oil To be confirmed','2027-11-29 matthew-andrew oil To be confirmed','2027-12-10 kursk fish To be confirmed','2027-12-13 matthew-andrew oil To be confirmed'];
+    '2026-07-02 apostles-poly oil To be confirmed','2026-07-09 apostles-poly oil To be confirmed','2026-12-10 kursk fish To be confirmed','2027-01-06 eves strict Practice varies',
+    '2028-01-18 eves strict Practice varies','2028-06-29 apostles-poly oil To be confirmed','2028-11-29 matthew-andrew oil To be confirmed','2028-12-13 matthew-andrew oil To be confirmed'];
   const REG = JSON.parse(fs.readFileSync(path.join(DIR,'data','rocor','registry.json'),'utf8'));
   const regDays = REG.questions.filter(q=>q.key).flatMap(q=>q.days.map(d=>d+' '+q.key)).sort().join('|');
   check('v39 the ROCOR registry (data/rocor/registry.json) lists exactly the days the app marks, under the same questions',
     regDays===oq.map(x=>x.split(' ').slice(0,2).join(' ')).sort().join('|') || console.log(regDays));
   check('v39 the ROCOR and licensing reports in docs/ are up to date with their data files (tools/registry_docs.py --check)',
     (()=>{ try{ execSync('python3 tools/registry_docs.py --check',{cwd:DIR,stdio:'pipe'}); return true; }catch(e){ return false; } })());
-  check('v39 open questions: 14 days of 2026–2027 are marked “To be confirmed” or “Practice varies” (weekday Eves, St Matthew and St Andrew on a Monday, the Kursk Root Icon, polyeleos saints early in the week in the Apostles’ Fast, the Annunciation in Holy Week); their allowances are unchanged',
-    oq.join('|')===OQ.join('|') || console.log(oq));
+  check('v39 open questions: 12 days of 2026–2028 are marked “To be confirmed” or “Practice varies” (weekday Eves, St Matthew and St Andrew on a Monday or Wednesday, the Kursk Root Icon, polyeleos saints early in the week in the Apostles’ Fast, the Annunciation in Holy Week) — none of them between 14 Jan 2027 and 13 Jan 2028, where the printed calendar’s fast is shown; their allowances are unchanged',
+    oq.join('|')===OQ.join('|') && !oq.some(x=>x>='2027-01-14' && x<'2028-01-14') || console.log(oq));
   await ctx.close();
-  await open38(null, null, D38(2027,10,29));                // Monday 29 Nov 2027: St Matthew (16 Nov OS)
+  await open38(null, null, D38(2028,10,29));                // Wednesday 29 Nov 2028: St Matthew (16 Nov OS) — after the printed calendar's year
   const oq1 = await page.evaluate(()=>({ flag:document.getElementById('fastFlag').textContent, flagShown:!document.getElementById('fastFlag').classList.contains('hidden'),
     txt:document.getElementById('fastText').textContent, ver:document.getElementById('fastVerify').textContent }));
   await tab(page,'calendar'); await clk(page, '#calSeg button[data-pane="week"]');
-  const oq2 = await page.evaluate(()=>{ const r=document.querySelector('#wkRows .wrow'); return { wflag:(r.querySelector('.wflag')||{}).textContent||'', label:r.querySelector('.wmain').getAttribute('aria-label'), text:window.__schedText('week') }; });
-  await page.evaluate(()=>window.__selectDay(new Date(2027,10,29)));
+  const oq2 = await page.evaluate(()=>{ const r=document.querySelector('#wkRows .wrow.tod'); return { wflag:(r.querySelector('.wflag')||{}).textContent||'', label:r.querySelector('.wmain').getAttribute('aria-label'), text:window.__schedText('week') }; });
+  await page.evaluate(()=>window.__selectDay(new Date(2028,10,29)));
   const oq3 = await page.evaluate(()=>document.getElementById('dpFlag').textContent);
-  check('v39 Monday 29 Nov 2027 (St Matthew): “To be confirmed” beside the fast on Today, with the reason in its details; the week, the day panel and the shared text say so too; the allowance stays wine and oil',
+  check('v39 Wednesday 29 Nov 2028 (St Matthew): “To be confirmed” beside the fast on Today, with the reason in its details; the week, the day panel and the shared text say so too; the allowance stays wine and oil',
     oq1.flagShown && oq1.flag==='To be confirmed' && oq1.txt==='Wine and oil permitted' && /^To be confirmed: the Typikon’s instruction followed here gives wine and oil; the source calendar \(orthocal\.info\) gives fish\./.test(oq1.ver) &&
-    oq2.wflag==='To be confirmed' && /\(to be confirmed\)/.test(oq2.label) && /Mon, 29 Nov \(16 November OS\) — Wine and oil permitted[^\n]*\(to be confirmed\)/.test(oq2.text) && /^To be confirmed: /.test(oq3) || console.log(oq1, oq2, oq3));
+    oq2.wflag==='To be confirmed' && /^Wednesday,? 29 November — /.test(oq2.label) && /\(to be confirmed\)/.test(oq2.label) && /Wed, 29 Nov \(16 November OS\) — Wine and oil permitted[^\n]*\(to be confirmed\)/.test(oq2.text) && /^To be confirmed: /.test(oq3) || console.log(oq1, oq2, oq3));
   await ctx.close();
 
   // 17b. ROCOR saints the source data places wrongly or lacks (St John of Shanghai, St Tikhon, the New Martyrs)
@@ -2306,6 +2317,164 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     adq.text==='A condensed saying.' && adq.src==='Adapted from Test Work, 3' && adq.text2==='“An exact saying.”' && adq.src2==='Test Work, 4' || console.log(adq));
   await ctx.close();
   check('v39: no script errors in any of the version 39 sessions', pageErrors.filter(e=>/^v39:/.test(e)).length===0 || console.log(pageErrors.filter(e=>/^v39:/.test(e))));
+
+  // ================= 18. THE PRINTED CALENDAR'S FAST — St. Innocent Liturgical Calendar, 14 Jan 2027 – 13 Jan 2028 =================
+  // These tests show that the app displays the table in src/js/21-fast-calendar.js day for day, words it properly, credits
+  // the calendar and changes nothing outside its dates. They cannot show that the table matches the printed calendar: the
+  // calendar is not in this repository (its publisher asks that it not be copied). That check was made against the calendar
+  // itself and is recorded in data/rocor/registry.json (source stinnocent-2027) and docs/ROCOR-VERIFICATION.md.
+  const errs18 = pageErrors.length;
+  await open38(null, null, D38(2027,9,20));                  // Wednesday 20 Oct 2027: an ordinary Wednesday on which the calendar gives fish
+  const CAL_PROBE = ()=>{
+    const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const T=window.__CAL_FAST, LV={N:'free',F:'fish',O:'oil',K:'caviar',W:'wine',M:'meat',X:'strict',U:'strict',C:'strict'}, KIND={X:'xero',U:'nooil',C:'none'};
+    const out={ tables:T.length, id:T[0].id, from:T[0].from.join('-'), title:T[0].title, codes:T[0].codes, counts:{}, bad:[], changed:[], quiet:[], outside:[] };
+    for(const ch of T[0].codes) out.counts[ch]=(out.counts[ch]||0)+1;
+    for(let i=0;i<T[0].codes.length;i++){
+      const d=new Date(2027,0,14+i), ch=T[0].codes[i], r=window.__fastRule(d), own=window.__fastRuleOwn(d), fi=window.__fastInfo(d), c=window.__calFast(d);
+      if(!c || c.id!=='sip2027' || r.cal!=='sip2027' || r.lv!==LV[ch] || (r.kind||'')!==(KIND[ch]||'') || r.own!==own.lv || (r.lv==='free')!==(r.f===0) ||
+         fi.lv!==LV[ch] || fi.kind!==(KIND[ch]||'') || fi.cal!=='sip2027' || fi.calTitle!=='St. Innocent Liturgical Calendar' || fi.verify || window.__dayRule(d).lv!==LV[ch]) out.bad.push(iso(d));
+      if(own.lv!==r.lv){ out.changed.push(iso(d)+' '+own.lv+'>'+r.lv); if(!fi.notable) out.quiet.push(iso(d)); }
+    }
+    for(let d=new Date(2020,0,1); d<=new Date(2035,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
+      if(d>=new Date(2027,0,14) && d<=new Date(2028,0,13)) continue;
+      const r=window.__fastRule(d), own=window.__fastRuleOwn(d), fi=window.__fastInfo(d);
+      if(window.__calFast(d) || r.cal || r.kind || fi.cal || fi.kind || fi.kindText || r.lv!==own.lv || r.f!==own.f || r.name!==own.name || r.why!==own.why || r.season!==own.season) out.outside.push(iso(d));
+    }
+    out.edges=[[2027,0,13],[2027,0,14],[2028,0,13],[2028,0,14]].map(a=>!!window.__calFast(new Date(a[0],a[1],a[2]))).join(',');
+    const L=(y,m,dd)=>{ const fi=window.__fastInfo(new Date(y,m,dd)); return fi.code+' | '+window.__fastLine(fi); };
+    out.S={ cleanMon:L(2027,2,15), cleanWed:L(2027,2,17), cleanFri:L(2027,2,19), friNoOil:L(2027,0,29), gfri:L(2027,3,30), gsat:L(2027,4,1), fri5:L(2027,3,16), lazarus:L(2027,3,24),
+      eveTheoph:L(2027,0,18), eveNat:L(2028,0,6), eveBefore:L(2027,0,6), eveAfter:L(2028,0,18), paschalWed:L(2027,4,12), midPent:L(2027,4,26), ascension:L(2027,5,10),
+      oct20:L(2027,9,20), andrew:L(2027,11,13), matthew:L(2027,10,29), transfig:L(2027,7,19), jul30:L(2027,6,30), dec7:L(2027,11,7) };
+    out.noteIn=window.__fastCalNote([new Date(2027,9,18), new Date(2027,9,24)]); out.noteEdge=window.__fastCalNote([new Date(2027,0,11), new Date(2027,0,17)]);
+    out.noteOut=window.__fastCalNote([new Date(2026,11,14), new Date(2026,11,20)])+'|'+window.__fastCalNote([new Date(2027,0,4), new Date(2027,0,10)])+'|'+window.__fastCalNote([new Date(2028,0,14), new Date(2028,0,20)]);
+    out.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return out; };
+  const cal18 = await page.evaluate(CAL_PROBE);
+  const CAL_SHA = 'fd29073e071531cabb517ce138aad6ebca8ee102e67e265f1e8ee25292c7ff33';      // the table as it was when checked against the calendar (14 Dec 2026)
+  const cc18 = cal18.counts;
+  check('printed calendar: one table (St. Innocent Liturgical Calendar 2027) of 365 days from 14 Jan 2027 to 13 Jan 2028, one letter a day — 179 no fast, 73 wine and oil, 52 xerophagy, 32 fish, 15 food without oil, 7 Cheesefare, 4 complete fast, 2 wine without oil, 1 caviar — unchanged since it was checked against the calendar',
+    cal18.tables===1 && cal18.id==='sip2027' && cal18.from==='2027-0-14' && cal18.title==='St. Innocent Liturgical Calendar' && cal18.codes.length===365 && /^[NFOKWMXUC]+$/.test(cal18.codes) &&
+    cc18.N===179 && cc18.O===73 && cc18.X===52 && cc18.F===32 && cc18.U===15 && cc18.M===7 && cc18.C===4 && cc18.W===2 && cc18.K===1 && cal18.edges==='false,true,true,false' &&
+    require('crypto').createHash('sha256').update(cal18.codes).digest('hex')===CAL_SHA || console.log(cal18.id, cal18.from, cal18.codes.length, cc18, cal18.edges));
+  check('printed calendar: on every one of the 365 days the app shows the table’s fast and its kind of strict fast, in the engine, the words and the colour category, with no open-question mark',
+    cal18.bad.length===0 || console.log(cal18.bad.slice(0,10)));
+  check('printed calendar: outside those dates nothing is changed — every day of 2020–2035 before and after them gives exactly what the app’s own rules give',
+    cal18.outside.length===0 || console.log(cal18.outside.slice(0,10)));
+  const CHANGED18 = ['2027-01-18 strict>oil','2027-01-20 fish>oil','2027-01-27 fish>oil','2027-04-13 strict>oil','2027-04-14 strict>oil','2027-04-16 strict>wine','2027-04-19 strict>oil',
+    '2027-05-12 fish>oil','2027-05-14 fish>oil','2027-05-19 fish>oil','2027-05-28 fish>oil','2027-06-02 fish>oil','2027-06-04 fish>oil','2027-06-11 fish>oil','2027-06-16 fish>oil','2027-06-18 fish>oil',
+    '2027-07-06 oil>fish','2027-07-21 strict>oil','2027-07-30 oil>strict','2027-08-06 oil>fish','2027-08-26 strict>oil','2027-09-17 strict>oil','2027-09-22 strict>oil','2027-10-08 fish>oil',
+    '2027-10-13 strict>oil','2027-10-20 strict>fish','2027-10-22 strict>oil','2027-11-05 strict>oil','2027-11-10 strict>fish','2027-11-19 strict>oil','2027-12-06 strict>fish','2027-12-07 fish>oil',
+    '2027-12-13 oil>fish','2028-01-06 strict>oil'];
+  check('printed calendar: it differs from the app’s own rules on exactly the 34 days recorded in the ROCOR registry (rule F12) — never a fast against no fast — and agrees on the other 331',
+    cal18.changed.join('|')===CHANGED18.join('|') && !cal18.changed.some(x=>/free/.test(x)) && /331 of the 365 days/.test(REG.rules.find(r=>r.id==='F12').note) || console.log(cal18.changed));
+  check('printed calendar: an allowance the app’s rules have no reason for is still pointed out in a week’s exceptions, unless it is the plain pattern of that weekday (the nine Paschal-season days, 30 Jul and 7 Dec 2027)',
+    cal18.quiet.join(' ')==='2027-05-12 2027-05-14 2027-05-19 2027-05-28 2027-06-02 2027-06-04 2027-06-11 2027-06-16 2027-06-18 2027-07-30 2027-12-07' || console.log(cal18.quiet));
+  const S18 = cal18.S, STRICT18 = 'S | Strict fast — no meat, dairy, eggs, fish, wine or oil — ';
+  check('printed calendar in words: a complete fast (Clean Monday, Great Friday), xerophagy and food without oil are told apart; wine without oil on Great Saturday and on the Friday of the fifth week; caviar on Lazarus Saturday',
+    S18.cleanMon==='S | Complete fast — no food — Great Lent' && S18.gfri==='S | Complete fast — no food — Holy Week' &&
+    S18.cleanWed===STRICT18+'Great Lent, xerophagy (dry eating)' && S18.cleanFri===STRICT18+'Great Lent, food without oil' && S18.friNoOil===STRICT18+'Friday fast, food without oil' && S18.jul30===STRICT18+'Friday fast, food without oil' &&
+    S18.gsat==='W | Wine permitted, without oil (no meat, dairy, eggs, fish or oil) — Holy Week, Great Saturday' && S18.fri5==='W | Wine permitted, without oil (no meat, dairy, eggs, fish or oil) — Great Lent' &&
+    S18.lazarus==='C | Caviar, wine and oil permitted (no meat, dairy, eggs or fish) — Lazarus Saturday' || console.log(S18));
+  check('printed calendar in words: where it gives an allowance the app’s rules do not, no reason is invented (20 Oct, St Andrew 13 Dec 2027); where both agree the reason stays (St Matthew, the Transfiguration); the season’s own pattern keeps its words (Paschal season, a Tuesday of the Nativity Fast); Ascension Thursday is no fast',
+    S18.oct20==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast' && S18.andrew==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Nativity Fast' &&
+    S18.matthew==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, for the Apostle Matthew' && S18.transfig==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Dormition Fast, for the Transfiguration' &&
+    S18.paschalWed==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Wednesday fast, eased in the Paschal season' && S18.midPent==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast, eased in the Paschal season' &&
+    S18.dec7==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, eased on Tuesdays and Thursdays' && S18.ascension===' | No fast' || console.log(S18));
+  check('printed calendar: its two weekday Eves (Theophany, Mon 18 Jan 2027; the Nativity, Thu 6 Jan 2028) are wine and oil and unmarked; the Eves just outside its year (6 Jan 2027, 18 Jan 2028) keep the app’s strict fast and “practice varies”',
+    S18.eveTheoph==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Eve of Theophany' && S18.eveNat==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Eve of the Nativity of Christ' &&
+    S18.eveBefore===STRICT18+'Eve of the Nativity of Christ (practice varies)' && S18.eveAfter===STRICT18+'Eve of Theophany (practice varies)' || console.log(S18));
+  const NOTE18 = 'From 14 January 2027 to 13 January 2028 the fast is as given in the St. Innocent Liturgical Calendar (St. Innocent Press).';
+  check('printed calendar: a shared or printed schedule that includes any of its days carries the credit, once; a schedule wholly outside its dates does not',
+    cal18.noteIn===NOTE18 && cal18.noteEdge===NOTE18 && cal18.noteOut==='||' || console.log(cal18.noteIn, cal18.noteEdge, cal18.noteOut));
+  // Today on a day taken from the calendar: the fast, the credit in its note, no mark, and no comparison with the OCA's data
+  const td18 = await page.evaluate(()=>({ txt:document.getElementById('fastText').textContent, exc:document.getElementById('fastExc').textContent, note:document.getElementById('fastNote').textContent,
+    flag:!document.getElementById('fastFlag').classList.contains('hidden'), src:!document.getElementById('fastSrc').classList.contains('hidden'),
+    lv:document.getElementById('fastWrap').getAttribute('data-lv'), code:document.getElementById('fastDot').textContent }));
+  await clk(page, '#shareBtn'); await clk(page, '#shareTextBtn'); await page.waitForTimeout(200);
+  const sh18 = await page.evaluate(()=>(window.__shared||{}).text||'');
+  // the day as an image: how much is drawn in the strip under its footer, where the credit goes (0 = nothing)
+  const TILE_INK = ()=>{ const c=window.__buildTile('day'), x=c.getContext('2d'), d=x.getImageData(240,1010,600,24).data, b=x.getImageData(100,1022,1,1).data;
+    let n=0; for(let i=0;i<d.length;i+=4) if(Math.abs(d[i]-b[0])+Math.abs(d[i+1]-b[1])+Math.abs(d[i+2]-b[2])>90) n++; return n; };
+  const tile18 = await page.evaluate(TILE_INK);
+  check('printed calendar on Today (Wed 20 Oct 2027): “Fish, wine and oil permitted”, code F; its note names the St. Innocent Liturgical Calendar; no mark; and the OCA’s different allowance is not set beside it',
+    td18.txt==='Fish, wine and oil permitted' && td18.exc==='No meat, dairy or eggs · Wednesday fast' && td18.lv==='fish' && td18.code==='F' && !td18.flag && !td18.src &&
+    td18.note==='The Church’s general rule, as given in the St. Innocent Liturgical Calendar (ROCOR). For your own rule, follow your spiritual father.' || console.log(td18));
+  check('printed calendar: the day shared as text says whose fast it is',
+    sh18.indexOf('Fasting (the Church’s general rule, as given in the St. Innocent Liturgical Calendar, ROCOR): Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast\n')>-1 || console.log(sh18));
+  // the week: its exceptions, its shared text and its printed page
+  await tab(page,'calendar'); await clk(page, '#calSeg button[data-pane="week"]');
+  const wk18 = await page.evaluate(()=>({ ex:[...document.querySelectorAll('#wkSum .wkex li')].map(l=>l.textContent), none:/No feasts or exceptions/.test(document.getElementById('wkSum').textContent),
+    wed:[...document.querySelectorAll('#wkRows .wrow.tod .wx > *')].map(e=>e.textContent).join(' / '), text:window.__schedText('week') }));
+  await page.evaluate(()=>{ window.print=()=>{ window.__printed=(window.__printed||0)+1; }; });
+  await clk(page, '#weekShare'); await clk(page, '#csPrint'); await page.waitForTimeout(600);
+  const pr18 = await page.evaluate(()=>({ notes:[...document.querySelectorAll('#printArea .pnote')].map(n=>n.textContent), row:[...document.querySelectorAll('#printArea tbody tr')].map(r=>r.textContent)[2] }));
+  check('printed calendar in the week (18–24 Oct 2027): Wednesday’s fish and Friday’s wine and oil are listed under “Feasts and exceptions”; the row, the shared text and the printed page agree, and both copies carry the credit',
+    wk18.ex.join('|')==='Wed, 20 Oct: Fish, wine & oil|Fri, 22 Oct: Wine & oil' && !wk18.none && wk18.wed==='Fish, wine & oil / 7 October OS · Wednesday fast' &&
+    /Wed, 20 Oct \(7 October OS\) — Fish, wine and oil permitted \(no meat, dairy or eggs\) — Wednesday fast\n/.test(wk18.text) && wk18.text.indexOf('\n'+NOTE18+'\n')>-1 &&
+    pr18.notes.length===2 && pr18.notes[1]===NOTE18 && /F Fish, wine and oil permitted \(no meat, dairy or eggs\)Wednesday fast/.test(pr18.row) || console.log(wk18, pr18));
+  // the first week of Lent: the kinds of strict fast in the week's rows and in the day panel
+  await page.evaluate(()=>window.__selectDay(new Date(2027,2,17)));
+  const lent18 = await page.evaluate(()=>({ rows:[...document.querySelectorAll('#wkRows .wrow')].map(r=>r.querySelector('.wl').textContent+((r.querySelector('.wkind')||{}).textContent ? ' — '+r.querySelector('.wkind').textContent : '')),
+    pill:document.getElementById('dpPill').textContent, why:document.getElementById('dpWhy').textContent, flag:!document.getElementById('dpFlag').classList.contains('hidden'), code:document.getElementById('dpCode').textContent }));
+  check('printed calendar, the first week of Lent 2027 in the week view: complete fast on Monday, Tuesday and Thursday; xerophagy on Wednesday; food without oil on Friday; wine and oil at the weekend — and the day panel says the same of Wednesday',
+    lent18.rows.join('|')==='Complete fast|Complete fast|Strict fast — Xerophagy (dry eating)|Complete fast|Strict fast — Food without oil|Wine & oil|Wine & oil' &&
+    lent18.pill==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && lent18.why==='Great Lent, xerophagy (dry eating)' && lent18.code==='S' && !lent18.flag || console.log(lent18));
+  // the week in which the calendar's year begins (11–17 Jan 2027), and the week before it
+  await page.evaluate(()=>window.__selectDay(new Date(2027,0,13)));
+  const edge18 = await page.evaluate(()=>window.__schedText('week'));
+  await page.evaluate(()=>window.__selectDay(new Date(2027,0,6)));
+  const before18 = await page.evaluate(()=>window.__schedText('week'));
+  check('printed calendar: the week in which its year begins (11–17 Jan 2027) carries the credit; the week before (4–10 Jan 2027) does not, and its Eve of the Nativity is the app’s own strict fast, marked “practice varies”',
+    edge18.indexOf(NOTE18)>-1 && before18.indexOf('St. Innocent')<0 &&
+    /Wed, 6 Jan \(24 December OS\) — Strict fast — no meat, dairy, eggs, fish, wine or oil — Eve of the Nativity of Christ \(practice varies\)/.test(before18) || console.log(edge18, before18));
+  await ctx.close();
+  // the same table, day for day, wherever the phone is: Sydney (daylight saving ends 4 Apr and begins 3 Oct 2027) and New York
+  const tz18 = [];
+  for(const zone of ['Australia/Sydney','America/New_York']){
+    await open38({ timezoneId:zone }, null, D38(2027,9,20));
+    const z = await page.evaluate(CAL_PROBE);
+    tz18.push(z.tz+': '+(z.bad.length===0 && z.outside.length===0 && z.changed.join('|')===CHANGED18.join('|') && JSON.stringify(z.S)===JSON.stringify(S18) ? 'same' : 'DIFFERENT '+z.bad.slice(0,3)+' '+z.outside.slice(0,3)));
+    await ctx.close();
+  }
+  check('printed calendar: the same 365 days, the same 34 differences and the same words with the phone set to Sydney time (through both daylight-saving changes of 2027) and to New York time',
+    tz18.join(' · ')==='Australia/Sydney: same · America/New_York: same' || console.log(tz18));
+  // the narrowest screen: the week's extra line does not push anything sideways
+  await open38({ viewport:{width:344,height:882} }, null, D38(2027,2,17));
+  await tab(page,'calendar'); await clk(page, '#calSeg button[data-pane="week"]');
+  const nar18 = await page.evaluate(()=>({ over:document.documentElement.scrollWidth-innerWidth, kinds:document.querySelectorAll('#wkRows .wkind').length,
+    clipped:[...document.querySelectorAll('#wkRows .wrow .wx, #wkRows .wrow .wx small')].filter(e=>e.scrollWidth>e.clientWidth+1).length }));
+  check('printed calendar on the Galaxy Fold cover screen (344 px): the first week of Lent in the week view, with its kinds of strict fast, has no sideways scrolling and no clipped text',
+    nar18.over<=0 && nar18.kinds===2 && nar18.clipped===0 || console.log(nar18));
+  await ctx.close();
+  // a day the calendar does not cover (Wed 16 Dec 2026): the app's own rule, its Typikon note, and the comparison with the OCA's data as before
+  await open38();
+  const un18 = await page.evaluate(()=>({ txt:document.getElementById('fastText').textContent, note:document.getElementById('fastNote').textContent,
+    src:document.getElementById('fastSrc').classList.contains('hidden') ? '' : document.getElementById('fastSrc').textContent, cal:window.__fastInfo(new Date()).cal }));
+  const tileUn18 = await page.evaluate(TILE_INK);
+  check('printed calendar: the day shared as an image carries a line of credit under its footer; the image of a day outside the calendar’s dates has nothing there',
+    tile18>150 && tileUn18===0 || console.log(tile18, tileUn18));
+  check('outside the printed calendar’s dates (Wed 16 Dec 2026) Today is as before: the app’s own rule, the Typikon note, and the OCA’s different allowance shown beneath, labelled as the OCA’s',
+    un18.txt==='Strict fast — no meat, dairy, eggs, fish, wine or oil' && un18.cal==='' && un18.note==='The Church’s general rule (Typikon, as kept in ROCOR). For your own rule, follow your spiritual father.' &&
+    /^The calendar data this app reads \(orthocal\.info, which follows the OCA’s calendar\) gives: .+\. The app shows the ROCOR rule\.$/.test(un18.src) || console.log(un18));
+  // what the app says about it: Settings → Sources and the calendar's own note
+  await tab(page,'settings'); await page.waitForTimeout(500); await clk(page, '#about summary'); await page.waitForTimeout(400);
+  const src18 = await page.evaluate(()=>{ const d=[...document.querySelectorAll('#sourcesList .srcitem')].find(x=>x.querySelector('.stitle').textContent==='St. Innocent Liturgical Calendar');
+    return { tag:d ? d.querySelector('.stag').textContent : '', text:d ? d.textContent : '', limits:document.getElementById('limitsList').textContent, about:document.getElementById('about').textContent,
+      calNote:document.querySelector('#view-calendar p.note').textContent }; });
+  check('printed calendar in Settings → Sources: the St. Innocent Liturgical Calendar is listed as in use for the fast from 14 January 2027 to 13 January 2028, with the blessing it is used under and the credit; the limitations and the Calendar’s note say which days are taken from it',
+    src18.tag==='In use — the day’s fast, 14 January 2027 to 13 January 2028' && /Attribution: St\. Innocent Liturgical Calendar, St\. Innocent Press/.test(src18.text) && /blessing/.test(src18.text) &&
+    /pages and service instructions are not reproduced/.test(src18.text) && /On the days covered by the St\. Innocent Liturgical Calendar/.test(src18.limits) && /as given in the St\. Innocent Liturgical Calendar/.test(src18.about) &&
+    /On the days covered by the St\. Innocent Liturgical Calendar/.test(src18.calNote) || console.log(src18.tag, src18.calNote));
+  await ctx.close();
+  // the calendar itself stays out of the repository and out of the app
+  const strayPdf = (function walk(dir){ let out=[]; for(const f of fs.readdirSync(dir,{withFileTypes:true})){ if(f.name==='node_modules' || f.name==='.git') continue;
+      const q=path.join(dir,f.name); if(f.isDirectory()) out=out.concat(walk(q)); else if(/\.pdf$/i.test(f.name)) out.push(path.relative(DIR,q)); } return out; })(DIR);
+  const built18 = fs.readFileSync(path.join(DIR,'index.html'),'utf8');
+  const OWN_PDF = ['DailyReadings-handout.pdf','Parish-Supplement-Review.pdf'];          // the project's own two documents
+  check('the calendar’s file is not in this repository, and nothing of its text is in the app: only one letter a day (no PDF but the project’s own two documents; none of the calendar’s printed phrases in the built page)',
+    strayPdf.filter(f=>!OWN_PDF.includes(f)).length===0 && !/We consume wine but not oil|No meat products|Fast: Xerophagy|Fast: Food without oil/.test(built18) || console.log(strayPdf));
+  check('printed calendar: no script errors in any of these sessions', pageErrors.slice(errs18).length===0 || console.log(pageErrors.slice(errs18)));
 
   await browser.close();
   await new Promise(r=>server.close(r));

@@ -18,8 +18,8 @@ the build number changes. The live site stays on version 34.
 - **The kind of strict fast** is said on those days, as the calendar gives it: “Complete fast — no food” (Clean
   Monday, Tuesday and Thursday; Great Friday), “xerophagy (dry eating)” or “food without oil”. Outside the calendar's
   year “strict fast” still does not say which.
-- **Credit to the calendar:** in the day's fasting note on Today, in the day shared as text, on shared and printed
-  weeks and months, in Settings → Sources, and in the notes under the Calendar and in About.
+- **Credit to the calendar:** in the day's fasting note on Today, in the day shared as text or as an image, on shared
+  and printed weeks and months, in Settings → Sources, and in the notes under the Calendar and in About.
 - **“To be confirmed” and “Practice varies”** are not shown on the calendar's days: its fast settles them for that
   year. Twelve days of 2026–2028 outside its year keep their marks.
 - **The OCA's allowance** (from orthocal.info) is no longer set beside the fast on the calendar's days.

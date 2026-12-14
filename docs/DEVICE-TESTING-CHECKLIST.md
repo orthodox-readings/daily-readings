@@ -13,7 +13,10 @@ Open the review copy (`…/daily-readings/preview/`) so the live app's data is n
 - [ ] Today shows the right civil date and the Old Style date for where you are (try just after midnight).
 - [ ] Both the Epistle and the Gospel headings are visible without scrolling (Fold cover screen included).
 - [ ] The fast line is easy to read; (i) opens its details; a “To be confirmed” / “Practice varies” label appears on
-      a marked day (try 6 Jan 2027 or 29 Nov 2027 with the date arrows or the calendar).
+      a marked day (try 6 Jan 2027 or 18 Jan 2028 with the date arrows or the calendar).
+- [ ] A day taken from the printed calendar (try 17 March 2027): the details say “xerophagy (dry eating)” and name the
+      St. Innocent Liturgical Calendar, and there is no label. Clean Monday (15 March 2027) reads “Complete fast — no
+      food”. In Calendar → Week the same days show “Xerophagy (dry eating)” and “Complete fast”.
 - [ ] Text size: Settings → Appearance → A+ makes Scripture larger; nothing overlaps.
 - [ ] Dark mode (phone setting, or the moon button) is comfortable; nothing is unreadable.
 

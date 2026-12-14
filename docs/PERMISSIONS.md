@@ -110,7 +110,7 @@ of the data from the St. Innocent liturgical calendars just as that description 
 - **Applied so far.** The fast, from 14 January 2027 to 13 January 2028 (`READINESS.md`, item 5;
   `ROCOR-VERIFICATION.md`, rule F12). The app holds one letter a day for the level of the fast and words it itself;
   nothing of the calendar's text is in the app or in this repository. The credit appears in the day's fasting note,
-  in the day shared as text, on shared and printed schedules, and in Settings → Sources.
+  in the day shared as text or as an image, on shared and printed schedules, and in Settings → Sources.
 - **Still to do.** Compare the calendar's Scripture references and saints with the app's. Tell the press when the app
   is available. Buy the 2028 edition in time for dates after 13 January 2028.
 

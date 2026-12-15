@@ -1805,7 +1805,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     }
     const L=(y,m,dd)=>{ const fi=window.__fastInfo(new Date(y,m,dd)); return fi.code+' | '+window.__fastLine(fi); };
     out.samples={ nicholas:L(2026,11,19), tue:L(2026,11,15), kazan:L(2026,10,4), gsat:L(2026,3,11), lazarus:L(2026,3,4), cheese:L(2026,1,18), bright:L(2026,3,15),
-      paschal:L(2026,4,13), plain:L(2026,6,28), beheading:L(2026,8,11), eve:L(2027,0,6), late:L(2027,0,2), lentSun:L(2026,2,22) };
+      paschal:L(2026,4,13), plain:L(2026,6,28), beheading:L(2026,8,11), eve:L(2026,0,6), late:L(2027,0,2), lentSun:L(2026,2,22) };
     return out; });
   const LBL = ['Strict fast — no meat, dairy, eggs, fish, wine or oil','Wine permitted, without oil','Wine and oil permitted','Caviar, wine and oil permitted',
                'Fish, wine and oil permitted','Cheesefare — no meat; dairy, eggs and fish permitted','No fast','Fast-free'];
@@ -2113,7 +2113,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       const v=window.__fastInfo(d).verify; if(v) out.push(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+v.q+' '+window.__fastRule(d).lv+' '+v.label); }
     return out; });
   const OQ = ['2026-01-06 eves strict Practice varies','2026-04-07 annunciation-holy-week strict To be confirmed','2026-06-23 apostles-poly oil To be confirmed','2026-06-29 apostles-poly strict To be confirmed',
-    '2026-07-02 apostles-poly oil To be confirmed','2026-07-09 apostles-poly oil To be confirmed','2026-12-10 kursk fish To be confirmed','2027-01-06 eves strict Practice varies',
+    '2026-07-02 apostles-poly oil To be confirmed','2026-07-09 apostles-poly oil To be confirmed','2026-12-10 kursk fish To be confirmed',
     '2028-01-18 eves strict Practice varies','2028-06-29 apostles-poly oil To be confirmed','2028-11-29 matthew-andrew oil To be confirmed','2028-12-13 matthew-andrew oil To be confirmed'];
   const REG = JSON.parse(fs.readFileSync(path.join(DIR,'data','rocor','registry.json'),'utf8'));
   const regDays = REG.questions.filter(q=>q.key).flatMap(q=>q.days.map(d=>d+' '+q.key)).sort().join('|');
@@ -2121,8 +2121,8 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     regDays===oq.map(x=>x.split(' ').slice(0,2).join(' ')).sort().join('|') || console.log(regDays));
   check('v39 the ROCOR and licensing reports in docs/ are up to date with their data files (tools/registry_docs.py --check)',
     (()=>{ try{ execSync('python3 tools/registry_docs.py --check',{cwd:DIR,stdio:'pipe'}); return true; }catch(e){ return false; } })());
-  check('v39 open questions: 12 days of 2026–2028 are marked “To be confirmed” or “Practice varies” (weekday Eves, St Matthew and St Andrew on a Monday or Wednesday, the Kursk Root Icon, polyeleos saints early in the week in the Apostles’ Fast, the Annunciation in Holy Week) — none of them between 14 Jan 2027 and 13 Jan 2028, where the printed calendar’s fast is shown; their allowances are unchanged',
-    oq.join('|')===OQ.join('|') && !oq.some(x=>x>='2027-01-14' && x<'2028-01-14') || console.log(oq));
+  check('v39 open questions: 11 days of 2026–2028 are marked “To be confirmed” or “Practice varies” (weekday Eves, St Matthew and St Andrew on a Monday or Wednesday, the Kursk Root Icon, polyeleos saints early in the week in the Apostles’ Fast, the Annunciation in Holy Week) — none of them on a day whose fast is taken from a printed calendar (6 Jan 2027; 14 Jan 2027 – 13 Jan 2028); their allowances are unchanged',
+    oq.join('|')===OQ.join('|') && !oq.some(x=>x>='2027-01-14' && x<'2028-01-14') && !oq.some(x=>/^2027-01-06/.test(x)) || console.log(oq));
   await ctx.close();
   await open38(null, null, D38(2028,10,29));                // Wednesday 29 Nov 2028: St Matthew (16 Nov OS) — after the printed calendar's year
   const oq1 = await page.evaluate(()=>({ flag:document.getElementById('fastFlag').textContent, flagShown:!document.getElementById('fastFlag').classList.contains('hidden'),
@@ -2208,7 +2208,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const lay39 = [];
   for(const [w,h,label,scheme] of [[360,780,'smaller Android phone','light'],[390,844,'standard phone','dark'],[344,882,'Galaxy Fold cover screen','light'],
                                    [690,829,'Galaxy Fold inner screen','dark'],[768,1024,'tablet','light'],[1280,800,'desktop','dark']]){
-    await open38({ viewport:{width:w,height:h}, colorScheme:scheme }, null, D38(2027,0,6));      // the Eve of the Nativity 2027: the longest fast line, with its flag
+    await open38({ viewport:{width:w,height:h}, colorScheme:scheme }, null, D38(2026,0,6));      // the Eve of the Nativity 2026: the longest fast line, with its flag (the Eve of 2027 is taken from the printed calendar and has none)
     const m = await page.evaluate(()=>{
       const hs=[...document.querySelectorAll('#readings .reading .head')], tb=document.getElementById('tabs').getBoundingClientRect();
       const rail = tb.top < innerHeight/2, limit = rail ? innerHeight : tb.top;
@@ -2359,17 +2359,21 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       if(own.lv!==r.lv){ out.changed.push(iso(d)+' '+own.lv+'>'+r.lv); if(!fi.notable) out.quiet.push(iso(d)); }
     }
     for(let d=new Date(2020,0,1); d<=new Date(2035,11,31); d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)){
-      if(d>=new Date(2027,0,14) && d<=new Date(2028,0,13)) continue;
+      if((d>=new Date(2027,0,14) && d<=new Date(2028,0,13)) || iso(d)==='2027-01-06') continue;          // the calendar's year, and the one day from the wall calendar
       const r=window.__fastRule(d), own=window.__fastRuleOwn(d), fi=window.__fastInfo(d);
       if(window.__calFast(d) || r.cal || r.kind || fi.cal || fi.kind || fi.kindText || r.lv!==own.lv || r.f!==own.f || r.name!==own.name || r.why!==own.why || r.season!==own.season) out.outside.push(iso(d));
     }
     out.edges=[[2027,0,13],[2027,0,14],[2028,0,13],[2028,0,14]].map(a=>!!window.__calFast(new Date(a[0],a[1],a[2]))).join(',');
+    { const d=new Date(2027,0,6), c=window.__calFast(d)||{}, r=window.__fastRule(d), fi=window.__fastInfo(d);            // the one day from the wall calendar
+      out.wall=[Object.keys(window.__CAL_FAST_DAYS).join(','), c.id, c.title, c.lv, r.lv, window.__fastRuleOwn(d).lv, fi.verify ? 'marked' : 'unmarked', [5,7].map(n=>!!window.__calFast(new Date(2027,0,n))).join(',')].join(' | '); }
+    const week=(y,m,dd)=>{ const a=[]; for(let i=0;i<7;i++) a.push(new Date(y,m,dd+i)); return a; };
     const L=(y,m,dd)=>{ const fi=window.__fastInfo(new Date(y,m,dd)); return fi.code+' | '+window.__fastLine(fi); };
     out.S={ cleanMon:L(2027,2,15), cleanWed:L(2027,2,17), cleanFri:L(2027,2,19), friNoOil:L(2027,0,29), gfri:L(2027,3,30), gsat:L(2027,4,1), fri5:L(2027,3,16), lazarus:L(2027,3,24),
-      eveTheoph:L(2027,0,18), eveNat:L(2028,0,6), eveBefore:L(2027,0,6), eveAfter:L(2028,0,18), paschalWed:L(2027,4,12), midPent:L(2027,4,26), ascension:L(2027,5,10),
+      eveTheoph:L(2027,0,18), eveNat:L(2028,0,6), eveWall:L(2027,0,6), eveAfter:L(2028,0,18), eve2026:L(2026,0,6), paschalWed:L(2027,4,12), midPent:L(2027,4,26), ascension:L(2027,5,10),
       oct20:L(2027,9,20), andrew:L(2027,11,13), matthew:L(2027,10,29), transfig:L(2027,7,19), jul30:L(2027,6,30), dec7:L(2027,11,7) };
     out.noteIn=window.__fastCalNote([new Date(2027,9,18), new Date(2027,9,24)]); out.noteEdge=window.__fastCalNote([new Date(2027,0,11), new Date(2027,0,17)]);
-    out.noteOut=window.__fastCalNote([new Date(2026,11,14), new Date(2026,11,20)])+'|'+window.__fastCalNote([new Date(2027,0,4), new Date(2027,0,10)])+'|'+window.__fastCalNote([new Date(2028,0,14), new Date(2028,0,20)]);
+    out.noteOut=window.__fastCalNote(week(2026,11,14))+'|'+window.__fastCalNote(week(2028,0,14));
+    out.noteWall=window.__fastCalNote(week(2027,0,4)); out.noteBoth=window.__fastCalNote([new Date(2027,0,6)].concat(week(2027,0,11)));
     out.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
     return out; };
   const cal18 = await page.evaluate(CAL_PROBE);
@@ -2403,12 +2407,16 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     S18.matthew==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, for the Apostle Matthew' && S18.transfig==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Dormition Fast, for the Transfiguration' &&
     S18.paschalWed==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Wednesday fast, eased in the Paschal season' && S18.midPent==='F | Fish, wine and oil permitted (no meat, dairy or eggs) — Wednesday fast, eased in the Paschal season' &&
     S18.dec7==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Nativity Fast, eased on Tuesdays and Thursdays' && S18.ascension===' | No fast' || console.log(S18));
-  check('printed calendar: its two weekday Eves (Theophany, Mon 18 Jan 2027; the Nativity, Thu 6 Jan 2028) are wine and oil and unmarked; the Eves just outside its year (6 Jan 2027, 18 Jan 2028) keep the app’s strict fast and “practice varies”',
+  check('printed calendar: its two weekday Eves (Theophany, Mon 18 Jan 2027; the Nativity, Thu 6 Jan 2028) are wine and oil and unmarked; the Eves outside any printed calendar (6 Jan 2026, 18 Jan 2028) keep the app’s strict fast and “practice varies”',
     S18.eveTheoph==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Eve of Theophany' && S18.eveNat==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Eve of the Nativity of Christ' &&
-    S18.eveBefore===STRICT18+'Eve of the Nativity of Christ (practice varies)' && S18.eveAfter===STRICT18+'Eve of Theophany (practice varies)' || console.log(S18));
+    S18.eve2026===STRICT18+'Eve of the Nativity of Christ (practice varies)' && S18.eveAfter===STRICT18+'Eve of Theophany (practice varies)' || console.log(S18));
+  check('the Eve of the Nativity on Wed 6 Jan 2027, which the 2027 Liturgical Calendar does not reach, is taken from the same press’s wall calendar: wine and oil, unmarked, and that one day only (5 and 7 Jan are the app’s own)',
+    cal18.wall==='2027-01-06 | sipwall2027 | St. Innocent Press wall calendar | oil | oil | strict | unmarked | false,false' &&
+    S18.eveWall==='WO | Wine and oil permitted (no meat, dairy, eggs or fish) — Eve of the Nativity of Christ' || console.log(cal18.wall, S18.eveWall));
   const NOTE18 = 'From 14 January 2027 to 13 January 2028 the fast is as given in the St. Innocent Liturgical Calendar (St. Innocent Press).';
-  check('printed calendar: a shared or printed schedule that includes any of its days carries the credit, once; a schedule wholly outside its dates does not',
-    cal18.noteIn===NOTE18 && cal18.noteEdge===NOTE18 && cal18.noteOut==='||' || console.log(cal18.noteIn, cal18.noteEdge, cal18.noteOut));
+  const NOTE18W = 'The fast on 6 January 2027 is as given in the St. Innocent Press wall calendar.';
+  check('printed calendar: a shared or printed schedule that includes any of its days carries the credit, once; the week of 6 Jan 2027 credits the wall calendar for that day; a schedule wholly outside these dates carries neither',
+    cal18.noteIn===NOTE18 && cal18.noteEdge===NOTE18 && cal18.noteOut==='|' && cal18.noteWall===NOTE18W && cal18.noteBoth===NOTE18W+' '+NOTE18 || console.log(cal18.noteIn, cal18.noteEdge, cal18.noteOut, cal18.noteWall, cal18.noteBoth));
   // Today on a day taken from the calendar: the fast, the credit in its note, no mark, and no comparison with the OCA's data
   const td18 = await page.evaluate(()=>({ txt:document.getElementById('fastText').textContent, exc:document.getElementById('fastExc').textContent, note:document.getElementById('fastNote').textContent,
     flag:!document.getElementById('fastFlag').classList.contains('hidden'), src:!document.getElementById('fastSrc').classList.contains('hidden'),
@@ -2447,9 +2455,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const edge18 = await page.evaluate(()=>window.__schedText('week'));
   await page.evaluate(()=>window.__selectDay(new Date(2027,0,6)));
   const before18 = await page.evaluate(()=>window.__schedText('week'));
-  check('printed calendar: the week in which its year begins (11–17 Jan 2027) carries the credit; the week before (4–10 Jan 2027) does not, and its Eve of the Nativity is the app’s own strict fast, marked “practice varies”',
-    edge18.indexOf(NOTE18)>-1 && before18.indexOf('St. Innocent')<0 &&
-    /Wed, 6 Jan \(24 December OS\) — Strict fast — no meat, dairy, eggs, fish, wine or oil — Eve of the Nativity of Christ \(practice varies\)/.test(before18) || console.log(edge18, before18));
+  check('printed calendar: the week in which its year begins (11–17 Jan 2027) carries the credit; the week before (4–10 Jan 2027) credits the wall calendar for the Eve of the Nativity alone, which reads wine and oil; its other days are the app’s own',
+    edge18.indexOf(NOTE18)>-1 && before18.indexOf(NOTE18)<0 && before18.indexOf('\n'+NOTE18W+'\n')>-1 &&
+    /Wed, 6 Jan \(24 December OS\) — Wine and oil permitted \(no meat, dairy, eggs or fish\) — Eve of the Nativity of Christ\n/.test(before18) &&
+    /Mon, 4 Jan \(22 December OS\) — Strict fast — no meat, dairy, eggs, fish, wine or oil — Nativity Fast/.test(before18) || console.log(edge18, before18));
   await ctx.close();
   // the same table, day for day, wherever the phone is: Sydney (daylight saving ends 4 Apr and begins 3 Oct 2027) and New York
   const tz18 = [];
@@ -2519,7 +2528,30 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('the review copy carries the two support links (the monastery’s donation page, the press’s shop) and, as before, nothing of the parish’s bank details',
     /id="supportHtm" href="https:\/\/jordanville\.org\/donate\/"/.test(pvHtml) && /id="supportSip" href="https:\/\/www\.stinnocentpress\.com\/collections\/all"/.test(pvHtml) &&
     !/id="supportLink"|id="supportLink2"|Westpac|458 013/.test(pvHtml));
-  let liveRoot = DIR;
+  // The site as it is published (tools/make_site.py), with the parish's support details, as the live site carries them:
+  // complete (everything the service worker keeps and every offline package is in it), consistent with itself, and
+  // holding nothing but the site.
+  const SITE = path.join(tmp, 'site');
+  execSync(`python3 "${path.join(DIR,'tools','make_site.py')}" "${SITE}" --edition personal`);
+  const siteHtml = fs.readFileSync(path.join(SITE,'index.html'),'utf8'), siteSw = fs.readFileSync(path.join(SITE,'sw.js'),'utf8');
+  const siteAssets = [...siteSw.slice(siteSw.indexOf('var ASSETS = ['), siteSw.indexOf('];', siteSw.indexOf('var ASSETS = ['))).matchAll(/"\.\/([^"]*)"/g)].map(m=>m[1]||'index.html');
+  const sitePkgFiles = JSON.parse(fs.readFileSync(path.join(SITE,'packages.json'),'utf8')).packages.flatMap(q=>q.files);
+  const siteMissing = [...new Set(siteAssets.concat(sitePkgFiles))].filter(f=>!fs.existsSync(path.join(SITE,f)));
+  const siteTop = fs.readdirSync(SITE).sort().join(' ');
+  const siteMeta = { build:(siteHtml.match(/APP_BUILD = "([0-9a-f]{10})"/)||[])[1], edition:(siteHtml.match(/APP_EDITION = "(\w+)"/)||[])[1], cache:(siteSw.match(/var CACHE = PREFIX \+ "([^"]+)"/)||[])[1] };
+  check('the live site as packaged (tools/make_site.py --edition personal): every file the service worker keeps ('+siteAssets.length+') and every offline package file ('+sitePkgFiles.length+') is in it; the page and its service worker carry the same build; nothing but the site is in it (no sources, tools, tests, documents or review copy)',
+    siteAssets.length>=10 && sitePkgFiles.length>300 && siteMissing.length===0 && siteMeta.edition==='personal' && siteMeta.cache==='v'+VER+'-'+siteMeta.build &&
+    siteTop==='apple-touch-icon.png data fathers.json favicon-32.png fonts greek greek-pt icon-192.png icon-512.png index.html kjv manifest.webmanifest packages.json prayers sw.js' &&
+    !/class="preview"/.test(siteHtml) || console.log(siteMissing.slice(0,5), siteMeta, siteTop));
+  check('the live site as packaged keeps the parish’s support details, as the live version 34 has them, and adds the two support links; the public edition in this folder and the review copy still leave the bank details out',
+    /id="supportLink"/.test(siteHtml) && /id="supportOverlay"/.test(siteHtml) && /Westpac/.test(siteHtml) && /id="supportHtm" href="https:\/\/jordanville\.org\/donate\/"/.test(siteHtml) && /id="supportSip"/.test(siteHtml) &&
+    !/Westpac|id="supportOverlay"/.test(fs.readFileSync(path.join(DIR,'index.html'),'utf8')) && !/Westpac|id="supportOverlay"/.test(pvHtml));
+  // "This version", for the service-worker tests below: this folder (the public edition) unless DR_LIVE_DIR names a packaged
+  // site, so that the very files about to go live can be put through the same installing, updating and rolling back.
+  const LIVE = process.env.DR_LIVE_DIR ? path.resolve(process.env.DR_LIVE_DIR) : DIR;
+  const LIVE_CACHE = 'orthodox-readings-' + fs.readFileSync(path.join(LIVE,'sw.js'),'utf8').match(/var CACHE = PREFIX \+ "([^"]+)"/)[1];
+  if(LIVE!==DIR) console.log('  service-worker tests run against the packaged site in '+LIVE+' ('+LIVE_CACHE+')');
+  let liveRoot = LIVE;
   const SWPORT = 8098, swBase = `http://localhost:${SWPORT}/daily-readings/`;
   const swServer = await serve(SWPORT, [['/daily-readings/preview/', PREV], ['/daily-readings/', ()=>liveRoot]]);
   const browser2 = await chromium.launch({ executablePath: EXE });
@@ -2532,9 +2564,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await page.goto(swBase,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
   const ctl = await swReady(page);
   const keys1 = await cacheKeys(page);
-  const pre = await page.evaluate(async n=>{ const c=await caches.open(n); return (await c.keys()).map(r=>new URL(r.url).pathname); }, APP_CACHE);
+  const pre = await page.evaluate(async n=>{ const c=await caches.open(n); return (await c.keys()).map(r=>new URL(r.url).pathname); }, LIVE_CACHE);
   check('service worker installs (cache named for version and build) and keeps the app, fonts, sayings, package list and source registry',
-    ctl && keys1.includes(APP_CACHE) && new RegExp('^orthodox-readings-v'+VER+'-[0-9a-f]{10}$').test(APP_CACHE) && ['index.html','fathers.json','packages.json','data/sources.json','fonts/literata-latin-400-normal.woff2'].every(f=>pre.some(p=>p==='/daily-readings/'+f)));
+    ctl && keys1.includes(LIVE_CACHE) && new RegExp('^orthodox-readings-v'+VER+'-[0-9a-f]{10}$').test(LIVE_CACHE) && ['index.html','fathers.json','packages.json','data/sources.json','fonts/literata-latin-400-normal.woff2'].every(f=>pre.some(p=>p==='/daily-readings/'+f)));
   await clk(page, '#setBtn'); await page.waitForSelector('#pkg-nt-kjv .pkbtn:not(.hidden)',{timeout:8000});
   await clk(page, '#pkg-nt-kjv .pkbtn'); await clk(page, '#pkg-nt-rp .pkbtn');
   const swSaved = (await waitPkg(page,'nt-kjv',/^Saved on this device/,60000)) && (await waitPkg(page,'nt-rp',/^Saved on this device/,90000));
@@ -2587,16 +2619,16 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await page.waitForFunction(()=>/^Saved —/.test(document.getElementById('ntOffLbl').textContent),{timeout:60000}).catch(()=>{});
     const before = await page.evaluate(()=>{ const o={}; for(const k of Object.keys(localStorage)) o[k]=localStorage.getItem(k); return o; });
     const k34 = await cacheKeys(page);
-    liveRoot = DIR;                                                      // "deploy" this version
+    liveRoot = LIVE;                                                     // "deploy" this version
     await page.reload({waitUntil:'networkidle'}); await page.waitForSelector('.tabs',{timeout:8000}).catch(()=>{});
-    let k35 = []; for(let i=0;i<40;i++){ k35 = await cacheKeys(page); if(k35.includes(APP_CACHE) && !k35.includes('orthodox-readings-v34')) break; await sleep(250); }
+    let k35 = []; for(let i=0;i<40;i++){ k35 = await cacheKeys(page); if(k35.includes(LIVE_CACHE) && !k35.includes('orthodox-readings-v34')) break; await sleep(250); }
     await page.waitForTimeout(5500);                                     // housekeeping
     const after = await page.evaluate(()=>{ const o={}; for(const k of Object.keys(localStorage)) o[k]=localStorage.getItem(k); return o; });
     const ui = await page.evaluate(()=>({ v35:!!document.getElementById('tdSeason'), lang:(document.querySelector('#langSeg button.active')||{}).getAttribute?.('data-lang'),
       theme:document.documentElement.getAttribute('data-theme'), badges:[...document.querySelectorAll('.reading .ver')].map(b=>b.textContent).join(',') }));
     check('v34 phone: one open of the app shows v'+VER+' (page is network-first)', ui.v35===true);
     check('v34 phone: old app copy removed; Greek and text stores carried over; v'+VER+' in place', k34.includes('orthodox-readings-v34') && k34.includes('orthodox-readings-greek-1') &&
-      k35.includes(APP_CACHE) && !k35.includes('orthodox-readings-v34') && k35.includes('orthodox-readings-greek-1') && k35.includes('orthodox-readings-texts-1'));
+      k35.includes(LIVE_CACHE) && !k35.includes('orthodox-readings-v34') && k35.includes('orthodox-readings-greek-1') && k35.includes('orthodox-readings-texts-1'));
     const personalKeys = Object.keys(before).filter(k=>/^(pref|user|reader):/.test(k));
     check('v34 phone: every preference and personal record kept and honoured (Parallel, dark theme, bookmark, fasting note)',
       personalKeys.length>=5 && personalKeys.every(k=>after[k]===before[k]) && ui.lang==='par' && ui.theme==='dark' || console.log(personalKeys.filter(k=>after[k]!==before[k])));
@@ -2636,11 +2668,11 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await ctx.close();
 
     // 13d. Once this version is live, its service worker leaves /preview/ alone
-    liveRoot = DIR;
+    liveRoot = LIVE;
     ctx = await browser2.newContext({ viewport:{width:390,height:844} }); page = await ctx.newPage(); await mockApi(ctx, MOCK);
     await page.goto(swBase,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000}); await swReady(page);
     await page.goto(swBase+'preview/',{waitUntil:'networkidle'}); await sleep(600);
-    const liveCopy = await page.evaluate(async n=>{ const hit=await (await caches.open(n)).match(new URL('../index.html', location.href).href); return hit ? !(await hit.text()).includes('class="preview"') : false; }, APP_CACHE);
+    const liveCopy = await page.evaluate(async n=>{ const hit=await (await caches.open(n)).match(new URL('../index.html', location.href).href); return hit ? !(await hit.text()).includes('class="preview"') : false; }, LIVE_CACHE);
     check('live v'+VER+' never stores the review copy as its own page', liveCopy===true);
     await ctx.close();
   } else {

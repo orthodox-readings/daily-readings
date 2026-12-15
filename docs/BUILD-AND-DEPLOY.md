@@ -17,7 +17,7 @@ one page (`index.html`) plus data files, served by GitHub Pages. Nothing here co
 | `npm run build:personal` | The personal edition (with the parish support details), written to `../personal-build/` — never over the repository. |
 | `python3 tools/registry_docs.py` | Rewrites `docs/ROCOR-VERIFICATION.md` and `docs/LICENSING.md` from `data/rocor/registry.json` and `data/sources.json`. |
 | `npm run preview` (`python3 tools/make_preview.py ../preview-build`) | The review copy for `/daily-readings/preview/`: its own storage and caches, a "Preview" tag, its own CSP, a robots "noindex" line, and only the public-domain sayings (the others wait for their licences; `--all-sayings` keeps them for a copy that is not published). It refuses the personal edition. |
-| `python3 tools/make_site.py OUT_DIR` | Copies exactly the files the live site needs into `OUT_DIR` (no sources, tools or tests). |
+| `python3 tools/make_site.py OUT_DIR [--edition personal]` | Copies exactly the files the live site needs into `OUT_DIR` (no sources, tools or tests). With `--edition personal` the page and its service worker carry the parish's support details: **this is how the live site is made**, the parish having agreed. |
 
 The version number is `VERSION` in `tools/build.py`. Change it there only; the page, the service worker, the cache
 names and the About line follow.
@@ -32,14 +32,16 @@ Do not make a failing test pass by lengthening its timeout or loosening what it 
 
 ## Deploy (only with JK's approval)
 
-The live site is `https://orthodox-readings.github.io/daily-readings/` (version 34 at the time of writing). To publish
-a reviewed version:
+The live site is `https://orthodox-readings.github.io/daily-readings/` (version 39 since 15 December 2026; version 34
+before that). To publish a reviewed version:
 
-1. On a clean checkout of the approved commit: `npm run build`, `npm run check`, `npm test` → `ALL PASSED`.
+1. On a clean checkout of the approved commit: `npm run build`, `npm run check`, `npm test` → `ALL PASSED`. Then
+   package the site (step 3) and run the tests once more against the package, so that the very files going live are
+   installed, updated from version 34 and rolled back by the tests: `DR_LIVE_DIR=../site npm test`.
 2. Tag the version being replaced if it is not already tagged (for example `git tag live-v34 <commit>`), so it can be
    restored exactly.
-3. `python3 tools/make_site.py ../site` and copy the contents of `../site` to the root of the branch GitHub Pages
-   publishes. Keep the existing `preview/` folder unless it is being replaced too.
+3. `python3 tools/make_site.py ../site --edition personal` and copy the contents of `../site` to the root of the
+   branch GitHub Pages publishes (`gh-pages`). Keep the existing `preview/` folder unless it is being replaced too.
 4. Commit and push. GitHub Pages updates within a few minutes.
 5. On a phone: open the site, pull to refresh (or close and reopen the app twice); Settings → About should show the
    new version. Saved settings, notes, plans, lists and offline texts are kept: the new service worker deletes only
@@ -47,6 +49,12 @@ a reviewed version:
 
 To publish a **review copy** instead: `npm run preview`, then copy `../preview-build` to the `preview/` folder of the
 published branch. It never touches the live app's data.
+
+### Deployment record
+
+| Date | What went live | Commit on `gh-pages` | To restore the version before |
+|---|---|---|---|
+| 15 December 2026 | Version 39, with the parish's support details, in place of version 34. At JK's instruction, for his and Fr Dionysios's final tests; not shared or announced | see the changelog entry of that date | Revert that commit, or copy the site files of branch `backup-v34` to the root of `gh-pages` |
 
 ## Roll back
 

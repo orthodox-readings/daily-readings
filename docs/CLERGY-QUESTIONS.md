@@ -34,10 +34,11 @@ The record of each permission and blessing is in `docs/PERMISSIONS.md`.
 
 1. **The Eves of the Nativity and of Theophany on a weekday.** The app gives a strict fast without oil (the
    St Nicholas parish, McKinney TX, ROCOR). St George's, Carlton NSW, publishes that “on Christmas Eve and Epiphany …
-   food with vegetable oil is allowed”. Which should the app show? *(Marked: 6 Jan 2026, 6 Jan 2027, 18 Jan 2028.)*
+   food with vegetable oil is allowed”. Which should the app show? *(Marked: 6 Jan 2026, 18 Jan 2028.)*
    **The 2027 calendar gives wine and oil** on both weekday Eves it covers (Theophany, Mon 18 Jan 2027; the Nativity,
    Thu 6 Jan 2028), and the app shows that on those two days. The Eve of the Nativity on Wed 6 Jan 2027 is in the 2026
-   edition, which the app does not have: it still shows the strict fast, marked “Practice varies”.
+   edition, which the app does not have; the same press's wall calendar gives it wine and oil too, and by JK's decision
+   of 15 December 2026 the app shows that, unmarked.
 2. **St Matthew (16 Nov OS) and St Andrew (30 Nov OS) on a Monday, Wednesday or Friday of the Nativity Fast.** The
    app follows the Typikon's instruction for 14 November (wine and oil); orthocal.info gives fish. *(Marked: 29 Nov and
    13 Dec 2028.)* **The 2027 calendar gives** wine and oil for St Matthew (Mon 29 Nov 2027) and fish for St Andrew

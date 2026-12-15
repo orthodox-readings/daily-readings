@@ -2,9 +2,10 @@
 
 An honest view of what each kind of release would need. “Blocking” items must be settled first; the others should be.
 
-_Updated 14 December 2026, after the permissions and blessings recorded in `PERMISSIONS.md` and the change of the
-fast to the printed calendar's. Nothing here is live:
-the public site stays on version 34 until JK approves the update and Vladyka's blessing has been asked._
+_Updated 15 December 2026. **The live address now carries version 39**, put there on 15 December 2026 at JK's
+instruction so that he and Fr Dionysios can make their final tests on it. The address has not been shared with anyone
+and nothing has been announced. Vladyka's blessing is to be asked after those tests, before the app is given to the
+parish. The verdicts below are about release to others, and they have not changed._
 
 | Release | Verdict | Why |
 |---|---|---|
@@ -42,22 +43,27 @@ the public site stays on version 34 until JK approves the update and Vladyka's b
    checked against the calendar itself: every day by two separate machine readings, and 70 days by eye (the 34 that
    differed among them). The 34 days are listed in `ROCOR-VERIFICATION.md`, rule F12. Still open:
    - The **readings and saints** have not yet been compared with the calendar.
-   - **1–13 January 2027** are in the 2026 edition, which the app does not have, so the app's own rules apply there.
-     The January page of the press's wall calendar (sold by Holy Trinity Church Supplies as the Jordanville Wall
-     Calendar) was read from the product photograph: it appears to give wine and oil on 6 January, the Eve of the
-     Nativity, where the app gives a strict fast marked “Practice varies”. A photograph is not a sure enough reading,
-     and nothing was changed on it. (An earlier note here also listed 22 January 2027. That was a misreading of the
-     photograph: the Liturgical Calendar gives wine and oil that day, as the app does.)
+   - **1–13 January 2027** are in the 2026 edition, which the app does not have, so the app's own rules apply there,
+     with one exception. The January page of the press's wall calendar (sold by Holy Trinity Church Supplies as the
+     Jordanville Wall Calendar) was read from the product photograph: it gives wine and oil on 6 January, the Eve of
+     the Nativity, where the app's own rule gives a strict fast, and agrees with the app on the other twelve days.
+     On 15 December 2026 JK decided that where there is a question the app follows the St. Innocent calendars, so
+     **6 January 2027 now shows wine and oil**, credited to the wall calendar. The reading rests on a photograph, but
+     it agrees with the Liturgical Calendar's own treatment of both weekday Eves in its year. (An earlier note here
+     also listed 22 January 2027. That was a misreading of the photograph: the Liturgical Calendar gives wine and oil
+     that day, as the app does.)
    - **After 13 January 2028** the app's own rules apply again until the 2028 edition's table is added
      (`MAINTENANCE.md`).
    - JK has also asked Fr Dionysios whether the parish's own printed calendar, obtained through the Kazan Convent,
      should be followed instead; no answer yet.
 6. **Parish details** — **approved.** Fr Dionysios has approved the parish's bank details appearing in the app (as JK
-   reported in December 2026). They stay out of the public build until launch.
+   reported in December 2026). The live site carries them, as version 34 did. The review copy and the public edition
+   kept in the repository leave them out.
 7. **Physical devices** — **open.** JK has had the review copy on his own phone since early December 2026. The
    checklist in `DEVICE-TESTING-CHECKLIST.md` on Android (Chrome, Samsung Internet) and iPhone (Safari) has not been
    completed.
-8. **Vladyka's blessing** — **to be asked at launch**, as Fr Dionysios directed. Archbishop George knows of the app
+8. **Vladyka's blessing** — **to be asked after the final tests with Fr Dionysios, before the app is given to the
+   parish**, as Fr Dionysios directed. Archbishop George knows of the app
    and gave his blessing for JK to write to Holy Trinity Monastery about it. That is not a blessing of the app, and
    the app does not claim one.
 

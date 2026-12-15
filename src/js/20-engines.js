@@ -427,9 +427,10 @@
   function fastCalNote(days){
     var seen={}, out=[], fmt=function(x){ return x.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}); };
     days.forEach(function(d){
-      var c=calFast(d), sp=c && calFastSpan(c.id); if(!sp || seen[c.id]) return;
-      seen[c.id]=1;
-      out.push("From "+fmt(sp.from)+" to "+fmt(sp.to)+" the fast is as given in the "+c.title+" (St. Innocent Press).");
+      var c=calFast(d); if(!c) return;
+      var sp=calFastSpan(c.id);
+      if(sp){ if(!seen[c.id]){ seen[c.id]=1; out.push("From "+fmt(sp.from)+" to "+fmt(sp.to)+" the fast is as given in the "+c.title+" (St. Innocent Press)."); } }
+      else out.push("The fast on "+fmt(d)+" is as given in the "+c.title+".");        // a single day taken from a calendar
     });
     return out.join(" ");
   }

@@ -78,7 +78,7 @@
   window.__fastOpenQuestion = function(d){ return fastInfo(d).verify; };
   window.__fastRule = fastRule;
   window.__fastRuleOwn = fastRuleOwn;      // the app's own rules alone, for the tests that compare them with a printed calendar
-  window.__calFast = calFast; window.__fastCalNote = fastCalNote; window.__CAL_FAST = CAL_FAST;
+  window.__calFast = calFast; window.__fastCalNote = fastCalNote; window.__CAL_FAST = CAL_FAST; window.__CAL_FAST_DAYS = CAL_FAST_DAYS;
   window.__dayRule = dayRule;
   window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine
   window.__fastContext = fastContext;

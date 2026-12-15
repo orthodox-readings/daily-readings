@@ -52,8 +52,8 @@ THE FIVE TABS
              Prologue, the Holy Trinity and ROCOR diocesan calendars, azbyka.ru). Texts in
              the app open in the prayer reader; complete texts not yet licensed open on the
              ROCOR diocese's or a ROCOR parish's website. A Support card: the parish's
-             bank details (personal edition only, until launch), Holy Trinity Monastery's
-             own donation page, and St. Innocent Press's shop.
+             bank details (on the live site; left out of the review copy), Holy Trinity
+             Monastery's own donation page, and St. Innocent Press's shop.
   Settings   Theme, reading size, Customise Today, language, Greek edition, sayings
              awaiting review, OFFLINE READING (the coming 30 days; the New Testament in
              English and in either Greek edition; the prayer book), BACKUP AND RESTORE, TRADITION AND
@@ -101,8 +101,11 @@ SWITCHES IN src/js/00-core.js
   LOGOS_URL = ""          Set to the published address of the ΛΟΓΟΣ app to show a link in Settings.
 
 PUBLISHING (GitHub Pages: github.com/orthodox-readings/daily-readings)
-  GitHub Pages publishes the site from this repository. main and gh-pages are kept identical:
-  always push the same commit to both.
+  GitHub Pages publishes the gh-pages branch. Since version 39 the site is packaged from this
+  repository rather than being the repository itself: docs/BUILD-AND-DEPLOY.md has the steps
+  (tools/make_site.py OUT --edition personal, copied to the root of gh-pages; preview/ kept).
+  Version 39 went to the live address this way on 15 December 2026. The older steps, kept for
+  the record of how versions up to 34 were published:
   1. python3 tools/build.py          (then python3 tools/build.py --check)
   2. node test.js                    (all must pass)
   3. Commit to main, push main, then push the same commit to gh-pages.

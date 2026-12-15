@@ -12,8 +12,10 @@ Stated plainly, so that nobody relies on the app for more than it can give.
   blessing. Before that the app's own rules had agreed with it on 331 of the 365 days; the 34 that differed, always in
   how strict the fast is, now follow the calendar (`ROCOR-VERIFICATION.md`, rule F12). **Outside that year the fast is
   the app's own working-out of the Typikon and is not checked against a printed calendar:** that covers every day up
-  to 13 January 2027, including the rest of the 2026 Nativity Fast and its Eve, and every day from 14 January 2028
-  until the 2028 edition's table is added. The calendar shows that the app's own rules differ from it in a few
+  to 13 January 2027, including the rest of the 2026 Nativity Fast, and every day from 14 January 2028 until the 2028
+  edition's table is added. (One day before the calendar's year does follow a printed calendar: the Eve of the
+  Nativity, 6 January 2027, shows wine and oil as the press's wall calendar gives it, read from a photograph of its
+  January page.) The calendar shows that the app's own rules differ from it in a few
   patterns (the weekday Eves, Wednesdays and Fridays of the Paschal season, some saints' days), so the same kinds of
   difference are to be expected outside its year. The Nativity Fast of 2026 was checked day by day against a ROCOR
   parish's table (39 of 40 days agree; the difference is an open question).

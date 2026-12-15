@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aqcJnXA29jZMt+V6lX2pmcuTxHtIdQ3/9TlMLhyDNoc='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-OEujIUEDiHdNCDbNYypUdXXidiDddzs0bAkck0NyxWg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Readings</title>
 <meta name="description" content="Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.">
@@ -1215,8 +1215,9 @@
           <button class="lrow prcat hidden" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
         </section>
 
-        <!-- Support: the parish (its bank details: personal edition only, until launch) and the two publishers whose
-             work the app follows. The two links open the publishers' own pages; nothing passes through the app. -->
+        <!-- Support: the parish (its bank details: the "personal" edition, which the live site carries; left out of the
+             review copy) and the two publishers whose work the app follows. The two links open the publishers' own
+             pages; nothing passes through the app. -->
         <section class="card rows" id="supportCard">
           <p class="eyebrow">Support</p>
           <a class="lrow" id="supportHtm" href="https://jordanville.org/donate/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Donate to Holy Trinity Monastery, Jordanville<small>Publisher of the Prayer Book · opens the monastery’s own donation page</small></span><span class="larr">›</span></a>
@@ -1563,7 +1564,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "70be7651a5", APP_EDITION = "public";
+  var APP_VERSION = "39", APP_BUILD = "aa9d415d06", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -2615,9 +2616,10 @@
   function fastCalNote(days){
     var seen={}, out=[], fmt=function(x){ return x.toLocaleDateString("en-AU",{day:"numeric",month:"long",year:"numeric"}); };
     days.forEach(function(d){
-      var c=calFast(d), sp=c && calFastSpan(c.id); if(!sp || seen[c.id]) return;
-      seen[c.id]=1;
-      out.push("From "+fmt(sp.from)+" to "+fmt(sp.to)+" the fast is as given in the "+c.title+" (St. Innocent Press).");
+      var c=calFast(d); if(!c) return;
+      var sp=calFastSpan(c.id);
+      if(sp){ if(!seen[c.id]){ seen[c.id]=1; out.push("From "+fmt(sp.from)+" to "+fmt(sp.to)+" the fast is as given in the "+c.title+" (St. Innocent Press)."); } }
+      else out.push("The fast on "+fmt(d)+" is as given in the "+c.title+".");        // a single day taken from a calendar
     });
     return out.join(" ");
   }
@@ -2755,7 +2757,8 @@
   //   date outside these tables. Before this table was added they already agreed with the calendar on 331 of its 365
   //   days; the 34 that differed, always in how strict the fast is, are listed in data/rocor/registry.json (rule F12).
   //   Each year a table is added from that year's calendar; an older table is kept, so past days do not change.
-  //   Days before 14 January 2027 are not in this edition (they belong to the 2026 one) and keep the engine's rules.
+  //   Days before 14 January 2027 are not in this edition (they belong to the 2026 one) and keep the engine's rules,
+  //   but for the one day in CAL_FAST_DAYS below.
   var CAL_FAST = [
     { id:"sip2027", from:[2027,0,14], title:"St. Innocent Liturgical Calendar", codes:
       "NNNNONONONNNNONUNN" +   // Jan 2027 (18)
@@ -2773,11 +2776,18 @@
       "FOXOXONNNNNNN"     // Jan 2028 (13)
     }
   ];
+  // One day from the same press's wall calendar, for a date its Liturgical Calendar for 2027 does not reach: the Eve of
+  // the Nativity on Wednesday 6 January 2027 — wine and oil. JK decided on 15 December 2026 that where there is a
+  // question the app follows the St. Innocent calendars. The wall calendar's January 2027 page was read from a
+  // photograph; its Liturgical Calendar gives the same for this Eve on 6 January 2028 and for the Eve of Theophany on
+  // 18 January 2027 (data/rocor/registry.json, question Q1).
+  var CAL_FAST_DAYS = { "2027-01-06": { code:"O", id:"sipwall2027", title:"St. Innocent Press wall calendar" } };
   var CAL_FAST_LV   = { N:"free", F:"fish", O:"oil", K:"caviar", W:"wine", M:"meat", X:"strict", U:"strict", C:"strict" };
   var CAL_FAST_KIND = { X:"xero", U:"nooil", C:"none" };
   // The calendar's fast for a civil date: {lv, kind, id, title}, or null where no calendar table covers the day.
   function calFast(d){
-    var t=dayOnly(d);
+    var t=dayOnly(d), one=CAL_FAST_DAYS[isoKey(t)];
+    if(one) return { lv:CAL_FAST_LV[one.code], kind:CAL_FAST_KIND[one.code]||"", id:one.id, title:one.title };
     for(var i=0;i<CAL_FAST.length;i++){
       var c=CAL_FAST[i], n=Math.round((t-new Date(c.from[0], c.from[1], c.from[2]))/86400000);
       if(n>=0 && n<c.codes.length){
@@ -6534,7 +6544,7 @@
   window.__fastOpenQuestion = function(d){ return fastInfo(d).verify; };
   window.__fastRule = fastRule;
   window.__fastRuleOwn = fastRuleOwn;      // the app's own rules alone, for the tests that compare them with a printed calendar
-  window.__calFast = calFast; window.__fastCalNote = fastCalNote; window.__CAL_FAST = CAL_FAST;
+  window.__calFast = calFast; window.__fastCalNote = fastCalNote; window.__CAL_FAST = CAL_FAST; window.__CAL_FAST_DAYS = CAL_FAST_DAYS;
   window.__dayRule = dayRule;
   window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine
   window.__fastContext = fastContext;

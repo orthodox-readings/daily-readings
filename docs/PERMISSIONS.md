@@ -17,7 +17,7 @@ _Last updated 14 December 2026._
 | 10 December 2026 | orthocal.info (its maintainer, Brian Glass) | Confirmation that this app's use of the service is welcome | Nothing stated | In use. Credited with a link |
 | 11 December 2026 | Holy Trinity Publications | Written agreement: the Morning Prayers and the Prayers before Sleep of its *Prayer Book* may be included in the app. Royalty waived | Its citation after both sections | Recorded. **Text not yet in the app** |
 | 14 December 2026 | St. Innocent Press | Its blessing for the app to follow the St. Innocent liturgical calendars for each day's fast, Scripture references and main saints | Credit to St. Innocent Press. No pages or service instructions reproduced. The purchased PDF is not to be posted online or copied for others | **In use for the fast**, 14 January 2027 to 13 January 2028, with credit. Readings and saints not yet compared |
-| December 2026 | Fr Dionysios | Approval for the parish's bank details to appear in the app (as JK reported) | — | In the personal edition only, until launch |
+| December 2026 | Fr Dionysios | Approval for the parish's bank details to appear in the app (as JK reported) | — | On the live site, as version 34 had them. Not in the review copy |
 
 ## Each one in detail
 
@@ -122,7 +122,8 @@ and the press's wall calendar, the latter as the “Jordanville Wall Calendar”
 ### Fr Dionysios — the parish's bank details (December 2026)
 
 JK reported in December 2026 that Fr Dionysios has approved the parish's bank details appearing in the app. They are
-still built only into the personal edition; the public build leaves them out until launch.
+on the live site, as they were in version 34 (the site is packaged with `--edition personal`); the review copy and
+the public edition kept in the repository leave them out.
 
 ## Not asked for, or still open
 

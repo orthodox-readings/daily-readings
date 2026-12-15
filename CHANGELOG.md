@@ -1,5 +1,28 @@
 # Daily Readings — changelog
 
+## Version 39 goes to the live address — 15 December 2026
+
+On 15 December 2026 JK asked that version 39 be put on the live address, so that he and Fr Dionysios can make their
+final tests there before Vladyka's blessing is asked. **This is not a launch:** the address has not been shared with
+anyone and nothing has been announced.
+
+- **The live site** now carries version 39 in place of version 34. It is packaged with
+  `tools/make_site.py --edition personal`, so the parish's support details stay as version 34 had them (Fr Dionysios
+  has approved them), with the two new support links beside them. The review copy stays at `preview/`, without the
+  bank details.
+- **The Eve of the Nativity, Wednesday 6 January 2027: wine and oil.** The 2027 Liturgical Calendar does not reach this
+  day. The same press's wall calendar gives it wine and oil, as its Liturgical Calendar gives both weekday Eves of its
+  own year. JK decided on 15 December 2026 that where there is a question the app follows the St. Innocent calendars.
+  The day is credited to the wall calendar and no longer marked “Practice varies”. Its page was read from a photograph
+  (`docs/ROCOR-VERIFICATION.md`, source `stinnocent-wall-2027`). Eleven days of 2026–2028 remain marked.
+- **Still open, as before** (`docs/READINESS.md`): the sayings' translations; the calendar's saints and readings; the
+  checklist on real phones; Vladyka's blessing. None of these is settled by this update.
+- **Version 34 can be restored** at any time: it is kept on the branch `backup-v34`, and the deployment is one commit
+  on `gh-pages` that can be reverted (`docs/BUILD-AND-DEPLOY.md`).
+- **Tests:** the packaged site is now checked for completeness (every file the service worker keeps and every offline
+  package), consistency and content. The installing, updating-from-version-34 and rolling-back tests can be run against
+  the packaged site itself (`DR_LIVE_DIR`), and were for this deployment.
+
 ## Version 39, maintenance update of 15 December 2026 — support links for the monastery and the press (for review; not live)
 
 A small addition, asked for by JK on 15 December 2026: beside the parish, the app now gives a clear way to support the
@@ -7,8 +30,8 @@ two publishers whose work it follows. The version number stays 39; the build num
 version 34.
 
 - **Prayer tab → Support** (a card with the heading “Support”):
-  - *Support Holy Dormition, Corrimal* — the parish's bank details, as before. Still in the personal edition only,
-    until launch.
+  - *Support Holy Dormition, Corrimal* — the parish's bank details, as before: on the live site, and left out of the
+    review copy.
   - *Donate to Holy Trinity Monastery, Jordanville* — opens the monastery's own donation page,
     `https://jordanville.org/donate/`.
   - *Support St. Innocent Press* — opens the press's shop, `https://www.stinnocentpress.com/collections/all`. The

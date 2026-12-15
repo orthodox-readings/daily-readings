@@ -55,6 +55,7 @@ published branch. It never touches the live app's data.
 | Date | What went live | Commit on `gh-pages` | To restore the version before |
 |---|---|---|---|
 | 15 December 2026 | Version 39, with the parish's support details, in place of version 34. At JK's instruction, for his and Fr Dionysios's final tests; not shared or announced | see the changelog entry of that date | Revert that commit, or copy the site files of branch `backup-v34` to the root of `gh-pages` |
+| 15 December 2026 (later) | Version 39 maintenance: the saints from the St. Innocent Liturgical Calendar for its year, and the tone on eight days. Four files change at the root and four in `preview/`. Still JK's testing version | see the changelog entry “the saints follow the printed calendar” | Revert that commit (the first version 39 deployment returns) |
 
 ## Roll back
 

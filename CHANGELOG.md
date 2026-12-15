@@ -3,7 +3,9 @@
 ## Version 39, second maintenance update of 15 December 2026 — the saints follow the printed calendar for its year
 
 JK asked on 15 December 2026 that the app take its saints, as well as its fast, from the St. Innocent Liturgical
-Calendar. St. Innocent Press's blessing of 14 December covers “the names of the main saints”, with credit.
+Calendar. St. Innocent Press's blessing of 14 December covers “the names of the main saints”, with credit. At his
+instruction the update goes to the review copy and to the live address, which is still his and Fr Dionysios's
+testing version: not shared with anyone and not announced.
 
 - **The saints, 14 January 2027 to 13 January 2028.** The line under the date and the list under Saints of the Day
   are now the calendar's own, in its wording: its name for the day (a feast, a Sunday, a named day) and its main

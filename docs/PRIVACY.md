@@ -25,9 +25,10 @@ None of this is sent anywhere by the app.
   (GitHub Pages), which sees the same kind of request.
 - **Nothing else.** Since version 39 the app no longer retries through any third-party proxy, and its
   Content-Security-Policy lets the page connect only to its own website and orthocal.info.
-- **Links you choose to open** — the Holy Trinity calendar, OrthoChristian, the ROCOR diocesan pages, the Prologue and
-  others — take you to those websites, under their own privacy policies. They open in a new tab and are not sent
-  your data.
+- **Links you choose to open** — the Holy Trinity calendar, OrthoChristian, the ROCOR diocesan pages, the Prologue,
+  the two support links (Holy Trinity Monastery's donation page, St. Innocent Press's shop) and others — take you to
+  those websites, under their own privacy policies. They open in a new tab and are not sent your data. Any gift or
+  purchase is made on that website; nothing about it passes through this app.
 
 ## Backups
 

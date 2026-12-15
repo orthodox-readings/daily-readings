@@ -41,6 +41,8 @@ Open the review copy (`…/daily-readings/preview/`) so the live app's data is n
 - [ ] Scripture: choose a book and chapter; the ⋯ menu has text size, bookmarks and highlights, distraction-free
       reading; bookmark a verse; leave and return — the place is kept.
 - [ ] Prayer: the four groups open; Psalm 50 opens in the reader; Back returns step by step.
+- [ ] Prayer → Support: “Donate to Holy Trinity Monastery, Jordanville” opens the monastery's donation page and
+      “Support St. Innocent Press” opens the press's shop, each in the browser; coming back returns to the app.
 - [ ] Commemoration lists: add a name, close the app, reopen — it is still there.
 - [ ] Settings: each of the seven groups opens; About shows the version and the privacy text.
 

@@ -135,6 +135,13 @@ still built only into the personal edition; the public build leaves them out unt
   Compline, the Paschal Hours) — not asked; linked only, nothing copied.
 - **The Daily Orthodox Calendar page on jordanville.org** — not reproduced in the app, so no permission is needed. It
   is read once a day as a check on the app, nothing more.
+- **Support links (added 15 December 2026, at JK's wish).** Beside the parish, the app links to Holy Trinity
+  Monastery's own donation page (`jordanville.org/donate/`, the “Donate” item of the monastery's website) and to
+  St. Innocent Press's shop (`stinnocentpress.com/collections/all`; the press's website has no donation page, so
+  buying its calendars and books is the way to support it). Both addresses were read from the publishers' own
+  websites on 15 December 2026. Neither publisher was asked: each link simply opens its own public page in a new
+  tab. The app says beside them that it is independent of both and receives nothing from either, and the links
+  must not be worded as an endorsement of the app by either.
 
 ## Keeping to them
 

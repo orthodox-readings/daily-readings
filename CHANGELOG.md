@@ -1,5 +1,37 @@
 # Daily Readings — changelog
 
+## Version 39, maintenance update of 15 December 2026 — support links for the monastery and the press (for review; not live)
+
+A small addition, asked for by JK on 15 December 2026: beside the parish, the app now gives a clear way to support the
+two publishers whose work it follows. The version number stays 39; the build number changes. The live site stays on
+version 34.
+
+- **Prayer tab → Support** (a card with the heading “Support”):
+  - *Support Holy Dormition, Corrimal* — the parish's bank details, as before. Still in the personal edition only,
+    until launch.
+  - *Donate to Holy Trinity Monastery, Jordanville* — opens the monastery's own donation page,
+    `https://jordanville.org/donate/`.
+  - *Support St. Innocent Press* — opens the press's shop, `https://www.stinnocentpress.com/collections/all`. The
+    press's website has no donation page, so buying its calendars and books is the way to support it.
+- **Settings → About** has the same rows.
+- **Independence:** under the links the app says “The monastery and the press open on their own websites. Daily
+  Readings is independent of both and receives nothing from either.” Each link opens in a new tab, without a
+  referrer. Nothing about a gift or purchase passes through the app.
+- **Where the addresses came from:** each was read from the publisher's own website on 15 December 2026 (the
+  monastery's “Donate” menu item; the press's “Shop” menu item). Neither publisher was asked; see
+  `docs/PERMISSIONS.md`.
+- **Tests:** three checks added (the public edition, the personal edition, the review copy). Two older checks were
+  made independent of when and where the tests run; what they assert is unchanged:
+  - *“saved day opens with no connection”* planted a copy “saved an hour ago”. Run between midnight and 1 am, that is
+    yesterday, and the app correctly said “saved on Monday …” where the check expected “saved today at …”. The copy is
+    now planted earlier the same day at any hour.
+  - *“year image”* (and the wisdom image) wait for the browser to turn a canvas into a PNG, which it does in its idle
+    time. Headless Chromium on some machines grants idle time only while frames are being drawn, and otherwise
+    finishes at its own deadline of about seven seconds, past the check's three. The check now asks for a frame at
+    each look, as a page on a screen would have; its three-second limit is unchanged.
+  Both failed on 15 December 2026 for these reasons, on this update and equally on the previous day's unchanged code.
+- **Also on 15 December 2026:** the update below (the fast from the printed calendar) was put on the review copy.
+
 ## Version 39, second maintenance update of 14 December 2026 — the fast follows the printed calendar for its year (for review; not live)
 
 A content correction, made on documented evidence; no new feature. Fr Dionysios asked that the app use the Jordanville

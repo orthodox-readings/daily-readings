@@ -51,7 +51,9 @@ THE FIVE TABS
              Saved Wisdom of the Fathers, External Orthodox Resources: St Theophan, the
              Prologue, the Holy Trinity and ROCOR diocesan calendars, azbyka.ru). Texts in
              the app open in the prayer reader; complete texts not yet licensed open on the
-             ROCOR diocese's or a ROCOR parish's website. Parish support details.
+             ROCOR diocese's or a ROCOR parish's website. A Support card: the parish's
+             bank details (personal edition only, until launch), Holy Trinity Monastery's
+             own donation page, and St. Innocent Press's shop.
   Settings   Theme, reading size, Customise Today, language, Greek edition, sayings
              awaiting review, OFFLINE READING (the coming 30 days; the New Testament in
              English and in either Greek edition; the prayer book), BACKUP AND RESTORE, TRADITION AND

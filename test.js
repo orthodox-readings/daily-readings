@@ -507,7 +507,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const tileShare = await page.evaluate(()=>new Promise(res=>{
     window.__shared=null; navigator.canShare=()=>true;
     document.getElementById('quoteShare').click(); document.getElementById('shareWisdomBtn').click();
-    let n=0;(function poll(){ n++; if(window.__shared||n>60) res(window.__shared&&window.__shared.files?{name:window.__shared.files[0].name,size:window.__shared.files[0].size}:null); else setTimeout(poll,50); })();
+    // The browser turns a canvas into a PNG in its idle time. A page on a screen has idle time between frames; headless
+    // Chromium on some machines grants none unless frames are being asked for (it then finishes only at its own deadline,
+    // about 7 s). So a frame is asked for at each look, as a visible page would have; the 3-second limit is unchanged.
+    let n=0;(function poll(){ n++; if(window.__shared||n>60) res(window.__shared&&window.__shared.files?{name:window.__shared.files[0].name,size:window.__shared.files[0].size}:null); else { requestAnimationFrame(()=>{}); setTimeout(poll,50); } })();
   }));
   check('wisdom image shares as a PNG file', !!tileShare && /wisdom\.png$/.test(tileShare.name) && tileShare.size>20000);
 
@@ -593,9 +596,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   await clk(page, '#yrPrev'); const yPrev = await page.textContent('#yrTitle'); await clk(page, '#yrNext');
   check('year view: 13 great feasts and the fasting seasons; arrows change year', yv.rows===13 && yv.fasts>=4 && yv.title===String(t0.getFullYear()) && yPrev===String(t0.getFullYear()-1) && yv.panelHidden);
   const yrShared = await page.evaluate(()=>new Promise(res=>{ window.__shared=null; navigator.canShare=()=>true; document.getElementById('yrShare').click();
-    let n=0;(function poll(){ n++; if(window.__shared||n>60) res(window.__shared&&window.__shared.files?window.__shared.files[0].name:null); else setTimeout(poll,50); })(); }));
+    let n=0;(function poll(){ n++; if(window.__shared||n>60) res(window.__shared&&window.__shared.files?window.__shared.files[0].name:null); else { requestAnimationFrame(()=>{}); setTimeout(poll,50); } })(); }));   // a frame at each look: see the wisdom image above
   const tile2 = await page.evaluate(()=>{ const c=window.__buildYearTile(2026); const px=c.getContext('2d').getImageData(540,960,1,1).data; return {w:c.width,h:c.height,drawn:px[3]===255}; });
-  check('year image: 1080×1920 PNG named for the year', yrShared==='church-year-'+t0.getFullYear()+'.png' && tile2.w===1080 && tile2.h===1920 && tile2.drawn);
+  check('year image: 1080×1920 PNG named for the year', yrShared==='church-year-'+t0.getFullYear()+'.png' && tile2.w===1080 && tile2.h===1920 && tile2.drawn || console.log('year image:', yrShared, tile2));
   await page.$$eval('#yrBody .yrow', ns=>{ ns.find(n=>/PASCHA/.test(n.textContent)).click(); });
   const paschaThisYear = await page.evaluate(y=>window.__paschaCivil(y).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'}), t0.getFullYear());
   await page.waitForFunction(p=>document.getElementById('date').textContent.indexOf(p)>-1, paschaThisYear, {timeout:5000});
@@ -643,11 +646,22 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     tropar:document.getElementById('troparLink').getAttribute('href'), theo:document.getElementById('theophanLink').getAttribute('href'),
     az:document.getElementById('azbykaLink').getAttribute('href'), azShown:!document.getElementById('azbykaCard').classList.contains('hidden'),
     pro:document.getElementById('prologueLink').getAttribute('href'), theoSub:document.getElementById('theophanSub').textContent,
-    jv:document.querySelector('#troparLink .ltxt').textContent, dio:document.getElementById('dioceseLink').getAttribute('href') }));
+    jv:document.querySelector('#troparLink .ltxt').textContent, dio:document.getElementById('dioceseLink').getAttribute('href'),
+    sup:[...document.querySelectorAll('#supportCard .lrow')].map(r=>[r.id, r.tagName, r.getAttribute('href')||'', r.getAttribute('target')||'', r.getAttribute('rel')||'', r.getAttribute('referrerpolicy')||''].join(' ')),
+    supTxt:[...document.querySelectorAll('#supportCard .lrow .ltxt')].map(t=>t.firstChild.textContent.trim()), supNote:(document.getElementById('supportNote')||{}).textContent||'',
+    supShown:(()=>{ const c=document.getElementById('supportCard'); return !!c && c.getBoundingClientRect().height>0; })(),
+    sup2:['supportHtm2','supportSip2'].map(i=>{ const a=document.getElementById(i); return a ? a.getAttribute('href')+' '+a.getAttribute('target')+' '+a.getAttribute('rel') : ''; }) }));
   const MONL=['january','february','march','april','may','june','july','august','september','october','november','december'];
   check('v39 Prayer tab: four groups, then External Orthodox Resources (favourites and saved sayings appear only when there are some); the study links with the ROCOR diocesan calendar',
     pr.cats.join('|')==='Daily prayers|Holy Communion|Canons and akathists|Needs, the living and the departed|External Orthodox Resources' && /rocor\.org\.au/.test(pr.dio) || console.log(pr.cats));
   check('v39 public edition: no parish bank details anywhere in the page (they appear only in the personal edition)', !pr.support && !pr.bank);
+  // Support links for the two publishers whose work the app follows (added 15 Dec 2026). Each address was read from the
+  // publisher's own website that day: the monastery's "Donate" page, and the press's shop (it has no donation page).
+  const SUP_HTM='https://jordanville.org/donate/', SUP_SIP='https://www.stinnocentpress.com/collections/all';
+  check('support links (public edition): the Prayer tab’s Support card gives Holy Trinity Monastery’s own donation page and St. Innocent Press’s shop, each opening the publisher’s website in a new tab without a referrer; the app says it is independent of both; the same two links are in Settings → About',
+    pr.supShown && pr.sup.join('|')==='supportHtm A '+SUP_HTM+' _blank noopener noreferrer no-referrer|supportSip A '+SUP_SIP+' _blank noopener noreferrer no-referrer' &&
+    pr.supTxt.join('|')==='Donate to Holy Trinity Monastery, Jordanville|Support St. Innocent Press' && /independent of both and receives nothing from either/.test(pr.supNote) &&
+    pr.sup2.join('|')===SUP_HTM+' _blank noopener noreferrer|'+SUP_SIP+' _blank noopener noreferrer' || console.log(pr.sup, pr.supTxt, pr.supNote, pr.sup2));
   check('daily prayers: the prayers for this time of day come first', pr.hr>=16 ? (pr.t==='Prayers Before Sleep' && pr.h==='evening-prayers' && pr.alt==='morning-prayers') : (pr.t==='Morning Prayers' && pr.h==='morning-prayers' && pr.alt==='evening-prayers'));
   check('Holy Trinity calendar row → that day’s page, named for what it is (the calendar Jordanville’s website shows)', pr.tropar===expHTM && /^Holy Trinity Calendar/.test(pr.jv) && /Jordanville/.test(pr.jv) && !/\(ROCOR\)/.test(pr.jv));
   check('St Theophan → OrthoChristian day page, citing the Liturgy Gospel', pr.theo===expectedOCUrl && /Matthew 9:18-26/.test(pr.theoSub) && !/Luke 24/.test(pr.theoSub));
@@ -663,10 +677,14 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     await pp.addInitScript(()=>{ window.__copied=null; Object.defineProperty(navigator,'clipboard',{value:{writeText:v=>{window.__copied=v;return Promise.resolve();}},configurable:true}); });
     await mockApi(pp, MOCK); await pp.goto('http://localhost:8093/',{waitUntil:'networkidle'}); await pp.waitForSelector('.reading',{timeout:8000});
     await pp.click('.tab[data-tab="prayer"]'); await pp.waitForTimeout(300);
-    const edn = await pp.evaluate(()=>({ link:!!document.querySelector('#prHome #supportLink'), link2:!!document.getElementById('supportLink2') }));
+    const edn = await pp.evaluate(()=>({ link:!!document.querySelector('#prHome #supportLink'), link2:!!document.getElementById('supportLink2'),
+      rows:[...document.querySelectorAll('#supportCard .lrow')].map(r=>r.id).join(','), set:['supportLink2','supportHtm2','supportSip2'].every(i=>!!document.getElementById(i)),
+      hrefs:['supportHtm','supportSip'].map(i=>document.getElementById(i).getAttribute('href')).join('|') }));
     await pp.click('#supportLink');
     const supText = await pp.$eval('.supPanel', e=>e.textContent);
     check('personal edition: the parish support row on the Prayer tab and in Settings', edn.link && edn.link2);
+    check('personal edition: the parish comes first in the Support card, then the monastery and the press; all three are in Settings → About too',
+      edn.rows==='supportLink,supportHtm,supportSip' && edn.set && edn.hrefs===SUP_HTM+'|'+SUP_SIP || console.log(edn));
     check('support sheet: parish name, Westpac, BSB 032-695, account 458 013', /Russian Orthodox Church Abroad/.test(supText) && /Wollongong Parish/.test(supText) && /032-695/.test(supText) && /458 013/.test(supText) && /Westpac/.test(supText) && /payment reference/.test(supText));
     await pp.click('.supcopy[data-copy="032695"]'); await pp.waitForTimeout(150);
     check('BSB copies digits only, with a tick', (await pp.evaluate(()=>window.__copied))==='032695' && (await pp.$eval('.supcopy[data-copy="032695"]', e=>e.textContent))==='✓');
@@ -940,11 +958,15 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   ctx = await browser.newContext({ viewport:{width:390,height:844} });
   page = await ctx.newPage();
   const old40 = addDays(t0,-40), ahead30 = addDays(t0,30);
+  // Today's copy was "saved earlier today": an hour ago, or half-way back to midnight when the tests run in the first two
+  // hours of the day. (Until 15 Dec 2026 this was always an hour ago, so a run between midnight and 1 am saw, correctly,
+  // "saved on <yesterday>" and failed the check below. The app was right; the test's clock was not.)
+  const savedEarlier = Date.now() - Math.min(3600e3, Math.floor((Date.now() - t0.getTime())/2));
   const seeded = { 'pref:cal':'gregorian', 'pref:txt':'nkjv', 'pref:scale':'120', 'pref:greek':'1', 'pref:installDismissed':'1',
     'pref:lang':'par', 'pref:gkEd':'rp', 'reader:pos':JSON.stringify({b:43,c:3,v:16}),
     'user:bookmarks':JSON.stringify([{b:43,c:3,v:16,s:'For God so loved',t:1}]), 'user:highlights':JSON.stringify([{b:45,c:8,v:28,s:'All things',t:2}]),
     'user:fastlog':JSON.stringify({'2026-07-22':'k'}),
-    [dayKey(t0)]: JSON.stringify({t:Date.now()-3600e3, data:MOCK}), [dayKey(old40)]: JSON.stringify({t:1, data:MOCK}), [dayKey(ahead30)]: JSON.stringify({t:Date.now(), data:MOCK}),
+    [dayKey(t0)]: JSON.stringify({t:savedEarlier, data:MOCK}), [dayKey(old40)]: JSON.stringify({t:1, data:MOCK}), [dayKey(ahead30)]: JSON.stringify({t:Date.now(), data:MOCK}),
     'nkjv:45:9': JSON.stringify([{verse:1,text:'saved NKJV'}]) };
   await page.addInitScript(s=>{ if(!sessionStorage.getItem('seeded')){ for(const k in s) localStorage.setItem(k,s[k]); sessionStorage.setItem('seeded','1'); } }, seeded);
   bollsCalls = 0;
@@ -957,7 +979,7 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('v33/v34 choices honoured: Old Calendar, size 120%, Greek → Parallel, install dismissed', /Old\sStyle/.test(honoured.alt) && honoured.lang==='par' && honoured.rs==='1.2' && honoured.banner);
   check('a reader who had the NKJV in version 34 now gets the KJV, and the NKJV source is not contacted', honoured.badges==='KJV,KJV,KJV' && bollsCalls===0);
   check('saved day opens with no connection; the notice says it is a saved copy, of which day, and when it was saved',
-    honoured.off && /Cyrus/.test(honoured.summary) && honoured.offTxt.indexOf('Showing the copy of '+fmtLong(t0)+' saved today at')>-1);
+    honoured.off && /Cyrus/.test(honoured.summary) && honoured.offTxt.indexOf('Showing the copy of '+fmtLong(t0)+' saved today at')>-1 || console.log('saved day:', honoured.off, honoured.summary, honoured.offTxt));
   await page.waitForTimeout(5200);                                  // housekeeping runs 5 s after opening
   const kept = await page.evaluate(s=>{ const out={}; for(const k in s) out[k]=localStorage.getItem(k)===s[k]; return out; }, seeded);
   const personal = Object.keys(seeded).filter(k=>/^(pref|user|reader):/.test(k));
@@ -2494,6 +2516,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   check('v39 the review copy redistributes nothing with an unresolved licence: only public-domain sayings, each checked against two copies ('+pvF.quotes.length+'); no parish bank details; search engines asked not to index it',
     pvF.quotes.length>=6 && pvF.quotes.every(q=>q.licence==='Public domain' && q.verified && q.verified.against.length>=2) && !/032-695|id="supportOverlay"/.test(pvHtml) &&
     /<meta name="robots" content="noindex, nofollow">/.test(pvHtml) || console.log(pvF.quotes.length));
+  check('the review copy carries the two support links (the monastery’s donation page, the press’s shop) and, as before, nothing of the parish’s bank details',
+    /id="supportHtm" href="https:\/\/jordanville\.org\/donate\/"/.test(pvHtml) && /id="supportSip" href="https:\/\/www\.stinnocentpress\.com\/collections\/all"/.test(pvHtml) &&
+    !/id="supportLink"|id="supportLink2"|Westpac|458 013/.test(pvHtml));
   let liveRoot = DIR;
   const SWPORT = 8098, swBase = `http://localhost:${SWPORT}/daily-readings/`;
   const swServer = await serve(SWPORT, [['/daily-readings/preview/', PREV], ['/daily-readings/', ()=>liveRoot]]);

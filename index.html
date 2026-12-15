@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-1n9XI10a0Rp/CkcW0kfibY6WLzfckYYxqUzKW4XNq2E='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-F7Tu5WLWPPfYiABUbXhL2xh8vsVIKXkvlbwDkQn0npA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Readings</title>
 <meta name="description" content="Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.">
@@ -976,6 +976,7 @@
           <div class="cbody">
             <ul id="commemList"></ul>
             <p class="tattr hidden" id="commemSuppNote">✦ Not in the daily data: added from the ROCOR calendar, or from the parish supplement (to be confirmed by Fr Dionysios).</p>
+            <p class="tattr hidden" id="commemCal"></p>
             <p class="tattr hidden" id="commemHidden"></p>
             <a class="clink" id="commemLink" href="https://orthochristian.com/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">The complete list of the day’s saints — OrthoChristian →</a>
             <div class="lives hidden" id="livesCard">
@@ -1375,7 +1376,8 @@
           <p>Fasting follows the Typikon as kept in ROCOR — on the days it covers, as given in the St. Innocent Liturgical Calendar — and is the Church’s general norm: it does not apply in the same way to everyone, and individual fasting should be discussed with your spiritual father. Liturgical colours follow the ROCOR Liturgical Handbook (Diocese of Great Britain and Western Europe); a parish may differ.</p>
           <p class="eyebrow abouth">Known calendar limitations</p>
           <ul class="limits" id="limitsList">
-            <li>The day’s readings and saints come from orthocal.info, whose data follows the OCA’s calendar. The ROCOR differences confirmed so far are corrected and marked on the day; others may remain.</li>
+            <li>The day’s readings come from orthocal.info, whose data follows the OCA’s calendar; so do the saints on days outside the St. Innocent Liturgical Calendar’s year. The ROCOR differences confirmed so far are corrected and marked on the day; others may remain.</li>
+            <li>On the days covered by the St. Innocent Liturgical Calendar the line under the date and Saints of the Day give that calendar’s main commemorations, in its own wording. The printed calendar lists many more saints for each day.</li>
             <li>On the days covered by the St. Innocent Liturgical Calendar (listed under Sources) the fast is the one that calendar gives. On other days it is worked out on the device from the Typikon as kept in ROCOR; days with an open question are marked “to be confirmed” or “practice varies”.</li>
             <li>A strict fast may mean dry food (xerophagy) or food without oil; the app tells these apart only on days taken from the St. Innocent Liturgical Calendar.</li>
             <li>The Lives of the Saints follow the Greek Horologion, whose date for a saint can differ by a day or two.</li>
@@ -1577,7 +1579,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "f3eca65e78", APP_EDITION = "personal";
+  var APP_VERSION = "39", APP_BUILD = "829d1c810d", APP_EDITION = "personal";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "orthodox-readings-";
@@ -1877,8 +1879,10 @@
 
     // Without the day's data the app shows only what it can work out exactly — the dates, the tone, the
     // season, a great feast and the fasting rule. Readings and saints are never guessed.
-    var rule = dayRule(t0), fi = fastInfo(t0);
-    el("summary").textContent = data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || "");
+    // On the days a printed ROCOR calendar covers (the St. Innocent Liturgical Calendar, 22-saints-calendar.js) the line
+    // under the date and the saints are that calendar's own, so they are shown with or without a connection.
+    var rule = dayRule(t0), fi = fastInfo(t0), cs = calSaints(t0);
+    el("summary").textContent = cs ? cs.h : (data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || ""));
 
     // Fast — in plain words (fastInfo in 20-engines.js), with the reason for any allowance. On the days a printed ROCOR
     // calendar covers (the St. Innocent Liturgical Calendar, 21-fast-calendar.js) it is that calendar's fast, and the note
@@ -1906,7 +1910,8 @@
     if(srcF && srcF.lv!==rule.lv && !fi.cal){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
 
-    // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline
+    // Commemorations. On a day the printed calendar covers: its main commemorations, in its order and wording. On other
+    // days the FULL list of the day's data: union of titles + feasts + saints (deduped), minus the headline
     var summary = el("summary").textContent;
     var seen = {}, list = [];
     function addCommem(v){
@@ -1921,34 +1926,48 @@
       if(v === summary) return;         // already shown as the headline
       list.push(v);
     }
-    (data && Array.isArray(data.titles) ? data.titles : []).forEach(addCommem);
-    ["feasts","saints"].forEach(function(k){
-      if(data && Array.isArray(data[k])) data[k].forEach(function(x){
-        addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
+    var hidden = 0, moved = [];
+    if(cs) list = cs.s.slice();
+    else {
+      (data && Array.isArray(data.titles) ? data.titles : []).forEach(addCommem);
+      ["feasts","saints"].forEach(function(k){
+        if(data && Array.isArray(data[k])) data[k].forEach(function(x){
+          addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
+        });
       });
-    });
-    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
-    // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
-    var hidden = list.filter(isMemorialOnly).length;
-    var moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
-    list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
+      // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
+      // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
+      hidden = list.filter(isMemorialOnly).length;
+      moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
+      list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
+    }
     var ul = el("commemList"); ul.innerHTML="";
     list.forEach(function(t){ ul.appendChild(mk("li", "", t)); });
-    // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT)
-    var supp = data ? supplementFor(state.date, [summary].concat(list)) : [];
+    // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT). Beside the printed
+    // calendar's list only what that list does not already name is added, and nothing that concerns the source data.
+    var supp = (data || cs) ? supplementFor(state.date, [summary].concat(list)) : [];
+    if(cs) supp = supp.filter(function(x){ return x.src!==SUPP_SRC.moved; });
     supp.forEach(function(s){ var li=mk("li", "supp", s.t); li.appendChild(mk("small","sref"," — "+s.src)); ul.appendChild(li); });
     // A ROCOR feast the data lacks heads the day when the data has only the weekday's name (e.g. the Kazan Icon)
     var rocorFeast = supp.filter(function(x){ return x.feast; })[0];
-    if(rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
+    if(!cs && rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
+    el("commemSuppNote").textContent = cs ? "✦ Not among the calendar’s main commemorations above: added from the parish supplement (to be confirmed by Fr Dionysios), or from the ROCOR diocesan calendar."
+      : "✦ Not in the daily data: added from the ROCOR calendar, or from the parish supplement (to be confirmed by Fr Dionysios).";
     show(el("commemSuppNote"), supp.length>0);
+    // The credit the press asked for, on the days its calendar supplies the names
+    el("commemCal").textContent = cs ? "The day’s main commemorations, named as in the "+cs.title+" (St. Innocent Press), with the press’s blessing. The printed calendar lists every saint of the day." : "";
+    show(el("commemCal"), !!cs);
     el("commemHidden").textContent = [hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
       : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "",
       moved.map(function(m){ return "Not listed here: "+m.why+"."; }).join(" ")].filter(Boolean).join(" ");
     show(el("commemHidden"), hidden>0 || moved.length>0);
     el("commemLink").setAttribute("href", orthoChristianURL(state.date));
     el("commemCount").textContent = String(list.length+supp.length);
+    // The closed card shows the first name; a very long one (a commemoration that lists its companions) is cut short there
     var peek = list.filter(function(t){ return !/^begin/i.test(t); });
-    el("commemPeek").textContent = (peek[0] || list[0] || (supp[0] && supp[0].t) || "") + ((list.length+supp.length)>1 ? " …" : "");
+    var pk = peek[0] || list[0] || (supp[0] && supp[0].t) || "", pkCut = pk.length>120;
+    if(pkCut) pk = pk.slice(0, pk.lastIndexOf(" ", 118)).replace(/[,;:]$/, "");
+    el("commemPeek").textContent = pk + ((pkCut || (list.length+supp.length)>1) ? " …" : "");
 
     // Service notes
     var notes = data && data.service_notes;
@@ -1962,8 +1981,8 @@
     var readings = (data && data.readings) || [];
     if(!data){
       var off=mk("div","card"); off.id="offlineDay";
-      off.appendChild(mk("p","eyebrow","Readings and saints"));
-      var op=mk("p","note","The readings, saints and fast of this day need a connection the first time. Days you have opened, and the days you save in Settings → Offline reading, are kept on this device. The New Testament can be read in the Scripture tab.");
+      off.appendChild(mk("p","eyebrow", cs ? "Readings" : "Readings and saints"));
+      var op=mk("p","note",(cs ? "The readings of this day need a connection the first time." : "The readings, saints and fast of this day need a connection the first time.")+" Days you have opened, and the days you save in Settings → Offline reading, are kept on this device. The New Testament can be read in the Scripture tab.");
       op.style.margin="8px 0 0"; off.appendChild(op);
       wrap.appendChild(off);
     } else if(readings.length===0){
@@ -2818,6 +2837,420 @@
     }
     return null;
   }
+  // ---------- The day's main commemorations as a printed ROCOR calendar names them ----------
+  // From 14 January 2027 to 13 January 2028 (1 January – 31 December 2027, Old Style) the line under the date and the
+  // list under "Saints of the Day" are taken from the St. Innocent Liturgical Calendar 2027 (St. Innocent Press;
+  // published with the blessing of Metropolitan Nicholas, First Hierarch of ROCOR), used with the press's blessing of
+  // 14 December 2026, which covers "the names of the main saints ... set out in the app's own layout, with credit"
+  // (docs/PERMISSIONS.md). JK asked on 15 December 2026 that the app take its saints from this calendar.
+  //   What is recorded for each day, in the calendar's own wording:
+  //     first  - the line under the date: the calendar's name for the day when it has one (a feast, a Sunday, a special
+  //              day) followed by any saint it ranks with a polyeleos or a vigil; on a plain weekday, the feast period,
+  //              if any, and the saints so ranked or, when there are none, the first saint the calendar lists.
+  //              (A list of numbers stands for those names of the day, joined by "; ".)
+  //     then   - the main commemorations in the calendar's order: the feast period, the first saint listed, and every
+  //              entry the calendar marks with a rank sign, bold type or its own Epistle and Gospel.
+  //   The calendar lists about a dozen commemorations a day; only these main ones are shown, and nothing else of the
+  //   calendar is reproduced: its pages, its full lists and its service instructions must never be added here.
+  //   The rules, the few hand decisions and the checks are in data/rocor/registry.json (rule S1). Each year a table is
+  //   added from that year's calendar; outside the tables the saints come from the day's data as before.
+  //   Table checksum (SHA-256 of the days as JSON, headline first): 8f0659d71bf46f03c135fbeb39156acde3e8497f6d5d39b688024f46a0e08883
+  var CAL_SAINTS = [
+    { id:"sip2027", from:[2027,0,14], title:"St. Innocent Liturgical Calendar 2027", days:[
+      // January 2027
+      ["Circumcision of the Lord & Thursday of the 33rd Week after Pentecost","Circumcision of the Lord","St. Basil the Great, archbishop of Caesarea in Cappadocia (†379)"],
+      [[0,2],"Forefeast of Theophany","St. Sylvester, pope of Rome (†335)","Repose (†1833) and Second Finding of the Relics (1991), of Venerable Seraphim, Wonderworker of Sarov","Righteous Juliana of Lazarevo (†1604)"],
+      ["Saturday before Theophany; Saturday of the 33rd Week after Pentecost","Forefeast of Theophany","Holy Prophet Malachi (4th C. BC)","Martyr Gordius of Cappadocia (4th C)"],
+      ["Sunday before Theophany: 33rd Sunday after Pentecost","Forefeast of Theophany","Synaxis of the Seventy Apostles: James, the Brother of the Lord, Mark the Evangelist, Luke the Evangelist, Cleopas, Symeon, Barnabus, Justus, Thaddeus, Ananias, Stephen, Philip, Prochorus, Nicanor, Timon, Parmenas, Timothy, Titus, Philemon, Onesimus, Epaphras, Archippus, Silas, Silvanus, Crescens, Crispus, Epenetus, Andronicus, Stachys, Amplias, Urban, Narcissus, Apelles, Aristobulus, Herodion, Agabus, Rufus, Asyncritus, Phlegon, Hermes, Patrobus, Hermas, Linus, Gaius, Philologus, Lucius, Jason, Sosipater, Olympas, Tertius, Erastus, Quartus, Euodias, Onesiphorus, Clement, Sosthenes, Apollos, Tychicus, Epaphroditus, Carpus, Quadratus, Mark, Zenas, Aristarchus, Pudens, Trophimus, Mark, Artemas, Aquila, Fortunatus and Achaicus, Dionysius the Areopagite and Symeon Niger (1st–2nd C)"],
+      [[0,1],"Eve of Theophany","Hieromartyr Theopemptus, bishop of Nicomedia and Martyr Theonas the Sorcerer (†303)"],
+      ["Feast of Theophany & Tuesday of the 34th Week after Pentecost","Theophany: Baptism of Our Lord, God and Savior Jesus Christ"],
+      [[0,1],"Afterfeast of Theophany","Synaxis of the Holy Glorious Prophet, Forerunner and Baptist of the Lord, John"],
+      [[0,1],"Afterfeast of Theophany","Venerable George the Chozebite (7th C)","Hieromartyr Isidore, priest and 72 with him who suffered from the Latins at Yuriev (Dorpats), Estonia (†1472)"],
+      [[0,2],"Afterfeast of Theophany","Martyr Polyeuctus of Melitene in Armenia (†259)","Hieromartyr Philip, metropolitan of Moscow and All Russia (†1569)"],
+      ["Saturday after Theophany: Saturday of the 34th Week after Pentecost; St. Theophan the Recluse of Vysha Monastery (†1894)","Afterfeast of Theophany","St. Gregory, bishop of Nyssa (†395)","St. Theophan the Recluse of Vysha Monastery (†1894)","Venerable Paul of Komelsk (Obnora) (†1429)"],
+      ["34th Sunday after Pentecost; Venerable Theodosius the Great, Founder of Coenobitic Monasticism (†529)","Afterfeast of Theophany","Venerable Theodosius the Great, Founder of Coenobitic Monasticism (†529)","Venerable Michael of Klops (†c.1453)"],
+      [[0,1],"Afterfeast of Theophany","Virgin-martyr Tatiana of Rome and those who suffered with her (†c.226-235)","St. Sava I, archbishop of Serbia (†1237)"],
+      [[0,1],"Afterfeast of Theophany","Martyrs Hermylus and Stratonicus of Belgrade (†c.315)","Holy Fathers slain at Sinai and Raithu (4th–5th C): Isaiah, Sabbas, Moses and his disciple Moses, Jeremiah, Paul, Adam, Sergius, Domnus, Proclus, Hypatius, Isaac, Macarius, Mark, Eusebius, Benjamin, Elias and others with them (transferred from Jan. 14th)"],
+      [[0,2],"Apodosis of Theophany","Holy Fathers slain at Sinai and Raithu (4th–5th C): Isaiah, Sabbas, Moses and his disciple Moses, Jeremiah, Paul, Adam, Sergius, Domnus, Proclus, Hypatius, Isaac, Macarius, Mark, Eusebius, Benjamin, Elias and others with them","St. Nina, Equal-to-the-Apostles and Enlightener of Georgia (†335)"],
+      [[0],"Venerable Paul of Thebes (†341)"],
+      [[0],"Veneration of the precious Chains of the Holy and All-Glorious Apostle Peter"],
+      [[0],"Venerable Anthony the Great (†356)","Translation of the relics of New Nun-martyrs Grand Duchess Elizabeth and Barbara to Jerusalem (1921)"],
+      ["35th Sunday after Pentecost","Sts. Athanasius the Great (†373) and Cyril (†444), archbishops of Alexandria"],
+      // February 2027
+      [[0],"Venerable Macarius the Great, of Egypt (†390)","St. Mark, archbishop of Ephesus (†c.1444)"],
+      [[0],"Venerable Euthymius the Great (†473)"],
+      [[0],"Venerable Maximus the Confessor (†662)","Venerable Maximus the Greek (†1556)"],
+      [[0],"Apostle Timothy of the Seventy (†96)"],
+      [[0],"Hieromartyr Clement, bishop of Ancyra and Martyr Agathangelus (†312)"],
+      [[1],"Venerable Xenia of Rome (†c.430)","Blessed Xenia of St. Petersburg, fool-for-Christ (†1803)"],
+      ["36th Sunday after Pentecost; Holy New Martyrs and Confessors of Russia","St. Gregory the Theologian, archbishop of Constantinople (†389)","New Hieromartyr Vladimir, metropolitan of Kiev (†1918)","Holy New Martyrs and Confessors of Russia"],
+      [[0],"Venerable Xenophon with his wife Maria and their sons Arcadius and John (5th–6th C)"],
+      [[0,1],"Transferred from Sunday: St. Gregory the Theologian, archbishop of Constantinople (†389)","Translation of the Relics of St. John Chrysostom, archbishop of Constantinople (438)"],
+      [[0],"Venerable Ephraim the Syrian (†378)","Venerable Isaac the Syrian, bishop of Nineveh (7th C)"],
+      [[0],"Translation of the relics of the Hieromartyr Ignatius the Godbearer (438)"],
+      ["Friday of the 37th Week after Pentecost: Synaxis of the Three Great Hierarchs","Synaxis of the ‘Three Hierarchs’ – Basil the Great (†379), Gregory the Theologian (†389), and John Chrysostom (†407)"],
+      [[0],"Holy Wonderworkers and Unmercenary Martyrs Cyrus and John and together with them the Martyr Athanasia and her daughters: Theoctista, Theodota and Eudoxia (†311)","Venerable Nicetas, recluse of the Kiev Caves, bishop of Novgorod (†1108)"],
+      ["37th Sunday after Pentecost (Zaccheus Sunday)","Forefeast of the Meeting of the Lord","Martyr Tryphon of Apamea (†250)"],
+      ["Meeting of our Lord, God and Savior Jesus Christ in the Temple, Monday of the 38th Week after Pentecost","Meeting of our Lord, God and Savior Jesus Christ in the Temple"],
+      [[0,2],"Afterfeast of the Meeting of the Lord","Holy and Righteous Symeon the God-Receiver and Anna the Prophetess (1st C)","Holy Equal-to-the-Apostles Nicholas, archbishop of Japan (†1912) and Innocent, metropolitan of Moscow (†1879)"],
+      [[0,1],"Afterfeast of the Meeting of the Lord","Venerable Isidore of Pelusium (†c.436)"],
+      [[0,2],"Afterfeast of the Meeting of the Lord","Martyr Agatha of Palermo (†251)","Repose of St. Theodosius, archbishop of Chernigov (†1696)"],
+      [[0,1],"Afterfeast of the Meeting of the Lord","St. Bucolus, bishop of Smyrna (†c.100)","St. Photius, patriarch of Constantinople (†891)"],
+      [[0,1],"Afterfeast of the Meeting of the Lord","Venerable Parthenius, bishop of Lampsacus (4th C)"],
+      ["Sunday of the Publican and the Pharisee","Afterfeast of the Meeting of the Lord","Great Martyr Theodore Stratelates, ‘the General’ (†219)","Holy Prophet Zachariah the Sickle-Seer (†c.520 BC)"],
+      ["Monday of the Fast-free Week","Apodosis of the Meeting of the Lord","Martyr Nicephorus of Antioch in Syria (†c.257)"],
+      ["Tuesday of the Fast-free Week","Hieromartyr Charalampus, bishop of Magnesia and with him the Martyrs Porphyrius and Baptus and three women Martyrs (†202)","Holy Right-believing Great Princess Anna of Novgorod (†1056)"],
+      ["Wednesday of the Fast-free Week","Hieromartyr Blaise, bishop of Sebaste and with him two youths and seven women (†c.316)","Holy Right-believing Prince Vsevolod (Gabriel in baptism), Wonderworker of Pskov (†1138)","Venerable Demetrius of Priluki (†1392)","New Martyr George of Sofia (†1515)"],
+      ["Thursday of the Fast-free Week; St. Alexius, metropolitan of Moscow and all Russia (†1378)","St. Meletius, archbishop of Antioch (†381)","St. Alexius, metropolitan of Moscow and all Russia (†1378)","‘Iveron’ Icon of the Mother of God (9th C)"],
+      ["Friday of the Fast-free Week","Venerable Martinian (†422)"],
+      ["Saturday of the Fast-free Week; Repose of St. Cyril (Constantine in the schema), Equal-to-the-Apostles and Teacher of the Slavs (†869)","Venerable Auxentius of Bithynia (†c.470)","Repose of St. Cyril (Constantine in the schema), Equal-to-the-Apostles and Teacher of the Slavs (†869)"],
+      ["Sunday of the Prodigal Son","Apostle Onesimus of the Seventy (†c.109)"],
+      // March 2027
+      ["Meatfare Monday","Martyrs Pamphilus the priest and with him: Valens the deacon, Paul, Seleucus, Porphyrius, Theodulus, Julian, and five Egyptians: Elias, Jeremiah, Isaiah, Samuel and Daniel (†c.307-309)"],
+      ["Meatfare Tuesday; Hieromartyr Hermogenes, Patriarch of Moscow and All Russia (†1612)","Great Martyr Theodore the Recruit (†c.306)","Hieromartyr Hermogenes, Patriarch of Moscow and All Russia (†1612)"],
+      ["Meatfare Wednesday","St. Leo the Great, Pope of Rome (†461)"],
+      ["Meatfare Thursday","Apostles of the Seventy: Archippus, Philemon and martyred Equal-to-the-Apostles Apphia (1st C)"],
+      ["Meatfare Friday","Venerable Leo, bishop of Catania (†780)","Monk-martyr Cornelius, abbot of the Pskov Caves and his disciple, Venerable Bassian of Murom (†1570)"],
+      ["Memorial Saturday: Commemoration of the Departed","Venerable Timothy of Symbola (†795)","‘Kozelshchina’ Icon of the Mother of God"],
+      ["Meatfare Sunday (Sunday of the Dread Judgement)","Finding of the relics of the Martyrs at the Gate of Eugenius at Constantinople (c.400)"],
+      ["Cheesefare Monday","Hieromartyr Polycarp, bishop of Smyrna (†167)"],
+      ["Cheesefare Tuesday; First (4th C) and second (452) finding of the Honorable Head of the Holy Glorious Prophet, Forerunner and Baptist of the Lord, John","First (4th C) and second (452) finding of the Honorable Head of the Holy Glorious Prophet, Forerunner and Baptist of the Lord, John"],
+      ["Cheesefare Wednesday","St. Tarasius, archbishop of Constantinople (†806)"],
+      ["Cheesefare Thursday","St. Porphyrius, archbishop of Gaza (†420)"],
+      ["Cheesefare Friday","Venerable Procopius of Decapolis, confessor (†c.750)"],
+      ["Cheesefare Saturday: Commemoration of all the saints, who showed forth in asceticism","Venerable Basil the Confessor, companion of Venerable Procopius (†c.750)","Commemoration of all the saints who showed forth in asceticism"],
+      ["Cheesefare Sunday (Forgiveness Sunday): Commemoration of the Expulsion of Adam from Paradise","Nun-martyr Eudocia of Heliopolis (†152)"],
+      ["Clean Monday","Hieromartyr Theodotus, bishop of Cyrenia (†c.326)","St. Arsenius, bishop of Tver (†1409)","‘Reigning’ Icon of the Mother of God"],
+      ["Clean Tuesday","Martyrs Eutropius, Cleonicus and Basiliscus (†c.308)"],
+      ["Clean Wednesday","Venerable Gerasimus of the Jordan (†475)","Right-believing Prince Daniel of Moscow (†1303)"],
+      ["Clean Thursday","Martyr Conon of Isauria (1st C)"],
+      ["Clean Friday","42 Martyrs of Amorium: Theodore, Constantine, Aetius, Theophilus, Melissenus, Basoes, Callistus and others (†c.845)"],
+      ["Saturday of St. Theodore the Recruit","Hieromartyrs of Cherson: Ephraim (†c.315), Basil (†309), Eugene (†311), Elpidius (†311), Agathodorus (†311), Aetherius (†324) and Capito (†after 325)","St. Theodore Saturday: Great Martyr Theodore the Recruit (†c.306)"],
+      ["First Sunday of Lent: Triumph of Orthodoxy","Venerable Theophylact the Confessor, bishop of Nicomedia (†c.845)"],
+      ["Holy Forty Martyrs of Sebaste","Holy Forty Martyrs of Sebaste: Cyrion, Candidus, Domnus, Hesychius, Heraclius, Smaragdus, Eunoicus, Valens, Vivianus, Claudius, Priscus, Theodulus, Eutychius, John, Xanthias, Helianus, Sisinius, Angus, Aetius, Flavius, Acacius, Ecdicius, Lysimachus, Alexander, Elias, Gorgonius, Theophilus, Dometian, Gaius, Leontius, Athanasius, Cyril, Sacerdon, Nicholas, Valerius, Philoctimon, Severian, Chudion, Aglaius and Meliton (†c.320)","Martyr Urpasianus of Nicomedia (†c.295)"],
+      ["Martyr Quadratus and those with him at Corinth","Martyr Quadratus and those with him at Corinth: Cyprian, Dionysius, Anectus, Paul, Crescens, another Dionysius, Victorinus, Victor, Nicephorus, Claudius, Diodorus, Serapion, Papias, Leonidas and the holy women Chariessa, Nunechia, Basilissa, Nica, Calisa Gala, Galina, Theodora and many others (†250-258)"],
+      [[0],"St. Sophronius, patriarch of Jerusalem (†644)","St. Euthymius, archbishop of Novgorod (†1458)"],
+      [[0],"Venerable Theophanes the Confessor of Sigriane (†818)","St. Gregory the Dialogist, bishop of Rome (†604)"],
+      [[0],"Translation of the relics of St. Nicephorus, patriarch of Constantinople (846)"],
+      ["Second Saturday of Lent: Commemoration of the Departed","Venerable Benedict of Nursia (†543)"],
+      ["Second Sunday of Lent; Saint Gregory Palamas, Archbishop of Thessalonica","Martyr Agapius and with him Publius (Pauplius), Timolaus, Romulus, Dionysius, Dionysius, Alexander and Alexander (†302)","Saint Gregory Palamas, Archbishop of Thessalonica (†c.1360)"],
+      [[0],"Martyr Sabinas of Egypt (†287)"],
+      [[0],"Venerable Alexius the Man of God (†411)","Venerable Macarius, abbot of Kaliazin (†1483)"],
+      [[0],"St. Cyril, archbishop of Jerusalem (†386)","Martyr Edward, king of England (†979)"],
+      // April 2027
+      [[0],"Martyrs Chrysanthus and Daria and with them: Claudius with his wife Hilaria and their sons Jason and Maurus, Diodorus the priest, and Marianus the deacon (†283)"],
+      [[0],"Venerable Fathers slain at the Monastery of St. Sabbas: John, Sergius, Patrick and others (†796)"],
+      ["Third Saturday of Lent: Commemoration of the Departed","Venerable James of Catania, confessor, bishop (†after 775)"],
+      ["Third Sunday of Lent: Veneration of the Precious Cross","Hieromartyr Basil of Ancyra, priest (†363)"],
+      [[0],"Monk-martyr Nikon, bishop, and his 199 disciples with him (†251)"],
+      ["Tuesday of the Fourth Week of Lent; Forefeast of Annunciation","Forefeast of Annunciation","St. Artemon, bishop of Seleucia of Pisidia (2nd C)"],
+      ["Annunciation & Wednesday of the Fourth Week of Lent","Annunciation of our Most Holy Lady, Theotokos and Ever-Virgin Mary","St. Tikhon the Confessor, patriarch of Moscow and of all Russia (†1925)"],
+      [[0,1],"Apodosis of the Annunciation","Synaxis of the Archangel Gabriel"],
+      [[0],"Martyr Matrona of Thessalonica (3rd C)"],
+      ["Fourth Saturday of Lent: Commemoration of the Departed","Venerable Hilarion the New, abbot of the Pelekete monastery (†c.754)"],
+      ["Fourth Sunday of Lent: Venerable John Climacus","Hieromartyrs Mark, bishop of Arethusa, Cyril the deacon, and others who suffered under Julian the Apostate (†c.360-363)"],
+      [[0],"Venerable John Climacus of Sinai, author of The Ladder (†649)","St. Sophronius, archbishop of Irkutsk (†1771)"],
+      [[0],"St. Hypatius the Wonderworker, bishop of Gangra (†360)","St. Innocent, metropolitan of Moscow (†1879)","‘Iveron’ Icon of the Mother of God"],
+      [[0],"Venerable Mary of Egypt (†522)","Venerable Euthymius, archimandrite of Suzdal (†1404)"],
+      ["Thursday of the Great Canon of St. Andrew","Venerable Titus the Wonderworker (9th C)"],
+      [[0],"Venerable Nicetas the Confessor, abbot of Medikion (†824)"],
+      ["Fifth Saturday of Lent: Laudation of the Most Holy Theotokos","Venerable Joseph the Hymnographer (†883)"],
+      ["Fifth Sunday of Lent: Venerable Mary of Egypt","Martyrs Theodulus and Agathopodes and those with them (†c.303)"],
+      [[1],"St. Eutychius, patriarch of Constantinople (†582)","Holy Equal-to-the-Apostles Methodius, archbishop of Moravia, enlightener of the Slavs (†885)"],
+      [[0],"Venerable George, bishop of Mytilene (†820)"],
+      [[0],"Apostles of the Seventy: Herodion (Rodion), Agabus, Rufus, Asyncritus, Phlegon, Hermes and those who suffered with them (1st C)"],
+      [[0],"Martyr Eupsychius of Caesarea (†362)"],
+      [[0],"Martyrs Terence, Pompeius and with them: Africanus, Maximus, Macarius, Zeno, Alexander and 33 others (†249-251)","New Hieromartyr Gregory V, patriarch of Constantinople (†1821)"],
+      ["Commemoration of the Resurrection of Righteous Lazarus, the four-days dead","Hieromartyr Antipas, bishop of Pergamus (†c.68)","Righteous Lazarus, the four-days dead, and his sisters Martha and Mary (1st C)"],
+      ["Entrance of our Lord into Jerusalem (Palm Sunday)","Venerable Basil, bishop of Parium (†754)"],
+      ["Great and Holy Monday","Hieromartyr Artemon, priest of Laodicea (†303)"],
+      ["Great and Holy Tuesday","St. Martin the Confessor, pope of Rome (†655)","Martyrs Anthony, John and Eustathius of Vilnius (†1347)"],
+      ["Great and Holy Wednesday","Holy Apostles of the Seventy: Aristarchus, Pudens and Trophimus (†c.67)"],
+      ["Great and Holy Thursday: Commemoration of the Mystical Supper","Virgin-martyrs Agape, Irene and Chiona in Illyria (†304)"],
+      ["Great and Holy Friday: Remembrance of the Holy and Salvific Passion of our Lord Jesus Christ","Hieromartyrs Symeon, bishop of Persia, and with him: Abdechalas and Ananias, priests, Martyrs Ustazad the eunuch, Fusicus, his daughter Ascitrea, Azat and many others (†344)","Venerable Zosimus of Solovki (†1478)"],
+      // May 2027
+      ["Great and Holy Saturday","Venerable John, disciple of St. Gregory of Decapolis (†850)"],
+      ["PASCHA: The Bright and Glorious Resurrection of our Lord, God and Savior Jesus Christ","Venerable John of the Ancient Caves (8th C)","St. Matrona the Blind of Moscow (†1952)"],
+      ["Bright Monday","Venerable Theodore Trichinas (‘Hair-shirt wearer’) (†400)","Child-martyr Gabriel of Slutsk (†1690)"],
+      ["Bright Tuesday","Hieromartyr Januarius, bishop of Benevento and those with him: Festus, Proclus and Sosius, deacons; Desiderius, reader; Eutychius and Acutius, laymen (†c.305)"],
+      ["Bright Wednesday","Venerable Theodore the Sykeote, bishop of Anastasiopolis (†613)"],
+      ["Bright Thursday & St. George","Holy Great Martyr, Trophy-bearer and Wonderworker George (†303)"],
+      ["Bright Friday & Feast of the Life-Giving Spring of the Mother of God","Martyrs Sabbas Stratelates (‘the General’) and 70 soldiers with him (†272)"],
+      ["Bright Saturday","Holy Apostle and Evangelist Mark (†63)"],
+      ["Antipascha (Thomas Sunday)","Hieromartyr Basil, bishop of Amasea (†322)","St. Stephen, bishop of Perm (†1396)"],
+      [[0],"Apostle and Hieromartyr Symeon, bishop of Jerusalem, kinsman of the Lord (†107)"],
+      ["Tuesday of the Second Week after Pascha: Radonitsa (Day of Rejoicing)","Apostles of the Seventy Jason and Sosipater, and those with them: Virgin-martyr Kerkyra and Martyrs Saturninus, Jakischolus, Faustianus, Januarius, Marsalius, Euphrasius, Mammius, Murinus, Zeno, Eusebius, Neon and Vitalis (1st C)"],
+      [[0],"Nine Martyrs of Cyzicus: Theognes, Rufus, Antipater, Theostichus, Artemas, Magnus, Theodotus, Thaumasius and Philemon (†c.299)","St. Basil of Ostrog (†1671)"],
+      [[0,1],"Holy Apostle James Zebedee (†44), brother of John the Theologian","St. Ignatius (Brianchaninov), bishop of the Caucasus and the Black Sea (†1867)"],
+      [[0],"Holy Prophet Jeremiah (6th C. BC)","Venerable Paphnutius of Borovsk (†1477)","New Monk-martyrs Acacius (†1813), Euthymius (†1814) and Ignatius (†1814) of Mt. Athos"],
+      [[2],"St. Athanasius the Great, patriarch of Alexandria (†373)","Right-believing Boris-Michael, Prince of Bulgaria (†907)","Translation of the relics of the Holy Passion-bearers Boris and Gleb, in Baptism Roman and David (1115)"],
+      ["Sunday of the Myrrh-bearing Women & St. Joseph of Arimathea and Nicodemus; Venerable Theodosius, abbot of the Kiev Caves (†1074)","Martyrs Timothy, reader, and Maura of Antinoe in Egypt (†c.304)","Venerable Theodosius, abbot of the Kiev Caves (†1074)","The Myrrh-bearing Women: Mary Magdalene; Mary, the wife of Cleopas; Joanna; Salome, mother of the sons of Zebedee; Susanna; Mary and Martha, sisters of St. Lazarus; and Mary, mother of the Apostle James","Righteous Joseph of Arimathea and Nicodemus"],
+      [[0],"Virgin-martyr Pelagia of Tarsus (†c.290)"],
+      [[0],"Great Martyr Irene (2nd C)"],
+      [[0],"Righteous Job the Long-suffering (c.2000-1500 BC)"],
+      [[0],"Commemoration of the Apparition of the Sign of the Precious Cross Over Jerusalem (357)","Venerable Nilus of Sora (†1508)"],
+      ["Friday of the Third Week after Pascha: Holy Apostle and Evangelist John the Theologian","Holy Apostle and Evangelist John the Theologian (†98-117)"],
+      [[0],"Translation of the relics of St. Nicholas the Wonderworker of Myra in Lycia (1087)"],
+      ["Sunday of the Paralytic; Holy Apostle Simon the Zealot (1st C)","Holy Apostle Simon the Zealot (1st C)"],
+      [[0],"Holy Equal-to-the-Apostles Methodius (†885) and Cyril, in schema Constantine, (†869), first teachers of the Slavs","Hieromartyr Joseph, metropolitan of Astrakhan (†1672)"],
+      [[0],"St. Epiphanius, bishop of Cyprus (†403), and St. Germanus, patriarch of Constantinople (†740)","Glorification of St. Hermogenes, patriarch of Moscow (1913)"],
+      ["Wednesday of the Fourth Week after Pascha, Mid-Pentecost","Mid-Pentecost"],
+      [[0,1],"Afterfeast of Mid-Pentecost","Martyr Isidore of Chios (†250)","Blessed Isidore, fool-for-Christ and wonderworker of Rostov (†1474)"],
+      [[0,1],"Afterfeast of Mid-Pentecost","Venerable Pachomius the Great (†348)","St. Isaiah, bishop of Rostov (†1090)","Right-believing Crown Prince Demetrius of Moscow (†1591)"],
+      [[0,1],"Afterfeast of Mid-Pentecost","Venerable Theodore the Sanctified (†368)","Translation of the relics of Venerable Ephraim, abbot of Perekom monastery, wonderworker of Novgorod (1545)"],
+      ["Sunday of the Samaritan Woman & Afterfeast of Mid-Pentecost","Afterfeast of Mid-Pentecost","Holy Apostle Andronicus of the Seventy and his helper, St. Junia (1st C)","Martyr Photina (Svetlana) the Samaritan woman (1st C)"],
+      [[0,1],"Afterfeast of Mid-Pentecost","Martyr Theodotus of Ancyra and with him the Seven Virgin-martyrs: Tecusa, Alexandra, Claudia, Phaine, Euphrasia, Matrona and Julia (†303)"],
+      // June 2027
+      [[0,2],"Afterfeast of Mid-Pentecost","Hieromartyrs Patrick, bishop of Prusa, and his companions: Acacius, Menander and Polyenus, priests (†c.100)","Holy Right-believing Great Prince Demetrius Donskoy of Moscow (†1389) and his wife Eudocia, Euphemia in monasticism (†1407)","Venerable Cornelius of Komel (†1537)"],
+      ["Wednesday of the Fifth Week after Pascha, Apodosis of Mid-Pentecost","Apodosis of Mid-Pentecost","Martyrs Thalelaeus and those with him: Alexander and Asterius (†284)","Finding of the relics of St. Alexius, metropolitan of Moscow, Wonderworker (1431)"],
+      [[0,2],"Holy Equal-to-the-Apostles Emperor Constantine the Great (†337) with his Mother Helen (†327)","Right-believing Prince Constantine (Yaroslav) of Murom (†1129) and his children: Michael and Theodore (12th C)","Meeting of the ‘Vladimir’ Icon of the Mother of God"],
+      [[0],"Martyr Basiliscus the Warrior (†c.308)"],
+      [[0],"St. Michael the Confessor, bishop of Synnada (†821)","Finding of the relics of St. Leontius, bishop of Rostov (1164)","Venerable Euphrosyne, princess of Polotsk (†1173)"],
+      ["Sunday of the Blind Man","Venerable Symeon Stylites of the Wonderful Mountain (†596)","Venerable Nikita the Stylite, wonderworker of Pereyaslavl’-Zalesski (†1186)"],
+      [[0],"Third Finding of the Honorable Head of the Holy Glorious Prophet, Forerunner and Baptist John (c.850)"],
+      [[0],"Apostles of the Seventy Carpus and Alphaeus (1st C)","Translation of the relics of the Great Martyr George the New of Sophia (†1515)"],
+      ["Apodosis of Pascha, Wednesday of the Sixth Week after Pascha","Apodosis of Pascha","Hieromartyr Therapontus, bishop of Sardis (†259)","Finding of the relics of Venerable Nilus of Stolben Island (1667)","Venerable John the Russian, the confessor (†1730)"],
+      ["Ascension of our Lord, God and Savior Jesus Christ & Thursday of the Sixth Week after Pascha","St. Nicetas the Confessor, bishop of Chalcedon (9th C)"],
+      [[0,1],"Afterfeast of the Ascension","Nun-martyr Theodosia, the virgin of Constantinople (†730)","Blessed John, fool-for-Christ, wonderworker of Ustiug (†1494)"],
+      [[0,1],"Afterfeast of the Ascension","Venerable Isaac of the Dalmatian Monastery, confessor (†383)"],
+      ["Sunday of the 318 Holy Fathers of the First Ecumenical Council (325)","Afterfeast of the Ascension","Apostle Hermes of the Seventy (1st C)","Commemoration of the 318 Holy Fathers of the First Ecumenical Council (325)"],
+      [[0,1],"Afterfeast of the Ascension","Martyr Justin the Philosopher, another Justin, and those with them at Rome: Chariton, his wife Charita, Euelpistus, Hierax, Paeon and Valerian (†166)","Venerable Dionysius of Glushitsa (Vologda) (†1437)"],
+      [[0,1],"Afterfeast of the Ascension","St. Nicephorus the Confessor, patriarch of Constantinople (†828)","Great Martyr John of Suceava (†1330)"],
+      [[0,1],"Afterfeast of the Ascension","Martyrs Lucillian and four youths with him: Claudius, Hypatius, Paul, Dionysius and Paula the Virgin (†c.270)"],
+      [[0,1],"Afterfeast of the Ascension","St. Metrophanes, first patriarch of Constantinople (†326)"],
+      ["Friday of the seventh Week after Pascha, Apodosis of the Ascension","Apodosis of the Ascension","Hieromartyr Dorotheus, bishop of Tyre (†362)"],
+      ["Saturday before Pentecost: Commemoration of the Departed","Venerable Bessarion of Egypt (†466)"],
+      ["Descent of the Holy Spirit on the Apostles (Pentecost Sunday)","Pentecost Sunday"],
+      [[0],"Holy Spirit Day","Translation of the relics of the Great Martyr Theodore Stratelates (4th C)"],
+      ["Third Day of Pentecost","St. Cyril, archbishop of Alexandria (†444)","Venerable Cyril of White Lake (†1427)"],
+      ["Pentecost Wednesday","Hieromartyr Timothy, bishop of Prusa (†363)","St. John (Maximovitch), metropolitan of Tobolsk (†1715)"],
+      ["Pentecost Thursday","Holy Apostles Bartholomew and Barnabas (1st C)","Hieromartyr Mitrophan, priest, and many others slain with him in Beijing, during the Boxer Rebellion (†1900)","‘Axion Estin’ (or ‘It Is Truly Meet’) and ‘Abulska’ Icons of the Mother of God"],
+      ["Pentecost Friday","Venerable Onuphrius the Great (†400)","Venerable Peter of Mt. Athos (†734)"],
+      ["Pentecost Saturday: Apodosis of Pentecost","Apodosis of Pentecost","Martyr Aquilina of Phoenicia (†293)"],
+      ["First Sunday after Pentecost: Feast of All Saints","Holy Prophet Elisha (9th C. BC)"],
+      [[1],"Holy Prophet Amos (8th C. BC)","St. Jonah, metropolitan of Moscow (†1461)","Venerable Jerome of Stridonium (†420)","Blessed Augustine, bishop of Hippo (†430)"],
+      [[0],"St. Tikhon, bishop of Amathus (†425)","Venerable Tikhon of Medyn’ Monastery (†1492)"],
+      [[0],"Martyrs Manuel, Sabel and Ishmael of Persia (†362)"],
+      // July 2027
+      [[0],"Martyr Leontius of Phoenicia and with him Hypatius and Theodulus (†73)"],
+      [[0,1],"Holy Apostle Jude, the Brother of the Lord (†c.80)","St. Job, patriarch of Moscow (†1607)","St. John, archbishop of Shanghai and San Francisco (†1966) (transferred to Saturday)"],
+      [[1],"Hieromartyr Methodius, bishop of Patara (†312)","St. John, archbishop of Shanghai and San Francisco (†1966) (transferred from June 19)","Venerable and God-bearing fathers, who have shown forth on the Holy Mountain of Athos. (transferred to the second Friday after Pentecost)"],
+      ["Second Sunday after Pentecost; All Saints of Russia","Martyr Julian of Tarsus (†c.305)","All Saints of Russia","Venerable and God-bearing fathers, who have shown forth on the Holy Mountain of Athos. (transferred to the second Friday after Pentecost)"],
+      [[0],"Hieromartyr Eusebius, bishop of Samosata (†380)"],
+      [[1],"Martyr Agrippina of Rome (†c.253)","Meeting of the Vladimir Icon of the Mother of God (1480)"],
+      ["Nativity of St. John the Baptist & Wednesday of the Third Week after Pentecost","Nativity of the Holy Glorious Prophet, Forerunner and Baptist of the Lord, John"],
+      [[0],"Virgin-martyr Febronia (†c.304)","Right-believing Prince Peter, in monasticism David, and Princess Febronia, in monasticism Euphrosyne, wonderworkers of Murom (†1228)"],
+      [[1],"Venerable David of Thessalonica (†540)","Appearance of the Tikhvin Icon of the Mother of God (1383)"],
+      [[0],"Venerable Sampson the Hospitable (†c.530)"],
+      ["Third Sunday after Pentecost; Venerable Sergius and Venerable Herman, the Wonderworkers of Valaam (†c.1353); Icon of the Mother of God ‘Of the Three Hands’ (8th C)","Translation of the Relics of the Unmercenary Healers and Wonderworkers Cyrus and John (412)","Venerable Sergius and Venerable Herman, the Wonderworkers of Valaam (†c.1353)","Icon of the Mother of God ‘Of the Three Hands’ (8th C)","Synaxis of the New Martyrs of the Turkish Yoke"],
+      ["Sts. Peter and Paul & Monday of the Fourth Week after Pentecost","Holy, Glorious and All-Praised Leaders of the Apostles, Peter and Paul"],
+      ["Synaxis of the Twelve Apostles","Synaxis of the Twelve Apostles: Peter, Andrew, James the son of Zebedee, his brother John, Philip, Bartholomew, Thomas, Matthew, James the son of Alpheus, Jude the brother of James (also known as Thaddeus), Simon the Zealot and Matthias"],
+      [[0],"Unmercenaries Cosmas and Damian of Rome (†284)","Venerable Nicodemus of the Holy Mountain (†1809)"],
+      [[0],"Placing of the Honorable Robe of the Most Holy Mother of God at Blachernae (5th C)"],
+      [[1],"Martyr Hyacinth of Caesarea in Cappadocia (†108)","Translation of the relics of Hieromartyr Philip, metropolitan of Moscow (1652)"],
+      ["Holy Royal Martyrs of Russia - Tsar Nicholas II, Tsaritsa Alexandra, Crown Prince Alexis, Grand Duchesses Olga, Tatiana, Maria and Anastasia, and those killed with them","St. Andrew, archbishop of Crete (†712) and Venerable Martha, Mother of Venerable Symeon of the Wonderous Mountain (†551)","Holy Royal Martyrs of Russia - Tsar Nicholas II, Tsaritsa Alexandra, Crown Prince Alexis, Grand Duchesses Olga, Tatiana, Maria and Anastasia, and those killed with them: Martyrs Eugene, Anna, John, Clement, John, Anastasia, Ekaterina, Basil, Elijah and Alexei (†1918)"],
+      ["Fourth Sunday after Pentecost; Venerable Athanasius of Mt. Athos (†1000); Finding of the relics of Venerable Sergius of Radonezh (1422); New Nun-martyrs Grand Duchess Elizabeth and Barbara, and with them Princes John, Igor, Constantine, Sergius, Vladimir and Martyr Theodore (†1918)","Venerable Athanasius of Mt. Athos (†1000)","Finding of the relics of Venerable Sergius of Radonezh (1422)","New Nun-martyrs Grand Duchess Elizabeth and Barbara, and with them Princes John, Igor, Constantine, Sergius, Vladimir and Martyr Theodore (†1918)"],
+      [[0],"Venerable Sisoes the Great (†429)","Finding of the relics of St. Juliana, princess of Olshansk (c.1550)"],
+      [[0],"Venerable Thomas of Mt. Maleon (10th C)"],
+      [[1],"Great Martyr Procopius of Caesarea (†303)","Appearance of the Kazan Icon of the Mother of God (1579)"],
+      [[0],"Hieromartyr Pancratius, bishop of Taormina (1st C)"],
+      [[2],"45 Martyrs at Nicopolis in Armenia: Leontius, Maurice, Daniel, Anthony, Alexander, Meneus, Anicetus, Sisinius, Verelad and others (†c.318)","Venerable Anthony of the Kiev Caves (†1073)","Placing of the Precious Robe of Our Lord Jesus Christ at Moscow (1625)"],
+      [[0],"Great Martyr Euphemia the All-Praised (†304)","Holy Equal-to-the-Apostles Olga (Helen in baptism), princess of Russia (†969)"],
+      ["Fifth Sunday after Pentecost","Martyrs Proclus and Hilary of Kallippi (2nd C)","‘Three-Handed’ Icon of the Mother of God"],
+      [[0],"Synaxis of Archangel Gabriel"],
+      [[0],"Holy Apostle Aquila of the Seventy (1st C)"],
+      [[0],"Holy Equal-to-the-Apostles, Grand Prince Vladimir (Basil in baptism), enlightener of the Russian people (†1015)"],
+      [[0],"Hieromartyr Athenogenes, bishop of Heracleopolis, and his ten disciples (†311)"],
+      [[0],"Great Martyr Marina (Margaret) of Antioch (4th C)"],
+      [[0],"Martyrs Emilian (†363) and Hyacinth (4th C) of Amastris"],
+      // August 2027
+      ["Sixth Sunday after Pentecost; First Finding of the relics of Venerable Seraphim the Wonderworker of Sarov (1903)","Venerable Macrina, sister of St. Basil the Great (†380)","First Finding of the relics of Venerable Seraphim the Wonderworker of Sarov (1903)","Commemoration of the Holy Fathers of the First Six Ecumenical Councils"],
+      [[0],"Prophet of God Elijah (Elias) the Tishbite (9th C. BC)"],
+      [[0],"Venerable Symeon, fool-for-Christ, and his fellow ascetic, St. John (†c.590)"],
+      [[0],"Holy Myrrh-bearer and Equal-to-the-Apostles Mary Magdalene (1st C)"],
+      [[1],"Martyrs Trophimus, Theophilus and 13 others in Lycia (†305)","Commemoration of the Miraculous Appearance of the Mother of God at Mt. Pochaev, which saved the monastery from the assault of the Turks (1675)"],
+      [[1],"Martyr Christina of Tyre (†c.300)","Right-believing Passion-bearers Princes Boris (Roman in baptism) and Gleb (David in baptism) (†1015)"],
+      [[0],"Dormition of Righteous Anna, mother of the Most Holy Theotokos (1st C)","Venerable Macarius of Zheltovod (†1444)"],
+      ["Seventh Sunday after Pentecost","Hieromartyr Hermolaus and with him: Hermippus and Hermocrates, priests of Nicomedia (†c.305)","Nun Martyr Paraskeva of Rome (2nd C)","Venerable Moses the Hungarian of the Kiev Caves (†c.1050)"],
+      [[0],"Great Martyr and Healer Panteleimon (†305)","Venerable Clement (†916), Angelar (†c.886), Gorazd (†896), Nahum (†910) and Sabbas (10th C), disciples of Sts. Cyril and Methodius"],
+      [[1],"Holy Apostles of the Seventy and Deacons: Prochorus, Nicanor, Timon and Parmenas (1st C)","Appearance of the Smolensk ‘Hodigitria’ Icon of the Mother of God","St. Pitirim, bishop of Tambov (†1698)"],
+      [[0],"Martyr Callinicus of Cilicia (†c.250)"],
+      [[0],"Apostles of the Seventy: Silas and Silvanus and those with them: Crescens, Epenetus and Andronicus (1st C)","Martyr John the Soldier (4th C)","Finding of the Relics of Venerable Herman of Solovki (1484)"],
+      [[0,1],"Forefeast of the Procession of the Precious Wood of the Life-Giving Cross of the Lord","Righteous Eudocimus of Cappadocia (9th C)"],
+      [[0],"Procession of the Precious Wood of the Life-giving Cross of the Lord","Holy Maccabean Martyrs: Abimus, Antonius, Gurias, Eleazar, Eusebonus, Alimus, Marcellus, their mother Solomonia and their teacher Eleazar (†166 BC)"],
+      ["Eighth Sunday after Pentecost","Translation of the relics of Protomartyr and Archdeacon Stephen (428)","Blessed Basil, fool-for-Christ, wonderworker of Moscow (†c.1557)"],
+      [[0],"Venerable Isaac (†383), Dalmatus (†after 446) and Faustus (5th C)","Venerable Anthony the Roman, wonderworker of Novgorod (†1147)"],
+      [[0],"Seven Youths (Seven Sleepers) of Ephesus: Maximilian, Exacustodian, Jamblicus, Martinian, Dionysius, John and Antoninus (†c.446)"],
+      [[0,1],"Forefeast of Transfiguration","Martyr Eusignius of Antioch (†362)"],
+      ["Holy Transfiguration of Our Lord, God and Savior Jesus Christ, Thursday of the Ninth Week after Pentecost","Holy Transfiguration of Our Lord, God and Savior Jesus Christ"],
+      [[0,1],"Afterfeast of Transfiguration","Monk-martyr Dometius of Persia and two disciples (†363)"],
+      [[0,2],"Afterfeast of Transfiguration","St. Emilian the Confessor, bishop of Cyzicus (†c.815)","First (1566) and Second (1992) Translations of the relics of the Venerable Zosimus and Sabbatius, wonderworkers of Solovki"],
+      ["Ninth Sunday after Pentecost; Holy Apostle Matthias (†c.63)","Afterfeast of Transfiguration","Holy Apostle Matthias (†c.63)"],
+      [[0,1],"Afterfeast of Transfiguration","Martyr Laurence, archdeacon of Rome (†258)"],
+      [[0,1],"Afterfeast of Transfiguration","Martyr Euplus, archdeacon (†304)"],
+      [[0,1],"Afterfeast of Transfiguration","Martyrs Photius and Anicetus, and many with them (†305-306)"],
+      [[0,2],"Apodosis of Transfiguration","Venerable Maximus the Confessor (†662)","St. Tikhon, bishop of Voronezh, wonderworker of Zadonsk (†1783)"],
+      [[0,1],"Forefeast of Dormition","Holy Prophet Micah (8th C. BC)","Translation of the relics of the Venerable Theodosius of the Kiev Caves (1091)"],
+      ["Dormition of the Theotokos & Saturday of the Tenth Week after Pentecost","Dormition of our Most Holy Lady Theotokos and Ever-Virgin Mary"],
+      ["Tenth Sunday after Pentecost","Afterfeast of Dormition","Translation of the Holy Icon of Christ ‘Not-Made-By-Hands’ from Edessa to Constantinople (944)"],
+      [[0,1],"Afterfeast of Dormition","Martyr Myron, priest of Cyzicus (†250)"],
+      [[0,1],"Afterfeast of Dormition","Martyrs Florus and Laurus of Illyria (2nd C)"],
+      // September 2027
+      [[0,1],"Afterfeast of Dormition","Martyr Andrew Stratelates and 2,593 soldiers with him (†284-305)"],
+      [[0,1],"Afterfeast of Dormition","Holy Prophet Samuel (11th C. BC)"],
+      [[0,1],"Afterfeast of Dormition","Holy Apostle Thaddeus of the Seventy (†c.44)","Venerable Abramius, wonderworker of Smolensk (†1220)"],
+      [[0,1],"Afterfeast of Dormition","Martyrs Agathonicus and with him: Zoticus, Theoprepius (Bogolep), Acindynus, Severian, Zeno and others (†305-311)"],
+      ["11th Sunday after Pentecost","Apodosis of Dormition","Martyr Lupus of Thessalonica (†c.306)"],
+      [[0],"Hieromartyr Eutychius, disciple of the Holy Apostle John the Theologian (1st C)","Translation of the relics of St. Peter, metropolitan of Moscow (1479)"],
+      [[0],"Return of the relics of the Apostle Bartholomew from Anastasiopolis to Lipari (580)","Holy Apostle Titus of the Seventy (1st C)"],
+      [[1],"Martyrs Adrian and Natalia and 23 martyrs with them (†305-311)","Meeting of the Vladimir Icon of the Most Holy Mother of God (1395)"],
+      [[0],"Venerable Poemen the Great (†c.450)"],
+      [[1],"Venerable Moses the Black of Scetis (†c.400)","Finding of the relics of the Venerable Job, abbot and wonderworker of Pochaev (1659)","Synaxis of the saints of the Kiev Far Caves"],
+      ["Beheading of St. John & Saturday of the 12th Week after Pentecost","Beheading of the Holy Glorious Prophet, Forerunner and Baptist of the Lord, John"],
+      ["12th Sunday after Pentecost; Translation of the relics of the Right-believing Great Prince Alexander (Alexius in Schema) Nevsky from Vladimir to St. Petersburg (1724); Finding of the relics of the Right-believing Great Prince Daniel of Moscow (1652)","Sts. Alexander (†340), John (†595) and Paul the New (†784), patriarchs of Constantinople","Translation of the relics of the Right-believing Great Prince Alexander (Alexius in Schema) Nevsky from Vladimir to St. Petersburg (1724)","Finding of the relics of the Right-believing Great Prince Daniel of Moscow (1652)","Venerable Alexander, abbot of Svir Monastery (†1533)"],
+      [[0],"Placing of the Venerable Sash of the Most Holy Mother of God in Constantinople (395)"],
+      [[0],"Church New Year","Ven. Symeon Stylites (†459) and his mother, Martha (†428)"],
+      [[0],"Martyr Mamas and his parents Theodotus and Rufina (3rd C)"],
+      ["Hieromartyr Anthimus, bishop of Nicomedia","Hieromartyr Anthimus, bishop of Nicomedia, and with him: Martyrs Theophilus the deacon, Dorotheus, Mardonius, Migdonius, Peter, Indes, Gorgonius, Zeno, Domna the virgin and Euthymius (†302)"],
+      [[1],"Hieromartyr Babylas, bishop of Antioch, and those with him: the youths Urban, Prilidian and Epolonius, and their mother Christodula (†251)","Finding of the relics of St. Ioasaph, bishop of Belgorod (1911)"],
+      [[0],"Holy Prophet Zachariah and Righteous Elizabeth, parents of St. John the Forerunner (1st C)","New Monk-martyr Athanasius of Brest-Litovsk (†1648)"],
+      ["13th Sunday after Pentecost; Translation of the relics of Right-believing Prince Peter, in monasticism David, and Princess Febronia, in monasticism Euphrosyne, the Wonderworkers of Murom (1992)","Commemoration of the Miracle of the Archangel Michael at Colossae (Chonae) (4th C)","Translation of the relics of Right-believing Prince Peter, in monasticism David, and Princess Febronia, in monasticism Euphrosyne, the Wonderworkers of Murom (1992)"],
+      [[0,1],"Forefeast of the Nativity of the Theotokos","Martyr Sozon of Pompeiopolis (†304)","St. Ilya (John in schema), archbishop of Novgorod (†1186)","New Monk-martyr Macarius of Kanev (†1678)"],
+      ["Nativity of the Theotokos, Tuesday of the 14th Week after Pentecost","Nativity of Our Most Holy Lady Theotokos and Ever-Virgin Mary","‘Kursk-Root’, ‘Domnitsk,’ ‘Lesna,’ ‘Lukianov,’ ‘Pochaev,’ ‘Syamsk,’ ‘Kholm,’ ‘Glinsk’ and ‘Sophia - the Wisdom of God’ Icons of the Mother of God"],
+      [[0,1],"Afterfeast of the Nativity of the Most Holy Theotokos","Righteous Ancestors of God Joachim and Anna (1st C)","Venerable Joseph of Volotsk (†1515)"],
+      [[0,1],"Afterfeast of the Nativity of the Most Holy Theotokos","Martyrs Menodora, Metrodora and Nymphodora (†c.305)"],
+      [[0,2,3],"Afterfeast of the Nativity of the Most Holy Theotokos","Venerable Theodora of Alexandria (†c.474)","Translation of the relics of the Venerable Sergius and Herman, wonderworkers of Valaam (1542)","Venerable Silouan of Mt. Athos (†1938)"],
+      [[0,1],"Apodosis of the Nativity of the Most Holy Theotokos","Hieromartyr Autonomus, bishop of Italy (†313)"],
+      ["14th Sunday after Pentecost","Forefeast of the Exaltation of the Cross","Commemoration of the Founding of the Church of the Resurrection (Holy Sepulchre) at Jerusalem (335)","Hieromartyr Cornelius the Centurion (1st C)"],
+      ["Exaltation of the Cross, Monday of the 15th Week after Pentecost","Exaltation of the Cross of the Lord","‘Lesna’ Icon of the Mother of God"],
+      [[0,1],"Afterfeast of the Exaltation of the Cross","Great Martyr Nicetas (†c.372)"],
+      [[0,1],"Afterfeast of the Exaltation of the Cross","Great Martyr Euphemia the All-Praised (†304)"],
+      [[0,1],"Afterfeast of the Exaltation of the Cross","Martyrs Faith (Vera), Hope (Nadezhda) and Love (Lyubov) and their mother Sophia (†c.137)"],
+      // October 2027
+      [[0,1],"Afterfeast of the Exaltation of the Cross","Venerable Eumenius, bishop of Gortyna (7th C)"],
+      [[0,1],"Afterfeast of the Exaltation of the Cross","Martyrs Trophimus, Sabbatius and Dorymedon (†276)","Blessed Igor, great prince of Chernigov and Kiev (†1147)","Right-believing Prince Theodore of Smolensk and Yaroslavl (†1299) and his sons David (†1321) and Constantine (†before 1321)"],
+      ["15th Sunday after Pentecost","Afterfeast of the Exaltation of the Cross","Great Martyr Eustathius Placidas with his wife, Theopistes, and children, Agapius and Theopistus (†c.118)","Martyr Michael, Prince of Chernigov and his counselor Theodore (†1245)"],
+      ["Apodosis of the Exaltation & Monday of the 16th Week after Pentecost; Finding of the relics of St. Demetrius of Rostov (1752)","Apodosis of the Exaltation of the Cross","Holy Apostle Quadratus of the Seventy (†c.130)","Finding of the relics of St. Demetrius of Rostov (1752)"],
+      [[0],"Holy Apostle Quadratus of the Seventy (†c.130) (his service is transferred from Sept. 21), Hieromartyr Phocas, bishop of Sinope (†117)","26 Monk-martyrs of Zographou (13th C)"],
+      [[0],"Conception of the Forerunner and Baptizer of the Lord, John"],
+      [[0],"Protomartyr and Equal-to-the-Apostles Thekla of Iconium (1st C)"],
+      [[1],"Venerable Euphrosyne of Alexandria (†445)","Venerable Sergius, abbot of Radonezh, wonderworker (†1392)"],
+      [[0],"Repose of the Holy Apostle and Evangelist John the Theologian (2nd C)"],
+      ["16th Sunday after Pentecost","Martyr Callistratus his companions Gymnasius and others (†304)","Venerable Sabbatius of Solovki (†1435)","New Hieromartyr Peter (Poliansky), metropolitan of Krutitsa (†1937)"],
+      [[0,2],"Venerable Chariton the Confessor (†350)","Martyr Wenceslaus (Viacheslav), prince of the Czechs (†935)","Venerable Cyril and Maria, parents of St. Sergius of Radonezh (†1337)","Synaxis of the Holy Fathers of Kiev whose relics lie in the Near Caves of St. Anthony"],
+      [[1],"Venerable Cyriacus the Anchorite (†556)","Finding of the relics of St. John, archbishop of Shanghai and San Francisco (1993)"],
+      [[1],"Hieromartyr Gregory, enlightener, bishop of Greater Armenia (†335)","St. Michael, first metropolitan of Kiev (†992)","Venerable Gregory of Vologda (†1442)"],
+      ["Protection of the Theotokos & Thursday of the 17th Week after Pentecost","Protection of the Most Holy Theotokos","Venerable Romanus the Melodist (†566)","Venerable Sabbas of Vishera (†1461)"],
+      [[0],"Hieromartyr Cyprian and Martyr Justina (†304)","Venerable Princess Anna of Kashin (†1338)"],
+      [[0],"Hieromartyr Dionysius the Areopagite, bishop of Athens, Martyrs Rusticus the priest and Eleutherius the deacon (†96)"],
+      ["17th Sunday after Pentecost","Hieromartyr Hierotheos, bishop of Athens (1st C)","Finding of the relics of St. Gurias, archbishop of Kazan, and St. Barsanuphius, bishop of Tver (1595)"],
+      [[0],"Martyr Charitina (†304)","Sts. Peter (†1326), Theognostus (†1353), Alexius (†1378), Cyprian (†1406), Photius (†1431), Jonah (†1461), Gerontius (†1489), Ioasaph (†1555), Macarius (†1563), Philip (†1569), Job (†1607), Hermogenes (†1612), Philaret (†1867), Innocent (†1879), Macarius (†1926), Tikhon (†1925) and Peter (†1937), wonderworkers of Moscow"],
+      [[0],"Holy Apostle Thomas (1st C)"],
+      [[1],"Martyrs Sergius and Bacchus in Syria (†c.300)","St. Jonah, bishop of Hancow (†1925)"],
+      [[0],"Venerable Pelagia of the Mount of Olives (†457)"],
+      [[0],"Holy Apostle James, son of Alphaeus (1st C)"],
+      ["Synaxis of the Venerable Elders of Optina","Martyrs Eulampius and Eulampia (†c.305)","Synaxis of the Venerable Elders of Optina: Leo (†1841), Macarius (†1860), Moses (†1862), Anthony (†1865), Hilarion (†1873), Ambrose (†1891), Isaac (the first) (†1894), Anatoly (the elder) (†1894), Joseph (†1911), Barsanuphius (†1913), Anatoly (the younger) (†1922), Nectarius (†1928), Nikon (†1931), Isaac the Monk-martyr (†1938)"],
+      ["18th Sunday after Pentecost; Holy Fathers of the Seventh Ecumenical Council","Apostle Philip of the Seventy (1st C)","Holy Fathers of the Seventh Ecumenical Council"],
+      [[2],"Martyrs Probus, Tarachus and Andronicus (†304)","St. Martin the Merciful, bishop of Tours (†397)","Translation from Malta to Gatchina of a part of the Life-Creating Cross of the Lord, the right hand of St. John the Baptist and ‘Philermia’ Icon of the Mother of God (1799)"],
+      [[1],"Martyrs Carpus, Papylus and with them Agathodoros and Agathonica at Pergamus (†251)","Iveron Icon of the Mother of God (1648)"],
+      [[0],"Martyrs Nazarius, Gervase, Protase and Celsus (†c.68)","Venerable Parasceva of Serbia (11th C)"],
+      [[0],"Venerable Euthymius the New of Thessalonica (†889)"],
+      [[0],"Martyr Longinus the Centurion, who stood at the Cross (1st C)"],
+      [[0],"Holy Prophet Hosea (†829 BC)"],
+      ["19th Sunday after Pentecost; Holy Apostle and Evangelist Luke (1st C)","Holy Apostle and Evangelist Luke (1st C)","St. Peter, metropolitan of Montenegro (†1830)"],
+      // November 2027
+      [[1],"Holy Prophet Joel (800 BC)","Righteous John, wonderworker of Kronstadt (†1908)","Translation of the relics of the Venerable John of Rila (1187)"],
+      [[0],"Great Martyr Artemius (†362)"],
+      [[0],"Venerable Hilarion the Great (†371)","Translation of the relics of St. Hilarion, bishop of Meglin (1206)"],
+      [[1],"Holy Equal-to-the-Apostles Abercius, bishop of Hierapolis, wonderworker (†167)","Kazan Icon of the Most Holy Theotokos, commemorating the deliverance from the Poles (1612)"],
+      [[0],"Holy Apostle James, brother of the Lord (†c.63)","Translation of the relics of Blessed James of Borovichi (1544)"],
+      [[2,1],"Martyr Arethas and those with him (†523)","‘Joy of All Who Sorrow’ Icon of the Mother of God (1688)","Demetrius Saturday: Commemoration of the Departed"],
+      ["20th Sunday after Pentecost","Martyrs Marcian and Martyrius, notaries of Constantinople (†c.355)","Righteous Tabitha, the widow resurrected by the Apostle Peter (1st C)"],
+      [[0],"Great Martyr Demetrius of Thessalonica (†306)","Commemoration of the earthquake in Constantinople (740)"],
+      [[0],"Martyr Nestor of Thessalonica (†306)"],
+      [[1,4],"Martyrs Terence and Neonilla of Syria with their children: Sarbelus, Photus, Theodulus, Hierax, Nitus, Bele and Eunice (†249-250)","Venerable Job, abbot and wonderworker of Pochaev (†1651)","Great Martyr Parasceva (Piatnitsa or Friday) of Iconium (3rd C)","St. Arsenius, archbishop of Serbia (†1266)","St. Demetrius, metropolitan of Rostov (†1709)"],
+      [[0],"Nun-martyr Anastasia the Roman (†250)","Venerable Abramius the recluse (†360) and Blessed Maria, his niece, of Mesopotamia (†397)"],
+      [[0],"Hieromartyr Zenobius, bishop of Aegae, and his sister Zenobia (†285)"],
+      [[0],"Apostles of the Seventy: Stachys, Amplias, Urban, Narcissus, Apelles and Aristobulus (1st C)"],
+      ["21st Sunday after Pentecost","Holy Unmercenaries and Wonderworkers Cosmas and Damian of Mesopotamia, and their mother, Theodota (3rd C)"],
+      [[0],"Martyrs Acindynus, Pegasius, Aphthonius, Elpidephorus and Anempodistus (†c.341)"],
+      [[0],"Martyrs Acepsimas the bishop, Joseph the priest and Aeithalas the deacon (†376-380)"],
+      [[0],"Venerable Joannicius the Great (†846)"],
+      [[0],"Martyrs Galacteon and Episteme (†253)","St. Jonah, archbishop of Novgorod (†1470)"],
+      [[0],"St. Paul the Confessor, archbishop of Constantinople, confessor (†350)","Venerable Barlaam of Hutyn (†1192)"],
+      ["33 Martyrs of Melitene","33 Martyrs of Melitene: Hieron, Hesychius, Nicander, Athanasius, Mamas, Barachius, Callinicus, Theogenes, Nikon, Longinus, Theodore, Valerius, Xanthius, Theodulus, Callimachus, Eugene, Theodochus, Ostrychius, Epiphanius, Maximian, Ducitius, Claudian, Theophilus, Gigantius, Dorotheus, Theodotus, Castrychius, Anicletus, Theomelius, Eutychius, Hilarion, Diodotus and Amonitus (†290)","Venerable Lazarus of Mt. Galesion (†1053)"],
+      ["22nd Sunday after Pentecost; Synaxis of Archangel Michael and the other Bodiless Hosts: Archangels Gabriel, Raphael, Uriel, Salaphiel, Jegudiel, Barachiel and Jeremiel","Synaxis of Archangel Michael and the other Bodiless Hosts: Archangels Gabriel, Raphael, Uriel, Salaphiel, Jegudiel, Barachiel and Jeremiel"],
+      [[2],"Martyrs Onesiphorus and Porphyrius (†c.300)","St. Nectarius, metropolitan of Pentapolis (†1920)","‘She Who is Quick to Hear’ Icon of the Mother of God of Mt. Athos"],
+      [[0],"Apostles of the Seventy: Erastus, Olympas, Herodion, Sosipater, Quartus and Tertius (1st C)"],
+      [[0],"Martyrs Victor and Stephanida (2nd C)","Martyr Vincent (†304)","Venerable Theodore the Studite, confessor (†826)","St. Martin the Merciful, bishop of Tours (†397)","Blessed Maximus, fool-for-Christ and wonderworker of Moscow (†1434)"],
+      [[0],"St. John the Merciful, patriarch of Alexandria (†619)"],
+      [[0],"St. John Chrysostom, archbishop of Constantinople (†407)"],
+      [[0],"Holy Apostle Philip (†87)","St. Gregory Palamas, archbishop of Thessalonica (†1359)"],
+      ["23rd Sunday after Pentecost","Martyrs and Confessors Gurias, Samonas (†c.306) and Abibus (†322) of Edessa","Venerable Paisius (Velichkovsky) (†1794) transferred to Nov. 17"],
+      [[0],"Holy Apostle and Evangelist Matthew (†60)"],
+      [[2],"St. Gregory, bishop of Neo-Caesarea (†266)","Venerable Nikon, abbot of Radonezh (†1426)","Venerable Paisius (Velichkovsky) (†1794) transferred from Nov. 15"],
+      // December 2027
+      [[0],"Martyr Platon of Ancyra (†c.302)"],
+      [[1],"Holy Prophet Obadiah (9th C. BC)","St. Philaret, metropolitan of Moscow and Kolomna (†1867)","Venerable Barlaam and Ioasaph, prince of India, and King Abenner, his father (4th C)"],
+      [[0,1],"Forefeast of the Entry of the Most Holy Theotokos into the Temple","Venerable Gregory of Decapolis (†816)","St. Proclus, archbishop of Constantinople (†446)"],
+      ["Entry of the Most Holy Theotokos into the Temple & Saturday of the 24th Week after Pentecost","Entry of the Most Holy Theotokos into the Temple"],
+      ["24th Sunday after Pentecost","Afterfeast of the Entry into the Temple of the Most Holy Theotokos","Holy Apostles of the Seventy Philemon and Archippus, and Equal-to-the-Apostles Martyr Apphia (1st C)","Right-believing Great Prince Michael of Tver (†1318)"],
+      [[0,4],"Afterfeast of the Entry into the Temple of the Most Holy Theotokos","St. Amphilochius, bishop of Iconium (†394)","St. Gregory, bishop of Agrigentum (†680)","Holy and Right-believing Great Prince Alexander Nevsky (Alexius in schema) (†1263)","St. Metrophanes (Macarius in schema) bishop of Voronezh (†1703)"],
+      [[0,1],"Afterfeast of the Entry into the Temple of the Most Holy Theotokos","Great Martyr Catherine (†c.305)","Martyr Mercurius of Smolensk (†1239)"],
+      [[0,1],"Apodosis of the Entry into the Temple of the Most Holy Theotokos","Hieromartyr Clement, bishop of Rome (†101)","St. Peter, archbishop of Alexandria (†311)"],
+      [[1],"Venerable Alypius, stylite (†640)","St. Innocent, first bishop of Irkutsk (†1731)"],
+      [[1],"Great Martyr James the Persian (†421)","Kursk-Root (1295) and Novgorod (1170) Icons of the Mother of God ‘of the Sign’","St. James, bishop of Rostov (†1392)"],
+      [[0],"Monk-martyr Stephen the New (†767)"],
+      ["25th Sunday after Pentecost","Martyr Paramon and 370 martyrs with him (†250)"],
+      [[0],"Holy Apostle Andrew the First-called (†82)"],
+      [[0],"Holy Prophet Nahum (7th C. BC)"],
+      [[0],"Holy Prophet Habakkuk (Abbacum) (7th C. BC)"],
+      [[0],"Holy Prophet Zephaniah (Sophonias) (†605 BC)","Venerable Sabbas of Storozhev in Zvenigorod (†1406)"],
+      [[0],"Great Martyr Barbara (†c.306)"],
+      [[0],"Venerable Sabbas the Sanctified (†532)"],
+      ["26th Sunday after Pentecost; St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)","St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)"],
+      [[0],"St. Ambrose, bishop of Milan (†397)","Venerable Nilus Stolbensky (†1554)","Venerable Anthony of Siya (†1556)"],
+      [[0],"Venerable Patapius of Thebes (7th C)"],
+      [[0],"Conception by St. Anna of the Most Holy Theotokos","‘Unexpected Joy’ Icon of the Mother of God"],
+      [[0],"Martyrs Menas, Hermogenes and Eugraphus (†c.313)","St. Ioasaph, bishop of Belgorod (†1754)"],
+      [[0],"Venerable Daniel the Stylite (†489)"],
+      [[1],"St. Spyridon, bishop of Tremithus, wonderworker (†c.348)","Venerable Herman of Alaska (†1836)"],
+      ["27th Sunday after Pentecost: Sunday of the Holy Forefathers; Martyrs Eustratius, Auxentius, Eugene, Mardarius and Orestes (†284-305)","Martyrs Eustratius, Auxentius, Eugene, Mardarius and Orestes (†284-305)"],
+      [[0],"Martyrs Thyrsus, Leucius and Callinicus (†249-251)"],
+      [[0],"Hieromartyr Eleutherius, bishop of Illyria, his mother Martyr Anthia and Corybus the eparch (†126)","St. Stephen the confessor, archbishop of Surozh (†c.750)","Venerable Tryphon of Pechenga, Kola (†1583)"],
+      [[0],"Holy Prophet Haggai (5th C. BC)"],
+      [[0],"Holy Prophet Daniel and the Three Holy Youths, Ananias, Azarias and Misael (6th C. BC)"],
+      ["Martyr Sebastian with his companions","Martyr Sebastian with his companions: Nicostratus, the imperial treasurer, his wife Zoe, Castorius, Tranquillinus the priest, and his sons Marcellinus and Mark, deacons, Claudius, the prison warden, his son Symphorian, brother Victorinus, Tiburtius and Castulus (†287)","St. Modestus, archbishop of Jerusalem (†634)"],
+      // January 2028
+      [[0],"Martyr Boniface at Tarsus (†290)"],
+      ["28th Sunday after Pentecost: Sunday before the Nativity of Christ; Righteous John of Kronstadt (†1908)","Forefeast of the Nativity of Christ","Hieromartyr Ignatius the God-Bearer (†107)","Righteous John of Kronstadt (†1908)"],
+      [[0,2],"Forefeast of the Nativity of Christ","Virgin-martyr Juliana and with her 630 martyrs of Nicomedia (†304)","St. Peter, metropolitan of Kiev (†1326)"],
+      [[0,1],"Forefeast of the Nativity of Christ","Great Martyr Anastasia, the one who delivers from bonds, and Martyrs Chrysogonus, her teacher, Theodota, Evodias, Eutychianus and others who suffered with her (†c.304)"],
+      [[0,1],"Forefeast of the Nativity of Christ","Ten Martyrs of Crete: Theodulus, Saturninus, Euporus, Gelasius, Eunician, Zoticus, Pompeius, Agathopus, Basilides and Evaristus (†c.250)","St. Nahum, enlightener of the Bulgarians (†910)"],
+      [[0,1],"Eve of the Nativity of Christ","Nun-martyr Eugenia of Rome and with her the Martyrs Philip, Claudia, Protus, Hyacinth and Basilla (†c.262)"],
+      ["Nativity of Christ & Friday of the 29th Week after Pentecost","Nativity of our Lord, God and Savior Jesus Christ"],
+      ["Synaxis of the Theotokos & Saturday of the 29th Week after Pentecost","Second Day of the Feast of the Nativity of Our Lord","Synaxis of the Most Holy Theotokos"],
+      ["29th Sunday after Pentecost: Sunday after Nativity: Saints Joseph the Betrothed, David the King and James the Brother of the Lord","Third Day of the Feast of the Nativity of Our Lord","Holy Protomartyr and Archdeacon Stephen (†c.34)","Venerable Theodore the Branded, brother of St. Theophanes the hymnographer (†840)"],
+      [[0,1],"Afterfeast of the Nativity of Christ","The 20,000 Martyrs burned at Nicomedia including Glycerius the priest, Zeno, Theophilus the deacon, Dorotheus, Mardonius, Migdonius the deacon, Indes, Gorgonius, Peter, Euthymius, Agatha, Domna, Theophila and others (†302)"],
+      [[0,1],"Afterfeast of the Nativity of Christ","The Holy Innocents: 14,000 infant martyrs, slain for Christ by Herod in Bethlehem (1st C)"],
+      [[0,1],"Afterfeast of the Nativity of Christ","Martyr Anysia at Thessalonica (†298)"],
+      [[0,1],"Apodosis of the Nativity of Christ","Venerable Melania of Rome (†439)"]
+    ] }
+  ];
+  // The calendar's commemorations for a civil date: {h: the line under the date, s: the names, id, title}, or null where
+  // no calendar table covers the day.
+  function calSaints(d){
+    var t=dayOnly(d);
+    for(var i=0;i<CAL_SAINTS.length;i++){
+      var c=CAL_SAINTS[i], n=Math.round((t-new Date(c.from[0], c.from[1], c.from[2]))/86400000);
+      if(n>=0 && n<c.days.length){
+        var a=c.days[n], s=a.slice(1), h=a[0];
+        if(typeof h!=="string") h=h.map(function(k){ return s[k]; }).join("; ");
+        return { h:h, s:s, id:c.id, title:c.title };
+      }
+    }
+    return null;
+  }
   // ---------- Wisdom of the Fathers (bundled, rotates with the viewed day) ----------
   // fathers.json (format 2) gives each saying an id, its source and a status:
   //   "sourced"  the work (and where known the place in it) is identified and the wording is a faithful rendering
@@ -2954,12 +3387,17 @@
   // ---------- Tone of the week (Octoechos) ----------
   // Thomas Sunday (Pascha + 7) begins Tone 1; the tone advances each Sunday and cycles 1–8
   // until the next Palm Sunday. Weekdays take the tone of the preceding Sunday.
-  // No tone of the week from Palm Sunday through Bright Saturday.
-  // Verified against OrthoChristian: 1 Mar 2026 = 5, 19 Apr = 1, 26 Apr = 2, 2 Aug = 8, 22 Nov = 8, 3 Jan 2027 = 6.
+  // No tone of the week from Lazarus Saturday through Bright Saturday, nor from Pentecost Sunday through the Saturday
+  // after it: the services of those days are not sung in a tone of the week, and the St. Innocent Liturgical Calendar
+  // prints none for them (data/rocor/registry.json, rule T1).
+  // Verified against OrthoChristian: 1 Mar 2026 = 5, 19 Apr = 1, 26 Apr = 2, 2 Aug = 8, 22 Nov = 8, 3 Jan 2027 = 6; and,
+  // day by day from 14 January 2027 to 13 January 2028, against the tone printed in the St. Innocent Liturgical Calendar.
   function toneOfWeek(d){
     var t=new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var P=paschaCivil(t.getFullYear());
     var diff=Math.round((t-P)/86400000);
+    if(diff===-8) return null;                             // Lazarus Saturday
+    if(diff>=49 && diff<=55) return null;                  // Pentecost Sunday to the Saturday after it
     if(diff<-7){ P=paschaCivil(t.getFullYear()-1); diff=Math.round((t-P)/86400000); }
     else if(diff<7) return null;
     return ((Math.floor(diff/7)-1)%8)+1;
@@ -6558,6 +6996,7 @@
   window.__fastRule = fastRule;
   window.__fastRuleOwn = fastRuleOwn;      // the app's own rules alone, for the tests that compare them with a printed calendar
   window.__calFast = calFast; window.__fastCalNote = fastCalNote; window.__CAL_FAST = CAL_FAST; window.__CAL_FAST_DAYS = CAL_FAST_DAYS;
+  window.__calSaints = calSaints; window.__CAL_SAINTS = CAL_SAINTS;
   window.__dayRule = dayRule;
   window.__fastInfo = fastInfo;            // version 38: the fast in words, from the one engine
   window.__fastContext = fastContext;

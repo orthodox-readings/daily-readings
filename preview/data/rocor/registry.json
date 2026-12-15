@@ -3,7 +3,7 @@
  "version": 1,
  "updated": "2026-12-15",
  "app": "39",
- "about": "What the app follows for the ROCOR calendar, where each rule and correction comes from, how sure it is, and what is still open. Status words: verified — checked against a ROCOR diocesan or Synod source; supported — a ROCOR parish source or the Typikon as published by a ROCOR parish, not yet confirmed by the diocese; secondary — evidence from a non-ROCOR calendar only; computed — worked out on the device by a fixed rule; calendar — the fast printed for the day in a ROCOR liturgical calendar, used with its publisher’s blessing; inherited — taken unchanged from orthocal.info; corrected — orthocal.info's data changed or supplemented here; open — an unsettled question, marked on the day. A rule passing the app's tests shows only that the app does what this file says.",
+ "about": "What the app follows for the ROCOR calendar, where each rule and correction comes from, how sure it is, and what is still open. Status words: verified — checked against a ROCOR diocesan or Synod source; supported — a ROCOR parish source or the Typikon as published by a ROCOR parish, not yet confirmed by the diocese; secondary — evidence from a non-ROCOR calendar only; computed — worked out on the device by a fixed rule; calendar — taken for the day from a printed ROCOR liturgical calendar (its fast, or the names of its main commemorations), used with its publisher’s blessing; inherited — taken unchanged from orthocal.info; corrected — orthocal.info's data changed or supplemented here; open — an unsettled question, marked on the day. A rule passing the app's tests shows only that the app does what this file says.",
  "sources": [
   {
    "id": "anz-calendar",
@@ -138,9 +138,9 @@
    "publisher": "St. Innocent Press (Fr John Whiteford, general editor)",
    "url": "https://www.stinnocentpress.com/",
    "kind": "ROCOR liturgical calendar (published with the blessing of Metropolitan Nicholas, First Hierarch of ROCOR; follows the format of the Jordanville Liturgical Calendar)",
-   "read": "2026-12-14",
-   "use": "The fast printed for each day, with the press’s blessing of 14 December 2026 and credit to it. Its pages and service instructions are not reproduced. The file is kept privately and is not in this repository.",
-   "note": "Read on 14 December 2026 from the PDF edition. All 365 fasting lines were read twice by machine, by two different methods (the text in reading order; and the position of the words on each page), with the same result. Seventy days were then read by eye from the page images: the 34 on which the app’s own rules differed, and 36 others, among them the first week of Lent, Lazarus Saturday, Palm Sunday, Great Thursday, Great Friday and Great Saturday, several great feasts, the first day of each fast, and the first and last days of the calendar’s year. Every one matched the table. Ascension Thursday (10 June 2027) has no fasting line printed; the app shows no fast, as on every other Thursday outside the fasts."
+   "read": "2026-12-15",
+   "use": "The fast printed for each day, and the day’s name and the names of its main commemorations, with the press’s blessing of 14 December 2026 and credit to it. Its pages, its full lists of saints and its service instructions are not reproduced. The file is kept privately and is not in this repository.",
+   "note": "Read on 14 December 2026 from the PDF edition. All 365 fasting lines were read twice by machine, by two different methods (the text in reading order; and the position of the words on each page), with the same result. Seventy days were then read by eye from the page images: the 34 on which the app’s own rules differed, and 36 others, among them the first week of Lent, Lazarus Saturday, Palm Sunday, Great Thursday, Great Friday and Great Saturday, several great feasts, the first day of each fast, and the first and last days of the calendar’s year. Every one matched the table. Ascension Thursday (10 June 2027) has no fasting line printed; the app shows no fast, as on every other Thursday outside the fasts. On 15 December 2026 the paragraph of commemorations and the heading of every day were read from the same PDF with their type styles (the rank signs, bold and italic type, and the bracketed readings mark which commemorations the calendar ranks). Every heading and every one of the 693 names taken into the app was then found again, letter for letter and with its punctuation, in a second reading made by a different program; 55 days were read by eye from the page images, among them every day on which a hand decision was made. The tone printed in each heading and the Epistle and Gospel references were read at the same time, for comparison only."
   },
   {
    "id": "stinnocent-wall-2027",
@@ -289,6 +289,19 @@
    "since": "39 (maintenance update of 14 December 2026)"
   },
   {
+   "id": "S1",
+   "area": "saints",
+   "rule": "From 14 January 2027 to 13 January 2028 the line under the date and the list under Saints of the Day are the St. Innocent Liturgical Calendar’s own: its name for the day and the names of its main commemorations, in its order and wording. On other dates they come from orthocal.info, with the corrections in rules C1–C11.",
+   "status": "calendar",
+   "evidence": [
+    "stinnocent-2027"
+   ],
+   "code": "src/js/22-saints-calendar.js (the table); src/js/10-today.js render()",
+   "check": "the app shows the table on all 365 days, adds only the parish supplement beside it and changes nothing outside them (test section 19); the table equals the calendar (every heading and name read twice, by two programs; 55 days by eye)",
+   "note": "The calendar lists about twelve commemorations a day (about 4,600 in its year). Its publisher’s blessing covers “the names of the main saints”, so the app shows 693 of them, chosen by rules that follow the calendar’s own marking. The list: the feast period the calendar names (forefeast, afterfeast, apodosis, eve); the first saint it lists, who is the saint of the day in the Typikon’s order; and every entry it marks with a rank sign, bold type or its own Epistle and Gospel. The line under the date: the calendar’s heading when it is more than “Monday of the Nth week …” (a feast, a Sunday, a named day), followed by any saint ranked with a polyeleos or a vigil unless the heading is itself a feast printed in bold; on a plain weekday, the feast period, then the saints ranked with a polyeleos or a vigil or, when there are none, the first saint listed. A name longer than 160 characters that is a title followed by a list of names is given by its title in that line (8 days); the list always has it in full. Hand decisions, each from the calendar’s own words: (1) 27 February 2027 — “Movable feast on the First Saturday of Lent: Great Martyr Theodore the Recruit” is printed under this day, the Saturday before the Sunday of the Prodigal Son; the first Saturday of Lent is 20 March, where the calendar prints him again; he is not shown on 27 February. (2) 10 June 2027 — the paragraph of Ascension Thursday opens with “Afterfeast of the Ascension”; the heading is the Ascension itself; the afterfeast is not shown that day. (3) 7 February 2027 — St Gregory the Theologian stays in the Sunday’s list but not in its headline: the calendar prints him again on Tuesday 9 February as “Transferred from Sunday”. (4) 12 February 2027 — the heading already names the Three Hierarchs; their entry is not repeated in the headline. (5) 6 November 2027 — “Demetrius Saturday: Commemoration of the Departed”, which the calendar gives as a movable commemoration and in its “Liturgy for” line, heads the day. (6) Seven movable commemorations that carry no rank sign are listed because the calendar’s heading or its “Liturgy for” line names them: St Gregory Palamas (28 March), Righteous Lazarus (24 April), the Myrrh-bearing Women and Sts Joseph and Nicodemus (16 May), the Samaritan Woman (30 May), the Fathers of the First Council (13 June), the Fathers of the first six Councils (1 August), Demetrius Saturday (6 November). (7) Two commemorations whose companions the calendar separates with semicolons are kept whole (Hieromartyr Januarius, 4 May; the Myrrh-bearing Women, 16 May). (8) 21 September 2027 — an unmatched closing bracket after ‘Kursk-Root’ is left out. (9) 15 March 2027 — the italic sentence after the ‘Reigning’ Icon is a note about its service and is left out. Other things printed in the calendar that a reader may notice, shown as printed: on Saturday 3 July and Sunday 4 July the Fathers of Mount Athos carry the note “transferred to the second Friday after Pentecost”, which was 2 July; St John of Shanghai is listed on Friday 2 July as “transferred to Saturday” and on Saturday 3 July as “transferred from June 19”. Italic notes that are not commemorations are not shown (Civil New Year, 14 January; the commemoration of Orthodox soldiers, 11 September; the day of the glorification of the New Martyrs, 1 November). The names keep the calendar’s spelling (Savior, Honorable). Beside the calendar’s list the app still adds the parish supplement, labelled, where the list does not already name the commemoration; the ROCOR feasts it used to add from the diocesan calendar (the Kazan and Kursk Root Icons, the New Martyrs, St John of Shanghai) are all in the calendar’s own list. Dates before 14 January 2027 belong to the 2026 edition, which was not available; dates after 13 January 2028 will need the 2028 edition’s table.",
+   "since": "39 (maintenance update of 15 December 2026)"
+  },
+  {
    "id": "C1",
    "area": "commemoration",
    "rule": "Synaxis of the New Martyrs and Confessors of the Russian Church: the Sunday nearest 25 January OS.",
@@ -410,19 +423,23 @@
    "rule": "The day’s Epistle and Gospel come from orthocal.info (OCA-based Slavic lectionary).",
    "status": "inherited",
    "evidence": [
-    "orthocal"
+    "orthocal",
+    "stinnocent-2027"
    ],
-   "note": "Checked only where a ROCOR source gave readings (Kazan Icon, St John of Kronstadt). No ROCOR lectionary dataset that may legally be bundled has been found."
+   "note": "Checked only where a ROCOR source gave readings (Kazan Icon, St John of Kronstadt), and, on 15 December 2026, compared for a whole year with the St. Innocent Liturgical Calendar 2027 (see the verification table): on 208 of its 365 days the Epistle and Gospel are the same; on 103 one of the two has an extra reading, usually a saint’s; on 54 they differ, and on 35 of those none of the calendar’s readings is among the source’s — among them every day from 21 January to 7 February 2027, when the calendar is a week ahead in the cycle and reads the Sunday of the Canaanite Woman on 7 February. Nothing was changed: whether the app should take its Epistle and Gospel references from the calendar, which the press’s blessing allows, is a question for JK and Fr Dionysios."
   },
   {
    "id": "T1",
    "area": "tones",
-   "rule": "Tone of the week from Thomas Sunday; none from Palm Sunday to Bright Saturday.",
+   "rule": "Tone of the week from Thomas Sunday. None from Lazarus Saturday to Bright Saturday, nor from Pentecost Sunday to the Saturday after it.",
    "status": "verified",
    "evidence": [
-    "anz-calendar"
+    "anz-calendar",
+    "stinnocent-2027"
    ],
-   "check": "1, 7, 8, 15 Nov 2026; 27 Nov 2026 (tone 8)"
+   "check": "1, 7, 8, 15 Nov 2026; 27 Nov 2026 (tone 8). Against the tone printed in the St. Innocent Liturgical Calendar 2027: all 365 days from 14 January 2027 to 13 January 2028 agree (343 with the same tone, 22 with none)",
+   "note": "Until 15 December 2026 the app gave a tone on Lazarus Saturday and through the week of Pentecost (in 2027: tone 5 on 24 April, tone 7 on 20–26 June). The calendar prints none on those eight days — their services are not sung in a tone of the week — and the rule was corrected for every year. They were the only days of the calendar’s year on which the two differed.",
+   "since": "39 (maintenance update of 15 December 2026)"
   },
   {
    "id": "M1",
@@ -581,10 +598,22 @@
    "kind": "ROCOR wall calendar: one page, read from a photograph"
   },
   {
-   "what": "2027: readings, saints and tones",
-   "against": "—",
-   "result": "Not yet compared with the St. Innocent Liturgical Calendar. They still come from orthocal.info and the app’s own reckoning, with the corrections above.",
-   "kind": "open"
+   "what": "Saints, 14 January 2027 – 13 January 2028 (365 days)",
+   "against": "stinnocent-2027",
+   "result": "Taken from the calendar (rule S1): its name for each day and 693 main commemorations. Every heading and name was read twice, by two programs, and agreed letter for letter; 55 days were read by eye.",
+   "kind": "ROCOR liturgical calendar, read day by day"
+  },
+  {
+   "what": "Tone of the week, 14 January 2027 – 13 January 2028 (365 days)",
+   "against": "stinnocent-2027",
+   "result": "All agree after one correction (rule T1): the calendar prints no tone on Lazarus Saturday or from Pentecost Sunday to the following Saturday, eight days on which the app had shown one.",
+   "kind": "ROCOR liturgical calendar, read day by day"
+  },
+  {
+   "what": "Epistle and Gospel, 14 January 2027 – 13 January 2028 (365 days)",
+   "against": "stinnocent-2027",
+   "result": "Compared, nothing changed: 208 days the same; 103 with an extra reading on one side (50 in the source data, 48 in the calendar, 5 mixed); 54 that differ, 35 of them wholly — among those every day from 21 January to 7 February 2027. The source’s side was worked out with orthocal’s published code and data run offline on 15 December 2026, not asked of the live service; the app’s own additions for the Kazan Icon and St John of Kronstadt are not counted.",
+   "kind": "ROCOR liturgical calendar, read day by day; a comparison, not yet a correction"
   },
   {
    "what": "The fast, 27 November – 13 December 2026 (11 days looked at)",
@@ -593,7 +622,7 @@
    "kind": "secondary (not ROCOR); a daily check kept outside this repository"
   }
  ],
- "verificationNote": "Testing the app’s own rules (the automated tests) is not the same as checking them against a Church calendar: the table above says which is which. From 14 January 2027 to 13 January 2028 the fast has been checked, day by day, against a printed ROCOR calendar and is taken from it. Nothing else about 2027 has been checked against that calendar yet. Outside that year only 1–13 January 2027 has been compared with a printed calendar, and that from a photograph of one page.",
+ "verificationNote": "Testing the app’s own rules (the automated tests) is not the same as checking them against a Church calendar: the table above says which is which. From 14 January 2027 to 13 January 2028 the fast, the saints and the tone have been checked, day by day, against a printed ROCOR calendar; the fast and the saints are taken from it. The Epistle and Gospel have been compared with it for the same year and differ on some days; they still come from orthocal.info. Outside that year only 1–13 January 2027 has been compared with a printed calendar, and that from a photograph of one page.",
  "datasets": [
   {
    "name": "orthocal.info API",
@@ -604,8 +633,8 @@
   {
    "name": "St. Innocent Liturgical Calendar (St. Innocent Press)",
    "licence": "copyright St. Innocent Press; its blessing of 14 December 2026 covers each day’s fast, the Scripture references and the names of the main saints, in the app’s own layout, with credit — not the calendar’s pages or its service instructions",
-   "status": "in use for the fast, 14 January 2027 – 13 January 2028 (and, from the press’s wall calendar, 6 January 2027)",
-   "note": "A printed calendar bought each year (PDF), not a dataset: the fast is entered as one letter a day (F12). Readings and saints not yet compared. The 2028 edition will be needed for dates after 13 January 2028."
+   "status": "in use for the fast and the main commemorations, 14 January 2027 – 13 January 2028 (and, from the press’s wall calendar, the fast of 6 January 2027)",
+   "note": "A printed calendar bought each year (PDF), not a dataset: the fast is entered as one letter a day (F12) and the main commemorations as a table of names (S1). Its Scripture references have been compared with the app’s readings and are not used yet (R1). The 2028 edition will be needed for dates after 13 January 2028."
   },
   {
    "name": "Ponomar (github.com/typiconman/ponomar)",
@@ -632,5 +661,5 @@
    "note": "The best local authority; ask the diocese whether a yearly calendar could be shared for the app."
   }
  ],
- "datasetsNote": "orthocal.info stays the source of the day’s readings and saints, corrected only where a rule above is documented. The day’s fast, on the dates of rule F12, comes from the St. Innocent Liturgical Calendar, with its publisher’s blessing. No complete ROCOR calendar dataset that the app could bundle was found."
+ "datasetsNote": "orthocal.info stays the source of the day’s readings and, outside the dates of rule S1, of its saints, corrected only where a rule above is documented. On the dates of rules F12 and S1 the day’s fast and its main commemorations come from the St. Innocent Liturgical Calendar, with its publisher’s blessing. No complete ROCOR calendar dataset that the app could bundle was found."
 }

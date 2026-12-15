@@ -18,12 +18,13 @@ Before each civil year (or each Church year, 1/14 September):
    `python3 tools/registry_docs.py`.
 4. Any difference: see the next section.
 
-## Once a year: the fast from the printed calendar
+## Once a year: the fast and the saints from the printed calendar
 
 The app's own fasting rules are not the last word. Where the St. Innocent Liturgical Calendar's fast for a day is
-recorded, that is what the app shows (`src/js/21-fast-calendar.js`; rule F12 in `data/rocor/registry.json`). The
+recorded, that is what the app shows (`src/js/21-fast-calendar.js`; rule F12 in `data/rocor/registry.json`), and
+where its main commemorations are recorded, they are the day's saints (`src/js/22-saints-calendar.js`; rule S1). The
 2027 edition is recorded: 14 January 2027 to 13 January 2028. **After 13 January 2028 the app falls back to its own
-rules until the next edition is added**, so do this each year, about December:
+rules and to the saints of the day's data until the next edition is added**, so do this each year, about December:
 
 1. Buy the next year's St. Innocent Liturgical Calendar (stinnocentpress.com; the PDF edition can be read by
    machine). Keep the file privately. **It must never be added to this repository, shared or posted**, and neither
@@ -40,6 +41,16 @@ rules until the next edition is added**, so do this each year, about December:
    `python3 tools/registry_docs.py`.
 5. Extend section 18 of `test.js` for the new table (its checksum, its counts, the days that differ) and section 17's
    list of marked days. Then build and test as usual.
+6. The saints. Read each day's heading and its paragraph of commemorations **with their type styles** (the rank signs,
+   bold and italic type and the bracketed readings are how the calendar marks its main commemorations). Choose by the
+   rules of S1 — the feast period, the first saint listed, every marked entry; the heading as the line under the date
+   — and write down every hand decision with its reason, as S1 does. Add a table to `CAL_SAINTS` in
+   `src/js/22-saints-calendar.js`, keeping the earlier ones. Check every heading and name against a second reading
+   made by a different program, and read by eye every day with a hand decision and a good sample of the rest. Only
+   the day's name and the names of the main commemorations may go into the app: never the full list, the readings in
+   brackets, or any service instruction. Extend section 19 of `test.js` (the checksum, the counts, the sample days).
+7. Compare the tone printed in each heading with the app's (rule T1), and the Epistle and Gospel references with the
+   day's data (rule R1), and record both results.
 
 ## Correcting a fasting rule
 

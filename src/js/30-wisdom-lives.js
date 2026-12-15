@@ -134,12 +134,17 @@
   // ---------- Tone of the week (Octoechos) ----------
   // Thomas Sunday (Pascha + 7) begins Tone 1; the tone advances each Sunday and cycles 1–8
   // until the next Palm Sunday. Weekdays take the tone of the preceding Sunday.
-  // No tone of the week from Palm Sunday through Bright Saturday.
-  // Verified against OrthoChristian: 1 Mar 2026 = 5, 19 Apr = 1, 26 Apr = 2, 2 Aug = 8, 22 Nov = 8, 3 Jan 2027 = 6.
+  // No tone of the week from Lazarus Saturday through Bright Saturday, nor from Pentecost Sunday through the Saturday
+  // after it: the services of those days are not sung in a tone of the week, and the St. Innocent Liturgical Calendar
+  // prints none for them (data/rocor/registry.json, rule T1).
+  // Verified against OrthoChristian: 1 Mar 2026 = 5, 19 Apr = 1, 26 Apr = 2, 2 Aug = 8, 22 Nov = 8, 3 Jan 2027 = 6; and,
+  // day by day from 14 January 2027 to 13 January 2028, against the tone printed in the St. Innocent Liturgical Calendar.
   function toneOfWeek(d){
     var t=new Date(d.getFullYear(), d.getMonth(), d.getDate());
     var P=paschaCivil(t.getFullYear());
     var diff=Math.round((t-P)/86400000);
+    if(diff===-8) return null;                             // Lazarus Saturday
+    if(diff>=49 && diff<=55) return null;                  // Pentecost Sunday to the Saturday after it
     if(diff<-7){ P=paschaCivil(t.getFullYear()-1); diff=Math.round((t-P)/86400000); }
     else if(diff<7) return null;
     return ((Math.floor(diff/7)-1)%8)+1;

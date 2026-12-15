@@ -20,8 +20,11 @@ Great Britain and Western Europe); a parish may differ.
 
 ## Known calendar limitations
 
-- The day's readings and saints come from orthocal.info, whose data follows the OCA's calendar. The ROCOR differences
-  confirmed so far are corrected and marked on the day; others may remain.
+- The day's readings come from orthocal.info, whose data follows the OCA's calendar; so do the saints on days outside
+  the St. Innocent Liturgical Calendar's year. The ROCOR differences confirmed so far are corrected and marked on the
+  day; others may remain.
+- On the days covered by the St. Innocent Liturgical Calendar the line under the date and Saints of the Day give that
+  calendar's main commemorations, in its own wording. The printed calendar lists many more saints for each day.
 - On the days covered by the St. Innocent Liturgical Calendar (listed under Sources) the fast is the one that calendar
   gives. On other days it is worked out on the device from the Typikon as kept in ROCOR; days with an open question
   are marked “To be confirmed” or “Practice varies”.

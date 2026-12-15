@@ -17,6 +17,10 @@ Open the review copy (`…/daily-readings/preview/`) so the live app's data is n
 - [ ] A day taken from the printed calendar (try 17 March 2027): the details say “xerophagy (dry eating)” and name the
       St. Innocent Liturgical Calendar, and there is no label. Clean Monday (15 March 2027) reads “Complete fast — no
       food”. In Calendar → Week the same days show “Xerophagy (dry eating)” and “Complete fast”.
+- [ ] The saints on a day taken from the printed calendar (try 19 December 2027 and 18 July 2027): the line under the
+      date names the Sunday and the calendar's ranked saints and wraps without being cut off; Saints of the Day lists
+      the calendar's main commemorations and ends with the credit to St. Innocent Press. The same day opens with its
+      saints when the phone has no connection.
 - [ ] Text size: Settings → Appearance → A+ makes Scripture larger; nothing overlaps.
 - [ ] Dark mode (phone setting, or the moon button) is comfortable; nothing is unreadable.
 

@@ -37,8 +37,10 @@
 
     // Without the day's data the app shows only what it can work out exactly — the dates, the tone, the
     // season, a great feast and the fasting rule. Readings and saints are never guessed.
-    var rule = dayRule(t0), fi = fastInfo(t0);
-    el("summary").textContent = data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || "");
+    // On the days a printed ROCOR calendar covers (the St. Innocent Liturgical Calendar, 22-saints-calendar.js) the line
+    // under the date and the saints are that calendar's own, so they are shown with or without a connection.
+    var rule = dayRule(t0), fi = fastInfo(t0), cs = calSaints(t0);
+    el("summary").textContent = cs ? cs.h : (data ? cleanHeadline((data.summary_title || (data.titles && data.titles[0])) || "", state.date) : (rule.feast || ""));
 
     // Fast — in plain words (fastInfo in 20-engines.js), with the reason for any allowance. On the days a printed ROCOR
     // calendar covers (the St. Innocent Liturgical Calendar, 21-fast-calendar.js) it is that calendar's fast, and the note
@@ -66,7 +68,8 @@
     if(srcF && srcF.lv!==rule.lv && !fi.cal){ fsEl.textContent = "The calendar data this app reads (orthocal.info, which follows the OCA’s calendar) gives: " + srcF.text + ". The app shows the ROCOR rule."; show(fsEl, true); }
     else { fsEl.textContent = ""; show(fsEl, false); }
 
-    // Commemorations — show the FULL list: union of titles + feasts + saints (deduped), minus the headline
+    // Commemorations. On a day the printed calendar covers: its main commemorations, in its order and wording. On other
+    // days the FULL list of the day's data: union of titles + feasts + saints (deduped), minus the headline
     var summary = el("summary").textContent;
     var seen = {}, list = [];
     function addCommem(v){
@@ -81,34 +84,48 @@
       if(v === summary) return;         // already shown as the headline
       list.push(v);
     }
-    (data && Array.isArray(data.titles) ? data.titles : []).forEach(addCommem);
-    ["feasts","saints"].forEach(function(k){
-      if(data && Array.isArray(data[k])) data[k].forEach(function(x){
-        addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
+    var hidden = 0, moved = [];
+    if(cs) list = cs.s.slice();
+    else {
+      (data && Array.isArray(data.titles) ? data.titles : []).forEach(addCommem);
+      ["feasts","saints"].forEach(function(k){
+        if(data && Array.isArray(data[k])) data[k].forEach(function(x){
+          addCommem(typeof x === "string" ? x : (x && (x.title || x.name || x.feast_name)));
+        });
       });
-    });
-    // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
-    // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
-    var hidden = list.filter(isMemorialOnly).length;
-    var moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
-    list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
+      // Memorials of the repose of revered people who are not commemorated among the saints are not listed (see rocorAdjust),
+      // nor entries the source data places on the wrong date (see MISDATED); the "(June 19 OC)" tags are left off
+      hidden = list.filter(isMemorialOnly).length;
+      moved = list.map(function(t){ return misdatedOn(state.date, t); }).filter(Boolean);
+      list = list.filter(function(t){ return !isMemorialOnly(t) && !misdatedOn(state.date, t); }).map(cleanSaintName);
+    }
     var ul = el("commemList"); ul.innerHTML="";
     list.forEach(function(t){ ul.appendChild(mk("li", "", t)); });
-    // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT)
-    var supp = data ? supplementFor(state.date, [summary].concat(list)) : [];
+    // ROCOR commemorations the upstream data lacks, and the parish supplement (see SUPPLEMENT). Beside the printed
+    // calendar's list only what that list does not already name is added, and nothing that concerns the source data.
+    var supp = (data || cs) ? supplementFor(state.date, [summary].concat(list)) : [];
+    if(cs) supp = supp.filter(function(x){ return x.src!==SUPP_SRC.moved; });
     supp.forEach(function(s){ var li=mk("li", "supp", s.t); li.appendChild(mk("small","sref"," — "+s.src)); ul.appendChild(li); });
     // A ROCOR feast the data lacks heads the day when the data has only the weekday's name (e.g. the Kazan Icon)
     var rocorFeast = supp.filter(function(x){ return x.feast; })[0];
-    if(rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
+    if(!cs && rocorFeast && /\bweek after Pentecost\b|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday) of /i.test(summary)) el("summary").textContent = rocorFeast.t;
+    el("commemSuppNote").textContent = cs ? "✦ Not among the calendar’s main commemorations above: added from the parish supplement (to be confirmed by Fr Dionysios), or from the ROCOR diocesan calendar."
+      : "✦ Not in the daily data: added from the ROCOR calendar, or from the parish supplement (to be confirmed by Fr Dionysios).";
     show(el("commemSuppNote"), supp.length>0);
+    // The credit the press asked for, on the days its calendar supplies the names
+    el("commemCal").textContent = cs ? "The day’s main commemorations, named as in the "+cs.title+" (St. Innocent Press), with the press’s blessing. The printed calendar lists every saint of the day." : "";
+    show(el("commemCal"), !!cs);
     el("commemHidden").textContent = [hidden ? (hidden===1 ? "Not listed: 1 entry in the source data is a memorial of the repose of a revered person, not the commemoration of a saint."
       : "Not listed: "+hidden+" entries in the source data are memorials of the repose of revered people, not commemorations of saints.") : "",
       moved.map(function(m){ return "Not listed here: "+m.why+"."; }).join(" ")].filter(Boolean).join(" ");
     show(el("commemHidden"), hidden>0 || moved.length>0);
     el("commemLink").setAttribute("href", orthoChristianURL(state.date));
     el("commemCount").textContent = String(list.length+supp.length);
+    // The closed card shows the first name; a very long one (a commemoration that lists its companions) is cut short there
     var peek = list.filter(function(t){ return !/^begin/i.test(t); });
-    el("commemPeek").textContent = (peek[0] || list[0] || (supp[0] && supp[0].t) || "") + ((list.length+supp.length)>1 ? " …" : "");
+    var pk = peek[0] || list[0] || (supp[0] && supp[0].t) || "", pkCut = pk.length>120;
+    if(pkCut) pk = pk.slice(0, pk.lastIndexOf(" ", 118)).replace(/[,;:]$/, "");
+    el("commemPeek").textContent = pk + ((pkCut || (list.length+supp.length)>1) ? " …" : "");
 
     // Service notes
     var notes = data && data.service_notes;
@@ -122,8 +139,8 @@
     var readings = (data && data.readings) || [];
     if(!data){
       var off=mk("div","card"); off.id="offlineDay";
-      off.appendChild(mk("p","eyebrow","Readings and saints"));
-      var op=mk("p","note","The readings, saints and fast of this day need a connection the first time. Days you have opened, and the days you save in Settings → Offline reading, are kept on this device. The New Testament can be read in the Scripture tab.");
+      off.appendChild(mk("p","eyebrow", cs ? "Readings" : "Readings and saints"));
+      var op=mk("p","note",(cs ? "The readings of this day need a connection the first time." : "The readings, saints and fast of this day need a connection the first time.")+" Days you have opened, and the days you save in Settings → Offline reading, are kept on this device. The New Testament can be read in the Scripture tab.");
       op.style.margin="8px 0 0"; off.appendChild(op);
       wrap.appendChild(off);
     } else if(readings.length===0){

@@ -108,11 +108,19 @@ of the data from the St. Innocent liturgical calendars just as that description 
   any transcription of its pages or service instructions. What the app may show is what the blessing above describes:
   each day's fast, the Scripture references and the names of the main saints, in the app's own layout, with credit.
 - **Applied so far.** The fast, from 14 January 2027 to 13 January 2028 (`READINESS.md`, item 5;
-  `ROCOR-VERIFICATION.md`, rule F12). The app holds one letter a day for the level of the fast and words it itself;
-  nothing of the calendar's text is in the app or in this repository. The credit appears in the day's fasting note,
-  in the day shared as text or as an image, on shared and printed schedules, and in Settings → Sources.
-- **Still to do.** Compare the calendar's Scripture references and saints with the app's. Tell the press when the app
-  is available. Buy the 2028 edition in time for dates after 13 January 2028.
+  `ROCOR-VERIFICATION.md`, rule F12). The app holds one letter a day for the level of the fast and words it itself.
+  The credit appears in the day's fasting note, in the day shared as text or as an image, on shared and printed
+  schedules, and in Settings → Sources.
+  **The names of the main saints**, for the same year, since 15 December 2026 (rule S1). The app holds the calendar's
+  name for each day and the names of its main commemorations — 693 of the roughly 4,600 it lists, those the calendar
+  itself marks — and shows them in its own layout, with the credit under the list (“named as in the St. Innocent
+  Liturgical Calendar 2027 (St. Innocent Press), with the press's blessing”) and in Settings → Sources. Nothing else
+  of the calendar is in the app or in this repository: not its pages, its full lists of saints, the readings it sets
+  in brackets beside them, or any service instruction.
+- **Not applied.** The Scripture references. They have been compared with the app's readings and differ on some days
+  (`ROCOR-VERIFICATION.md`, rule R1); whether to use them is not yet decided.
+- **Still to do.** Tell the press when the app is available. Buy the 2028 edition in time for dates after
+  13 January 2028.
 
 About the calendar itself: it is compiled by St. Innocent Press (Fr John Whiteford, general editor), follows the
 format of the Jordanville Liturgical Calendar, and is published with the blessing of Metropolitan Nicholas, First
@@ -147,8 +155,8 @@ the public edition kept in the repository leave them out.
 ## Keeping to them
 
 - Show the Holy Trinity Publications citation exactly as given above, after both sections.
-- Credit St. Innocent Press wherever its calendar's data is shown, and never reproduce its pages or service
-  instructions.
+- Credit St. Innocent Press wherever its calendar's data is shown, and never reproduce its pages, its full lists of
+  saints or its service instructions. Of its saints only the main ones may be shown, as its blessing says.
 - Keep the link and credit to orthocal.info, and the credit to John Brady for the Lives.
 - Do not describe the app as blessed or endorsed by the parish, the diocese or a bishop unless that has been given
   in terms.

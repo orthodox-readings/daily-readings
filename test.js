@@ -279,6 +279,10 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const tones = await page.evaluate(()=>[[2026,2,1],[2026,3,19],[2026,3,26],[2026,7,2],[2026,10,24],[2027,0,3],[2026,3,5],[2026,3,12],[2026,3,18]].map(a=>window.__toneOfWeek(new Date(a[0],a[1],a[2]))));
   check('tone of the week matches OrthoChristian on six dates', tones.slice(0,6).join(',')==='5,1,2,8,8,6');
   check('no tone from Palm Sunday through Bright Saturday', tones[6]===null && tones[7]===null && tones[8]===null);
+  const tones2 = await page.evaluate(()=>[[2027,3,24],[2027,5,20],[2027,5,21],[2027,5,22],[2027,5,23],[2027,5,24],[2027,5,25],[2027,5,26],[2026,3,4],[2026,4,31],[2026,5,6],
+    [2027,3,23],[2027,5,19],[2027,5,27],[2027,5,28],[2026,3,3],[2026,5,7]].map(a=>window.__toneOfWeek(new Date(a[0],a[1],a[2]))));
+  check('no tone on Lazarus Saturday or from Pentecost Sunday to the Saturday after it, as the St. Innocent Liturgical Calendar prints (24 Apr and 20–26 Jun 2027; the same days of 2026); the days on either side keep theirs (Fri 23 Apr 2027 tone 5, Sat 19 Jun tone 6, All Saints Sunday 27 Jun and the Monday after tone 8)',
+    tones2.slice(0,11).every(x=>x===null) && tones2.slice(11).join(',')==='5,6,8,8,1,8' || console.log(tones2));
   const paschas = await page.evaluate(()=>[2026,2027,2028,2029,2030].map(y=>window.__paschaCivil(y).toDateString()));
   check('Paschalion 2026–2030: 12 Apr, 2 May, 16 Apr, 8 Apr, 28 Apr', paschas.join('|')==='Sun Apr 12 2026|Sun May 02 2027|Sun Apr 16 2028|Sun Apr 08 2029|Sun Apr 28 2030');
   const chips = await page.$$eval('#tracker .chip', n=>n.map(x=>x.textContent));
@@ -2136,16 +2140,18 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     oq2.wflag==='To be confirmed' && /^Wednesday,? 29 November — /.test(oq2.label) && /\(to be confirmed\)/.test(oq2.label) && /Wed, 29 Nov \(16 November OS\) — Wine and oil permitted[^\n]*\(to be confirmed\)/.test(oq2.text) && /^To be confirmed: /.test(oq3) || console.log(oq1, oq2, oq3));
   await ctx.close();
 
-  // 17b. ROCOR saints the source data places wrongly or lacks (St John of Shanghai, St Tikhon, the New Martyrs)
+  // 17b. ROCOR saints the source data places wrongly or lacks (St John of Shanghai, St Tikhon, the New Martyrs).
+  // The dates are in 2026: from 14 January 2027 to 13 January 2028 the saints are the printed calendar's own (section 19),
+  // and these corrections to the source data are for the days outside a printed calendar's year.
   ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage();
   page.on('pageerror', e=>pageErrors.push('v39: '+e.message));
   const sm39 = o=>Object.assign(clone(MOCK), {stories:[], feasts:[], saints:[], service_notes:[]}, o);
   const SAINTMOCKS = {
-    '2027/7/2': sm39({summary_title:'Holy Martyr Hyacinth', titles:['Friday of the 3rd week after Pentecost'], saints:['Holy Martyr Hyacinth','St John (Maximovich), Archbishop of Shanghai and San Francisco (1966) (June 19 OC)']}),
-    '2027/7/3': sm39({summary_title:'Ven. Methodius of Peshnosha', titles:['Saturday of the 3rd week after Pentecost'], saints:['Ven. Methodius of Peshnosha']}),
-    '2027/10/22': sm39({summary_title:'Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925); Holy Apostle James', titles:[], saints:['Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925)','Holy Apostle James, son of Alphaeus']}),
-    '2027/10/9': sm39({summary_title:'Holy Apostle and Evangelist John the Theologian', titles:[], saints:['Repose of the Holy Apostle and Evangelist John the Theologian']}),
-    '2027/2/20': sm39({summary_title:'Ven. Parthenius', titles:[], saints:['Ven. Parthenius, Bishop of Lampsacus','The Synaxis of the New Martyrs of Russia']}) };
+    '2026/7/2': sm39({summary_title:'Holy Martyr Hyacinth', titles:['Thursday of the 4th week after Pentecost'], saints:['Holy Martyr Hyacinth','St John (Maximovich), Archbishop of Shanghai and San Francisco (1966) (June 19 OC)']}),
+    '2026/7/4': sm39({summary_title:'Ven. Methodius of Peshnosha', titles:['Saturday of the 4th week after Pentecost'], saints:['Ven. Methodius of Peshnosha']}),
+    '2026/10/22': sm39({summary_title:'Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925); Holy Apostle James', titles:[], saints:['Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925)','Holy Apostle James, son of Alphaeus']}),
+    '2026/10/9': sm39({summary_title:'Holy Apostle and Evangelist John the Theologian', titles:[], saints:['Repose of the Holy Apostle and Evangelist John the Theologian']}),
+    '2026/2/20': sm39({summary_title:'Ven. Parthenius', titles:[], saints:['Ven. Parthenius, Bishop of Lampsacus','The Synaxis of the New Martyrs of Russia']}) };
   await page.route('**orthocal.info/api/**', r=>{ const m=r.request().url().match(/julian\/(\d+\/\d+\/\d+)\//); r.fulfill({status:200, contentType:'application/json', body:JSON.stringify((m && SAINTMOCKS[m[1]]) || MOCK)}); });
   await page.route('**bolls.life/**', mockBolls);
   await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('.reading',{timeout:8000});
@@ -2155,17 +2161,17 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
     return page.evaluate(()=>({ summary:document.getElementById('summary').textContent, li:[...document.querySelectorAll('#commemList li')].map(e=>e.textContent),
       hid:document.getElementById('commemHidden').classList.contains('hidden') ? '' : document.getElementById('commemHidden').textContent,
       note:document.getElementById('rocorNote').classList.contains('hidden') ? '' : document.getElementById('rocorNote').textContent })); };
-  const sj2 = await dayView39('2027-07-02'), sj3 = await dayView39('2027-07-03'), st22 = await dayView39('2027-10-22'), st9 = await dayView39('2027-10-09'), nm20 = await dayView39('2027-02-20');
-  check('v39 St John of Shanghai and San Francisco, Friday 2 July 2027: the source’s entry without its “(June 19 OC)” tag, and a note that ROCOR keeps his feast on Saturday 3 July',
-    sj2.li.includes('St John (Maximovich), Archbishop of Shanghai and San Francisco (1966)') && /on the Saturday nearest his repose: this year, Saturday 3 July\./.test(sj2.note) || console.log(sj2));
-  check('v39 St John on Saturday 3 July 2027: listed (ROCOR calendar) with a note — the Saturday nearest 19 June OS, by the Synod’s rule of 1994 (kept on Saturday 4 July in 2026)',
+  const sj2 = await dayView39('2026-07-02'), sj3 = await dayView39('2026-07-04'), st22 = await dayView39('2026-10-22'), st9 = await dayView39('2026-10-09'), nm20 = await dayView39('2026-02-20');
+  check('v39 St John of Shanghai and San Francisco, Thursday 2 July 2026: the source’s entry without its “(June 19 OC)” tag, and a note that ROCOR keeps his feast on Saturday 4 July',
+    sj2.li.includes('St John (Maximovich), Archbishop of Shanghai and San Francisco (1966)') && /on the Saturday nearest his repose: this year, Saturday 4 July\./.test(sj2.note) || console.log(sj2));
+  check('v39 St John on Saturday 4 July 2026: listed (ROCOR calendar) with a note — the Saturday nearest 19 June OS, by the Synod’s rule of 1994 (Saturday 3 July in 2027)',
     sj3.li.some(x=>x==='St John (Maximovich) of Shanghai and San Francisco, the Wonderworker (1966) — kept on the Saturday nearest his repose — ROCOR calendar') && /today, the Saturday nearest his repose/.test(sj3.note) &&
     (await page.evaluate(()=>[2026,2027,2028,2029,2030].map(y=>window.__stJohnSaturday(y).toDateString()).join('|')))==='Sat Jul 04 2026|Sat Jul 03 2027|Sat Jul 01 2028|Sat Jun 30 2029|Sat Jun 29 2030' || console.log(sj3));
-  check('v39 St Tikhon: the source data’s entry on 9 October Old Style (22 Oct 2027) carries a New Style date — not listed or made the headline there, and a line says why',
+  check('v39 St Tikhon: the source data’s entry on 9 October Old Style (22 Oct 2026) carries a New Style date — not listed or made the headline there, and a line says why',
     st22.summary==='Holy Apostle James' && !st22.li.some(x=>/Tikhon/.test(x)) && /St Tikhon’s glorification \(9 October, New Style\)/.test(st22.hid) || console.log(st22));
-  check('v39 St Tikhon’s glorification shown on its true day, 26 September Old Style (9 Oct 2027), marked as from the source data',
+  check('v39 St Tikhon’s glorification shown on its true day, 26 September Old Style (9 Oct 2026), marked as from the source data',
     st9.li.some(x=>x==='Glorification of St Tikhon, Patriarch of Moscow and All Russia, Enlightener of North America (1989) — source data, on its true date') || console.log(st9));
-  check('v39 the Synaxis of the New Martyrs of Russia, put by the source data on 7 February Old Style (20 Feb 2027), is not listed there; ROCOR keeps the Sunday nearest 25 January (shown on that Sunday)',
+  check('v39 the Synaxis of the New Martyrs of Russia, put by the source data on 7 February Old Style (20 Feb 2026), is not listed there; ROCOR keeps the Sunday nearest 25 January (shown on that Sunday)',
     !nm20.li.some(x=>/New Martyrs/.test(x)) && /Sunday nearest 25 January \(Old Style\)/.test(nm20.hid) || console.log(nm20));
   await ctx.close();
 
@@ -2493,9 +2499,9 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
   const src18 = await page.evaluate(()=>{ const d=[...document.querySelectorAll('#sourcesList .srcitem')].find(x=>x.querySelector('.stitle').textContent==='St. Innocent Liturgical Calendar');
     return { tag:d ? d.querySelector('.stag').textContent : '', text:d ? d.textContent : '', limits:document.getElementById('limitsList').textContent, about:document.getElementById('about').textContent,
       calNote:document.querySelector('#view-calendar p.note').textContent }; });
-  check('printed calendar in Settings → Sources: the St. Innocent Liturgical Calendar is listed as in use for the fast from 14 January 2027 to 13 January 2028, with the blessing it is used under and the credit; the limitations and the Calendar’s note say which days are taken from it',
-    src18.tag==='In use — the day’s fast, 14 January 2027 to 13 January 2028' && /Attribution: St\. Innocent Liturgical Calendar, St\. Innocent Press/.test(src18.text) && /blessing/.test(src18.text) &&
-    /pages and service instructions are not reproduced/.test(src18.text) && /On the days covered by the St\. Innocent Liturgical Calendar/.test(src18.limits) && /as given in the St\. Innocent Liturgical Calendar/.test(src18.about) &&
+  check('printed calendar in Settings → Sources: the St. Innocent Liturgical Calendar is listed as in use for the fast and the main commemorations from 14 January 2027 to 13 January 2028, with the blessing it is used under and the credit; the limitations and the Calendar’s note say which days are taken from it',
+    src18.tag==='In use — the day’s fast and main commemorations, 14 January 2027 to 13 January 2028' && /Attribution: St\. Innocent Liturgical Calendar, St\. Innocent Press/.test(src18.text) && /blessing/.test(src18.text) &&
+    /pages, its full lists of saints and its service instructions are not reproduced/.test(src18.text) && /names of its main commemorations/.test(src18.text) && /On the days covered by the St\. Innocent Liturgical Calendar/.test(src18.limits) && /as given in the St\. Innocent Liturgical Calendar/.test(src18.about) &&
     /On the days covered by the St\. Innocent Liturgical Calendar/.test(src18.calNote) || console.log(src18.tag, src18.calNote));
   await ctx.close();
   // the calendar itself stays out of the repository and out of the app
@@ -2503,9 +2509,133 @@ const ACCENTS = /[̀-ͯΆΈ-ΊΌΎ-ΐά-ΰό-ώἀ-῿]/;
       const q=path.join(dir,f.name); if(f.isDirectory()) out=out.concat(walk(q)); else if(/\.pdf$/i.test(f.name)) out.push(path.relative(DIR,q)); } return out; })(DIR);
   const built18 = fs.readFileSync(path.join(DIR,'index.html'),'utf8');
   const OWN_PDF = ['DailyReadings-handout.pdf','Parish-Supplement-Review.pdf'];          // the project's own two documents
-  check('the calendar’s file is not in this repository, and nothing of its text is in the app: only one letter a day (no PDF but the project’s own two documents; none of the calendar’s printed phrases in the built page)',
-    strayPdf.filter(f=>!OWN_PDF.includes(f)).length===0 && !/We consume wine but not oil|No meat products|Fast: Xerophagy|Fast: Food without oil/.test(built18) || console.log(strayPdf));
+  check('the calendar’s file is not in this repository, and of its text the app holds only one letter a day for the fast and the names of the main commemorations: no PDF but the project’s own two documents; none of the calendar’s fasting phrases, service instructions or Scripture references in the built page',
+    strayPdf.filter(f=>!OWN_PDF.includes(f)).length===0 && !/We consume wine but not oil|No meat products|Fast: Xerophagy|Fast: Food without oil/.test(built18) &&
+    !/Lord, I have cried|Blessed is the man|Aposticha|Kathisma|Prokimenon|Great Vespers|Divine Liturgy of St\. John Chrysostom for|§/.test(built18) || console.log(strayPdf));
   check('printed calendar: no script errors in any of these sessions', pageErrors.slice(errs18).length===0 || console.log(pageErrors.slice(errs18)));
+
+  // ================= 19. THE PRINTED CALENDAR'S SAINTS — St. Innocent Liturgical Calendar 2027, 14 Jan 2027 – 13 Jan 2028 =================
+  // These tests show that the app displays the table in src/js/22-saints-calendar.js day for day — the line under the date
+  // and the list under Saints of the Day — credits the calendar, adds only the parish supplement beside it, and changes
+  // nothing outside its dates. They cannot show that the table matches the printed calendar, which is not in this
+  // repository: that check was made against the calendar itself (every name read twice by machine, by two programs; 55 days
+  // by eye) and is recorded in data/rocor/registry.json (rule S1) and docs/ROCOR-VERIFICATION.md.
+  const errs19 = pageErrors.length;
+  const SUM19 = '#summary', CREDIT19 = 'The day’s main commemorations, named as in the St. Innocent Liturgical Calendar 2027 (St. Innocent Press), with the press’s blessing. The printed calendar lists every saint of the day.';
+  const TABLE19 = ()=>{
+    const T=window.__CAL_SAINTS[0], bad=[];
+    const days=T.days.map(a=>{ const n=a.slice(1), h=typeof a[0]==='string' ? a[0] : a[0].map(k=>n[k]).join('; '); return [h].concat(n); });
+    days.forEach((r,i)=>{ if(r.length<2) bad.push('no name on day '+i);
+      r.forEach(t=>{ if(typeof t!=='string' || !t.trim() || /[\[\]§!🕀🕁🕂🕃]|\d:\d|^\s|\s$|\s{2}|\sTone \d/.test(t)) bad.push(i+': '+t); }); });
+    const same=days.every((r,i)=>{ const c=window.__calSaints(new Date(2027,0,14+i)); return !!c && c.h===r[0] && c.s.join('|')===r.slice(1).join('|') && c.id==='sip2027'; });
+    return { n:days.length, names:days.reduce((a,r)=>a+r.length-1,0), most:Math.max.apply(null, days.map(r=>r.length-1)), json:JSON.stringify(days), bad:bad, same:same,
+      from:T.from.join('-'), title:T.title, tables:window.__CAL_SAINTS.length, tz:Intl.DateTimeFormat().resolvedOptions().timeZone,
+      edges:[[2027,0,13],[2027,0,14],[2028,0,13],[2028,0,14]].map(a=>!!window.__calSaints(new Date(a[0],a[1],a[2]))).join(',') }; };
+  const SHA19 = '8f0659d71bf46f03c135fbeb39156acde3e8497f6d5d39b688024f46a0e08883';
+  const sha19 = t=>require('crypto').createHash('sha256').update(t,'utf8').digest('hex');
+  // Friday 15 Jan 2027. The day's data is the suite's usual mock (Ss. Cyrus and John …) on every date but those below, whose
+  // data carries the entries the app corrects on days outside the calendar: none of it may show on the calendar's days.
+  await open38(null, null, D38(2027,0,15));
+  const MOCK19 = {
+    '2027/7/2': sm39({summary_title:'Holy Martyr Hyacinth', titles:['Friday of the 3rd week after Pentecost'], saints:['Holy Martyr Hyacinth','St John (Maximovich), Archbishop of Shanghai and San Francisco (1966) (June 19 OC)']}),
+    '2027/10/22': sm39({summary_title:'Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925); Holy Apostle James', titles:[], saints:['Repose of St Tikhon, Patriarch of Moscow and All Russia, Confessor (1925)','Holy Apostle James, son of Alphaeus']}),
+    '2027/2/20': sm39({summary_title:'Ven. Parthenius', titles:[], saints:['Ven. Parthenius, Bishop of Lampsacus','The Synaxis of the New Martyrs of Russia','Repose of Fr Seraphim']}),
+    '2027/11/4': sm39({summary_title:'Thursday of the 20th week after Pentecost', titles:['Thursday of the 20th week after Pentecost'], saints:['St Abercius of Hierapolis']}) };
+  await page.route('**orthocal.info/api/**', r=>{ const m=r.request().url().match(/julian\/(\d+\/\d+\/\d+)\//); r.fulfill({status:200, contentType:'application/json', body:JSON.stringify((m && MOCK19[m[1]]) || MOCK)}); });
+  const tab19 = await page.evaluate(TABLE19);
+  check('calendar saints, the table: 365 days from 14 January 2027, 693 names, one to five a day; its checksum is the one recorded when it was read from the calendar; no Scripture reference, bracket, rank sign, tone or stray character in any name; the app returns each day’s row unchanged, and nothing for the day before or the day after',
+    tab19.n===365 && tab19.names===693 && tab19.most===5 && tab19.tables===1 && sha19(tab19.json)===SHA19 && tab19.bad.length===0 && tab19.same && tab19.from==='2027-0-14' &&
+    tab19.title==='St. Innocent Liturgical Calendar 2027' && tab19.edges==='false,true,true,false' || console.log(tab19.n, tab19.names, tab19.most, sha19(tab19.json), tab19.bad.slice(0,5), tab19.same, tab19.edges));
+  const VIEW19 = ()=>({ summary:document.getElementById('summary').textContent, li:[...document.querySelectorAll('#commemList li')].map(e=>e.textContent),
+    count:document.getElementById('commemCount').textContent, peek:document.getElementById('commemPeek').textContent,
+    credit:document.getElementById('commemCal').classList.contains('hidden') ? '' : document.getElementById('commemCal').textContent,
+    supp:document.getElementById('commemSuppNote').classList.contains('hidden') ? '' : document.getElementById('commemSuppNote').textContent,
+    hid:document.getElementById('commemHidden').classList.contains('hidden') ? '' : document.getElementById('commemHidden').textContent,
+    note:document.getElementById('rocorNote').classList.contains('hidden') ? '' : document.getElementById('rocorNote').textContent,
+    shown:!document.getElementById('commemCard').classList.contains('hidden'), link:document.getElementById('commemLink').textContent });
+  const day19 = async isoDay => { await setDate(page, isoDay); const p=isoDay.split('-');
+    const want=new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+    await page.waitForFunction(w=>!!document.querySelector('#date .dmy') && document.querySelector('#date .dmy').textContent===w, want, {timeout:5000}).catch(()=>{}); await sleep(350);
+    return page.evaluate(VIEW19); };
+  const eq19 = (a,b)=>a.length===b.length && a.every((x,i)=>x===b[i]);
+  const d0115 = await page.evaluate(VIEW19);
+  check('calendar saints on Today (Fri 15 Jan 2027): the line under the date is the forefeast and the saint the calendar ranks highest; the list is the calendar’s four main commemorations in its order and wording; the count, the closed card’s first line and the credit to St. Innocent Press are right; nothing from the day’s general data is listed; the link to a complete list stays',
+    d0115.summary==='Forefeast of Theophany; Repose (†1833) and Second Finding of the Relics (1991), of Venerable Seraphim, Wonderworker of Sarov' &&
+    eq19(d0115.li, ['Forefeast of Theophany','St. Sylvester, pope of Rome (†335)','Repose (†1833) and Second Finding of the Relics (1991), of Venerable Seraphim, Wonderworker of Sarov','Righteous Juliana of Lazarevo (†1604)']) &&
+    d0115.count==='4' && d0115.peek==='Forefeast of Theophany …' && d0115.credit===CREDIT19 && d0115.supp==='' && d0115.hid==='' && d0115.shown && /^The complete list of the day’s saints/.test(d0115.link) || console.log(d0115));
+  await clk(page, '#shareBtn'); await clk(page, '#shareTextBtn'); await page.waitForTimeout(200);
+  const sh19 = await page.evaluate(()=>(window.__shared||{}).text||'');
+  check('calendar saints: the day shared as text carries the calendar’s line for the day', sh19.indexOf('Forefeast of Theophany; Repose (†1833) and Second Finding of the Relics (1991), of Venerable Seraphim, Wonderworker of Sarov\n')>-1 || console.log(sh19));
+  const d0114 = await day19('2027-01-14'), d1219 = await day19('2027-12-19'), d0502 = await day19('2027-05-02'), d0610 = await day19('2027-06-10'), d0113 = await day19('2028-01-13');
+  check('calendar saints, feasts and Sundays: the Circumcision (14 Jan 2027, the first day) with St Basil; St Nicholas on a Sunday (19 Dec 2027) named beside the Sunday; Pascha (2 May 2027) and the Ascension (10 Jun 2027) under the calendar’s own titles, the Ascension without the “afterfeast” its paragraph opens with; the last day (13 Jan 2028)',
+    d0114.summary==='Circumcision of the Lord & Thursday of the 33rd Week after Pentecost' && eq19(d0114.li, ['Circumcision of the Lord','St. Basil the Great, archbishop of Caesarea in Cappadocia (†379)']) &&
+    d1219.summary==='26th Sunday after Pentecost; St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)' && eq19(d1219.li, ['St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)']) && d1219.peek==='St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)' &&
+    d0502.summary==='PASCHA: The Bright and Glorious Resurrection of our Lord, God and Savior Jesus Christ' && d0502.li.length===2 &&
+    d0610.summary==='Ascension of our Lord, God and Savior Jesus Christ & Thursday of the Sixth Week after Pascha' && eq19(d0610.li, ['St. Nicetas the Confessor, bishop of Chalcedon (9th C)']) &&
+    d0113.summary==='Apodosis of the Nativity of Christ; Venerable Melania of Rome (†439)' && d0113.credit===CREDIT19 || console.log(d0114, d1219, d0502, d0610, d0113));
+  const d0227 = await day19('2027-02-27'), d0320 = await day19('2027-03-20'), d1106 = await day19('2027-11-06'), d0117 = await day19('2027-01-17');
+  check('calendar saints, hand decisions recorded in the registry: Great Martyr Theodore the Recruit is not shown on Sat 27 Feb 2027 (the calendar’s own lead-in puts him on the first Saturday of Lent) but on Sat 20 Mar; Demetrius Saturday (6 Nov 2027) heads its day; the Seventy Apostles (17 Jan) are listed in full while the closed card’s line is cut short',
+    !d0227.li.some(x=>/Theodore the Recruit/.test(x)) && d0227.summary==='Saturday of the Fast-free Week; Repose of St. Cyril (Constantine in the schema), Equal-to-the-Apostles and Teacher of the Slavs (†869)' &&
+    d0320.summary==='Saturday of St. Theodore the Recruit' && d0320.li.includes('St. Theodore Saturday: Great Martyr Theodore the Recruit (†c.306)') &&
+    d1106.summary==='Demetrius Saturday: Commemoration of the Departed; ‘Joy of All Who Sorrow’ Icon of the Mother of God (1688)' && d1106.li.includes('Demetrius Saturday: Commemoration of the Departed') &&
+    d0117.summary==='Sunday before Theophany: 33rd Sunday after Pentecost' && d0117.li.length===2 && /^Synaxis of the Seventy Apostles: James, the Brother of the Lord, .+ Symeon Niger \(1st–2nd C\)$/.test(d0117.li[1]) && d0117.li[1].length===788 &&
+    d0117.peek==='Forefeast of Theophany …' || console.log(d0227, d0320, d1106, d0117.summary, d0117.li.length, d0117.peek));
+  const d0702 = await day19('2027-07-02'), d0703 = await day19('2027-07-03'), d0207 = await day19('2027-02-07'), d1009 = await day19('2027-10-09'), d1022 = await day19('2027-10-22'), d0220 = await day19('2027-02-20');
+  check('calendar saints and the corrections to the source data: St John of Shanghai is the calendar’s entry on Fri 2 Jul 2027 (“transferred to Saturday”, not in the line under the date) and heads Sat 3 Jul, with no second entry added; the New Martyrs head Sun 7 Feb without a second entry; nothing is moved in from the source data (9 Oct) and its misdated entries (22 Oct, 20 Feb) are simply not there, with no line about them',
+    d0702.summary==='Holy Apostle Jude, the Brother of the Lord (†c.80); St. Job, patriarch of Moscow (†1607)' && d0702.li.includes('St. John, archbishop of Shanghai and San Francisco (†1966) (transferred to Saturday)') && d0702.li.length===3 &&
+    /on the Saturday nearest his repose: this year, Saturday 3 July\./.test(d0702.note) &&
+    d0703.summary==='St. John, archbishop of Shanghai and San Francisco (†1966) (transferred from June 19)' && d0703.li.length===3 && !d0703.li.some(x=>/ROCOR calendar|Maximovich/.test(x)) &&
+    d0207.summary==='36th Sunday after Pentecost; Holy New Martyrs and Confessors of Russia' && d0207.li.length===3 && d0207.li[2]==='Holy New Martyrs and Confessors of Russia' &&
+    eq19(d1009.li, ['Repose of the Holy Apostle and Evangelist John the Theologian (2nd C)']) && d1009.supp==='' &&
+    d1022.summary==='Holy Apostle James, son of Alphaeus (1st C)' && eq19(d1022.li, ['Holy Apostle James, son of Alphaeus (1st C)']) && d1022.hid==='' &&
+    d0220.summary==='Afterfeast of the Meeting of the Lord; Venerable Parthenius, bishop of Lampsacus (4th C)' && d0220.li.length===2 && d0220.hid==='' || console.log(d0702, d0703, d0207, d1009, d1022, d0220));
+  const d1104 = await day19('2027-11-04'), d1210 = await day19('2027-12-10'), d1124 = await day19('2027-11-24'), d0712 = await day19('2027-07-12');
+  check('calendar saints and the supplement: a ROCOR feast the calendar itself names (the Kazan Icon, 4 Nov 2027; the Kursk Root Icon, 10 Dec) is not added a second time and does not replace the calendar’s line; a parish-supplement saint the calendar’s main list lacks is added after it, labelled, with a note that says so (Montreal Iveron Icon, 24 Nov; St Paisios, 12 Jul)',
+    d1104.summary==='Kazan Icon of the Most Holy Theotokos, commemorating the deliverance from the Poles (1612)' && d1104.li.length===2 && d1104.supp==='' &&
+    d1210.summary==='Kursk-Root (1295) and Novgorod (1170) Icons of the Mother of God ‘of the Sign’' && d1210.li.length===3 && d1210.supp==='' &&
+    d1124.li.length===6 && d1124.li[5]==='Myrrh-streaming “Montreal” Iveron Icon of the Theotokos (1982) — parish supplement' && d1124.count==='6' &&
+    d1124.supp==='✦ Not among the calendar’s main commemorations above: added from the parish supplement (to be confirmed by Fr Dionysios), or from the ROCOR diocesan calendar.' &&
+    d0712.summary==='Sts. Peter and Paul & Monday of the Fourth Week after Pentecost' && eq19(d0712.li, ['Holy, Glorious and All-Praised Leaders of the Apostles, Peter and Paul','St Paisios the Athonite (1994) — parish supplement']) || console.log(d1104, d1210, d1124, d0712));
+  // outside the table the saints come from the day's data, exactly as before
+  const out19a = await day19('2027-01-13'), out19b = await day19('2028-01-14');
+  check('outside the calendar’s dates (Wed 13 Jan 2027, Fri 14 Jan 2028) Saints of the Day is as before: the line under the date and the list come from the day’s data, there is no credit to the calendar, and the supplement note keeps its wording',
+    [out19a, out19b].every(o=>o.summary==='Ss. Cyrus and John; Ss. Sergius and Herman of Valaam' && o.credit==='' && o.li.length>=4 && o.li[0]==='Translation of the relics of Ss. Cyrus and John the Unmercenaries (412)' &&
+      (o.supp==='' || o.supp==='✦ Not in the daily data: added from the ROCOR calendar, or from the parish supplement (to be confirmed by Fr Dionysios).')) || console.log(out19a, out19b));
+  await ctx.close();
+  // without a connection: a day of the calendar still has its line and its saints; a day outside it has neither, as before
+  ctx = await browser.newContext({ viewport:{width:390,height:844}, serviceWorkers:'block' }); page = await ctx.newPage();
+  page.on('pageerror', e=>pageErrors.push('s19: '+e.message));
+  await page.clock.setFixedTime(D38(2027,1,26));            // Friday 26 Feb 2027
+  await page.route('**orthocal.info/**', r=>r.abort()); await page.route('**allorigins.win/**', r=>r.abort()); await page.route('**bolls.life/**', r=>r.abort());
+  await page.goto(base,{waitUntil:'networkidle'}); await page.waitForSelector('#offlineDay',{timeout:8000});
+  const OFF19 = ()=>Object.assign({ off:(document.getElementById('offlineDay')||{}).textContent||'', readings:document.querySelectorAll('#readings .reading').length }, (VIEW19)());
+  const off19 = await page.evaluate(new Function('const VIEW19='+VIEW19.toString()+'; return ('+OFF19.toString()+')();'));
+  await setDate(page, '2027-01-13'); await page.waitForFunction(()=>document.querySelector('#date .dmy').textContent==='13 January 2027', null, {timeout:5000}).catch(()=>{}); await sleep(350);
+  const off19b = await page.evaluate(new Function('const VIEW19='+VIEW19.toString()+'; return ('+OFF19.toString()+')();'));
+  check('calendar saints without a connection (Fri 26 Feb 2027, a day never opened): the calendar’s line, its saint and the parish supplement are shown with the credit, and the notice asks for a connection for the readings only; a day outside the calendar (13 Jan 2027) shows no saints and the notice as before',
+    off19.summary==='Friday of the Fast-free Week' && eq19(off19.li, ['Venerable Martinian (†422)','St Seraphim (Sobolev), archbishop of Bogucharsk (1950) — parish supplement']) && off19.credit===CREDIT19 && off19.readings===0 && off19.shown &&
+    /^ReadingsThe readings of this day need a connection the first time\./.test(off19.off) &&
+    off19b.summary==='' && off19b.li.length===0 && !off19b.shown && /^Readings and saintsThe readings, saints and fast of this day need a connection the first time\./.test(off19b.off) || console.log(off19, off19b));
+  await ctx.close();
+  // the same table, day for day, wherever the phone is
+  const tz19 = [];
+  for(const zone of ['Australia/Sydney','America/New_York']){
+    await open38({ timezoneId:zone }, null, D38(2027,11,19));
+    const z = await page.evaluate(TABLE19), v = await page.evaluate(VIEW19);
+    tz19.push(z.tz+': '+(z.n===365 && z.same && sha19(z.json)===SHA19 && z.edges==='false,true,true,false' && v.summary==='26th Sunday after Pentecost; St. Nicholas the wonderworker, archbishop of Myra in Lycia (†342)' ? 'same' : 'DIFFERENT '+v.summary));
+    await ctx.close();
+  }
+  check('calendar saints: the same 365 days and the same day on screen with the phone set to Sydney time and to New York time', tz19.join(' | ')==='Australia/Sydney: same | America/New_York: same' || console.log(tz19));
+  // a long line under the date on the narrowest screen (Sun 18 Jul 2027: the Sunday and three ranked saints)
+  await open38({ viewport:{width:344,height:882} }, null, D38(2027,6,18));
+  await clk(page, '#commemHead'); await page.waitForTimeout(250);
+  const nar19 = await page.evaluate(()=>{ const s=document.getElementById('summary'), c=document.getElementById('commemCard');
+    return { over:document.documentElement.scrollWidth-window.innerWidth, sum:s.scrollWidth-s.clientWidth, card:c.scrollWidth-c.clientWidth, len:s.textContent.length, items:document.querySelectorAll('#commemList li').length,
+      credit:document.getElementById('commemCal').getBoundingClientRect().height>0 }; });
+  check('calendar saints on the Galaxy Fold cover screen (344 px): the longest line under the date (282 characters) and the open list with its credit have no sideways scrolling and no clipped text',
+    nar19.over<=0 && nar19.sum<=0 && nar19.card<=0 && nar19.len===282 && nar19.items===3 && nar19.credit || console.log(nar19));
+  await ctx.close();
+  check('calendar saints: no script errors in any of these sessions', pageErrors.slice(errs19).length===0 || console.log(pageErrors.slice(errs19)));
 
   await browser.close();
   await new Promise(r=>server.close(r));

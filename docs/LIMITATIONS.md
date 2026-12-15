@@ -4,9 +4,17 @@ Stated plainly, so that nobody relies on the app for more than it can give.
 
 ## Content
 
-- **Readings and saints are inherited.** They come live from orthocal.info, whose Slavic data follows the OCA's
-  calendar. ROCOR differences found so far are corrected and marked; others may remain. No ROCOR lectionary that may
-  legally be bundled has been found.
+- **Readings are inherited; so are the saints outside the printed calendar's year.** They come live from
+  orthocal.info, whose Slavic data follows the OCA's calendar. ROCOR differences found so far are corrected and
+  marked; others may remain. No ROCOR lectionary that may legally be bundled has been found.
+- **The saints follow a printed ROCOR calendar for one year only, and only its main ones are shown.** From
+  14 January 2027 to 13 January 2028 the line under the date and Saints of the Day give the St. Innocent Liturgical
+  Calendar's name for the day and its main commemorations, in its own wording (`ROCOR-VERIFICATION.md`, rule S1).
+  The calendar lists about a dozen commemorations a day; the press's blessing covers the main ones, so the app shows
+  about two a day (693 in the year), chosen by the calendar's own marking: the feast period, the first saint listed,
+  and those it gives a rank sign, bold type or their own readings. A saint the calendar lists without any mark is not
+  shown, however well loved. The link under the list still opens a complete list for the day. The Lives of the Saints
+  beneath it still come from the day's data and may speak of a saint the calendar's main list does not name.
 - **The fast is checked against a printed ROCOR calendar for one year only.** From 14 January 2027 to 13 January
   2028 the app shows the fast printed for each day in the St. Innocent Liturgical Calendar 2027, with the press's
   blessing. Before that the app's own rules had agreed with it on 331 of the 365 days; the 34 that differed, always in
@@ -19,8 +27,15 @@ Stated plainly, so that nobody relies on the app for more than it can give.
   patterns (the weekday Eves, Wednesdays and Fridays of the Paschal season, some saints' days), so the same kinds of
   difference are to be expected outside its year. The Nativity Fast of 2026 was checked day by day against a ROCOR
   parish's table (39 of 40 days agree; the difference is an open question).
-- **2027's readings and saints are not yet compared** with the St. Innocent Liturgical Calendar (see `READINESS.md`,
-  item 5).
+- **The Epistle and Gospel differ from the St. Innocent Liturgical Calendar on some days of its year.** They were
+  compared on 15 December 2026 (`ROCOR-VERIFICATION.md`, rule R1): the same on 208 of the calendar's 365 days; an
+  extra reading on one side, usually a saint's, on 103; different on 54, and on 35 of those wholly different — among
+  them every day from 21 January to 7 February 2027, when the calendar is a week ahead in the cycle of readings and
+  reads the Sunday of the Canaanite Woman on 7 February. **Nothing has been changed:** the readings still come from
+  orthocal.info. Whether the app should take its Epistle and Gospel references from the calendar, which the press's
+  blessing allows, is for JK and Fr Dionysios to decide (`CLERGY-QUESTIONS.md`, question 16).
+- **The tone of the week** agrees with the calendar on every day of its year, after one correction on 15 December
+  2026: no tone is shown on Lazarus Saturday or from Pentecost Sunday to the Saturday after it (rule T1).
 - **Where the calendar gives an allowance the app's rules do not**, the app shows the allowance without a reason,
   because the calendar's reason is not recorded.
 - **Open questions** (15, listed in `CLERGY-QUESTIONS.md`) are unresolved outside the calendar's year; 12 days in

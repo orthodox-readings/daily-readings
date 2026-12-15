@@ -1,5 +1,42 @@
 # Daily Readings — changelog
 
+## Version 39, second maintenance update of 15 December 2026 — the saints follow the printed calendar for its year
+
+JK asked on 15 December 2026 that the app take its saints, as well as its fast, from the St. Innocent Liturgical
+Calendar. St. Innocent Press's blessing of 14 December covers “the names of the main saints”, with credit.
+
+- **The saints, 14 January 2027 to 13 January 2028.** The line under the date and the list under Saints of the Day
+  are now the calendar's own, in its wording: its name for the day (a feast, a Sunday, a named day) and its main
+  commemorations. The calendar lists about a dozen commemorations a day; the app shows the ones the calendar itself
+  marks — the feast period, the first saint listed, and every entry with a rank sign, bold type or its own readings:
+  693 names in the year, one to five a day. On a plain weekday the line under the date is the feast period and the
+  saint of the day, or the saints the calendar ranks with a polyeleos or a vigil. The credit to St. Innocent Press
+  stands under the list. The rules and the nine hand decisions are in `docs/ROCOR-VERIFICATION.md`, rule S1.
+- **With or without a connection.** The names are part of the app, so a day of the calendar's year shows its line and
+  its saints even when the day's readings have never been fetched.
+- **The parish supplement** is still added beside the calendar's list, labelled, where the list does not already name
+  the commemoration. The ROCOR feasts the app used to add itself (the Kazan and Kursk Root Icons, the New Martyrs,
+  St John of Shanghai on his Saturday) are all in the calendar's own list, so they appear once.
+- **Outside the calendar's year nothing changes:** the saints come from the day's data, with the same corrections.
+- **Checked against the calendar itself:** every heading and every name was read twice, by two different programs, and
+  agreed letter for letter; 55 days were read by eye, among them every day with a hand decision. The calendar is not
+  in this repository, and only the day's name and the names of its main commemorations are in the app.
+- **The tone of the week** was compared with the tone printed for each of the 365 days. They agreed on all but eight:
+  the calendar prints no tone on Lazarus Saturday or from Pentecost Sunday to the Saturday after it, where the app
+  showed one. The app now shows none on those days, in every year (rule T1).
+- **The Epistle and Gospel were compared with the calendar's, and differ on some days. Nothing was changed.** The
+  same on 208 of the 365 days; an extra reading on one side on 103; different on 54, wholly so on 35 — among them
+  every day from 21 January to 7 February 2027, Sundays included, when the calendar is a week ahead in the cycle
+  (rule R1; `docs/CLERGY-QUESTIONS.md`, question 16). The press's blessing covers the Scripture references; whether
+  the app should use them is for JK and Fr Dionysios to decide.
+- **Things printed in the calendar that look like slips**, each handled from the calendar's own words and recorded
+  under rule S1: Great Martyr Theodore the Recruit under 27 February (“first Saturday of Lent”, which is 20 March);
+  “Afterfeast of the Ascension” at the head of Ascension Thursday's own paragraph; the note “transferred to the
+  second Friday after Pentecost” beside the Fathers of Mount Athos on Saturday 3 and Sunday 4 July (shown as printed).
+- **Tests:** a new section 19 (the table's checksum and counts; the days on screen; the supplement; days outside the
+  table; no connection; Sydney and New York time; the narrowest screen) and a check of the tone on the eight days.
+  The five tests of corrections to the source data's saints now use 2026 dates, where those corrections still apply.
+
 ## Version 39 goes to the live address — 15 December 2026
 
 On 15 December 2026 JK asked that version 39 be put on the live address, so that he and Fr Dionysios can make their

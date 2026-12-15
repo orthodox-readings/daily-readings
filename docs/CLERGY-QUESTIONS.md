@@ -7,7 +7,7 @@ keeps its present rule and, where a question touches a particular day, marks tha
 
 The evidence for each question is in `docs/ROCOR-VERIFICATION.md` (generated from `data/rocor/registry.json`).
 
-## Where things stand (14 December 2026)
+## Where things stand (15 December 2026)
 
 - **Fr Dionysios's direction.** About 1 December 2026 he asked that the app use the Jordanville calendar, and that
   Vladyka's blessing be asked when it is ready to launch. The fasting questions below (1–7) are therefore settled
@@ -20,13 +20,16 @@ The evidence for each question is in `docs/ROCOR-VERIFICATION.md` (generated fro
   printed for each day in the St. Innocent Liturgical Calendar, and marks nothing in that year. What that calendar
   gives on each fasting question is noted under the question below. Before 14 January 2027 and after 13 January 2028
   the app keeps its own rules and its marks on the day, until that year's edition is in hand.
-- **Question 11** (a yearly calendar to check the readings against): the 2027 calendar is in hand. Its readings and
-  saints have not yet been compared with the app's.
+- **The saints** (15 December 2026). At JK's request the app now takes its saints from the same calendar for the same
+  year: the calendar's name for the day and its main commemorations, in its wording, with credit. The parish
+  supplement (question 10) is still added beside them, labelled.
+- **Question 11** (a yearly calendar to check the readings against): the 2027 calendar is in hand and the comparison
+  is made. The Epistle and Gospel differ on some days: see the new question 16.
 - **Question 13** (Morning and Evening Prayers): answered. Holy Trinity Publications granted permission on
   11 December 2026 for the Morning Prayers and Prayers before Sleep of the Jordanville Prayer Book.
 - **Question 14** (bank details): answered. Fr Dionysios has approved them (as JK reported in December 2026); they
   will appear in the public edition at launch.
-- **Still for Fr Dionysios:** questions 8, 9, 10, 12 and 15.
+- **Still for Fr Dionysios:** questions 8, 9, 10, 12, 15 and 16.
 
 The record of each permission and blessing is in `docs/PERMISSIONS.md`.
 
@@ -76,6 +79,19 @@ The record of each permission and blessing is in `docs/PERMISSIONS.md`.
 11. **Readings.** The day's Epistle and Gospel come from orthocal.info (OCA-based). Only the Kazan Icon and St John of
     Kronstadt have been checked against the diocesan calendar. Could the diocese share a yearly calendar (even as a
     PDF) so that 2027 can be checked day by day?
+
+16. **Should the Epistle and Gospel follow the printed calendar?** For 14 January 2027 to 13 January 2028 the app's
+    readings (orthocal.info, OCA-based) were compared with the St. Innocent Liturgical Calendar. They are the same on
+    208 days; on 103 one of the two has an extra reading, usually a saint's; on 54 they differ, and on 35 of those
+    wholly. The largest block is 21 January to 7 February 2027, when the calendar is a week ahead in the cycle. Two
+    Sundays show it. 31 January 2027: the calendar reads 1 Timothy 1:15-17 and Luke 18:35-43 (with Hebrews 13:7-16 and
+    Matthew 5:14-19 for Sts Athanasius and Cyril); the app shows Colossians 3:12-16 and Luke 18:18-27. 7 February
+    2027: the calendar reads 2 Corinthians 6:16-7:1 and Matthew 15:21-28, the Canaanite Woman (with Romans 8:28-39
+    and Luke 21:12-19 for the New Martyrs); the app shows 1 Timothy 1:15-17 and Luke 18:35-43. On feasts kept with a
+    vigil the calendar often gives the feast's readings alone and moves the day's readings to the day before, where
+    the app shows both on the day. St. Innocent Press's blessing covers the Scripture references, so the app could
+    show the calendar's Epistle and Gospel for its year (the text would come from the King James New Testament the
+    app already carries). Should it?
 
 ## Prayers and texts
 

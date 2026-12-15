@@ -10,9 +10,10 @@
 
 The full discrepancy report (sources, every difference found, open questions) was delivered with version 36.
 Version 37 (the prayer book) and version 38 (the fast in plain words, the week planner and meal plans) change none
-of these rules. The day's readings and saints still come from
+of these rules. The day's readings still come from
 orthocal.info, whose Slavic data follows the OCA's calendar: that dependency remains, corrected only where listed
-below.
+below. So do the saints outside the St. Innocent Liturgical Calendar's year; from 14 January 2027 to 13 January 2028
+the saints are that calendar's main commemorations (`ROCOR-VERIFICATION.md`, rule S1).
 This file is the maintainer's summary. Rules live in `src/js/20-engines.js` (fasting, colours, seasons) and
 `src/js/40-day-links.js` (ROCOR feasts and corrections to the day's data).
 
@@ -22,8 +23,9 @@ This file is the maintainer's summary. Rules live in `src/js/20-engines.js` (fas
 |---|---|---|
 | Fasting rule (Today and Calendar) | Typikon ch. 32–33 as kept in ROCOR (orthodox.net, St Nicholas, McKinney TX); Holy Trinity calendar shown by jordanville.org | Computed on the device; checked day by day |
 | Liturgical colours | Liturgical Handbook of the Russian Orthodox Church Abroad (Diocese of Great Britain and Western Europe) | Computed; the handbook notes limited local variation |
-| Pascha, movable feasts, tones, seasons, memorial Saturdays | Julian Paschalion; checked against the ROCOR ANZ diocesan calendar (Nov 2026) and Jordanville (27 Nov 2026) | Computed |
-| Readings, saints, Lives | orthocal.info — its Slavic data is compiled and checked against the OCA's calendar (its own docs) | Live; ROCOR corrections below |
+| Pascha, movable feasts, tones, seasons, memorial Saturdays | Julian Paschalion; checked against the ROCOR ANZ diocesan calendar (Nov 2026) and Jordanville (27 Nov 2026); the tones also against the St. Innocent Liturgical Calendar, every day of its year | Computed |
+| Saints, 14 January 2027 – 13 January 2028 | St. Innocent Liturgical Calendar 2027: its name for the day and its main commemorations, with the press's blessing | Bundled table (rule S1) |
+| Readings, Lives, and the saints on other dates | orthocal.info — its Slavic data is compiled and checked against the OCA's calendar (its own docs) | Live; ROCOR corrections below. The Epistle and Gospel differ from the St. Innocent calendar on some days (rule R1) |
 | ROCOR feasts the data lacks | ROCOR ANZ diocesan calendar; ROCOR diocesan reports | Bundled supplement |
 
 ## ROCOR corrections to orthocal.info

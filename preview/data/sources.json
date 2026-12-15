@@ -1,7 +1,7 @@
 {
  "format": "daily-readings-sources",
  "version": 1,
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "about": "Every source of content in Daily Readings: what it is used for, how it reaches the app, its licence and how far it has been checked. Shown in Settings → About & sources.",
  "sources": [
   {
@@ -288,12 +288,12 @@
    "publisher": "St. Innocent Press",
    "url": "https://www.stinnocentpress.com/",
    "tradition": "ROCOR. Published with the blessing of Metropolitan Nicholas, First Hierarch of the Russian Orthodox Church Outside of Russia; it follows the format of the Jordanville Liturgical Calendar.",
-   "use": "Each day’s fasting rule from 14 January 2027 to 13 January 2028 (the 2027 calendar’s year: 1 January – 31 December 2027, Old Style), as printed for that day, including whether a strict fast is xerophagy, food without oil or a complete fast. The calendar’s Scripture references and saints have not yet been compared with the app’s.",
+   "use": "Each day’s fasting rule from 14 January 2027 to 13 January 2028 (the 2027 calendar’s year: 1 January – 31 December 2027, Old Style), as printed for that day, including whether a strict fast is xerophagy, food without oil or a complete fast. The calendar’s Scripture references and saints have not yet been compared with the app’s. The Eve of the Nativity on 6 January 2027, which that edition does not reach, follows the press’s wall calendar.",
    "how": "The level of each day’s fast is built into the app, one letter a day, and shown in the app’s own words and layout. The calendar’s pages and service instructions are not reproduced, and the calendar itself is not part of the app.",
    "licence": "Copyright St. Innocent Press. By email received on 14 December 2026 the press passed on Fr Daniel’s blessing for this app to show each day’s fasting rule, the Scripture references and the names of the main saints from its liturgical calendars, with credit to St. Innocent Press.",
    "attribution": "St. Innocent Liturgical Calendar, St. Innocent Press",
    "status": "In use — the day’s fast, 14 January 2027 to 13 January 2028",
-   "checked": "2026-12-14",
+   "checked": "2026-12-15",
    "review": "Fr Dionysios asked, about 1 December 2026, that the app use the Jordanville calendar, with Vladyka’s blessing to be asked before launch. The 2027 calendar was read on 14 December 2026 and the table checked against it: every day by two separate readings, and 70 days by eye. Before the table was added the app’s own rules agreed with the calendar on 331 of the 365 days. Days outside the calendar’s year still follow the app’s own rules, so the 2028 calendar will be needed for dates after 13 January 2028. Whether the parish’s own printed calendar, obtained through the Kazan Convent, should be followed instead has been put to Fr Dionysios.",
    "category": "Calendar data",
    "reviewStatus": "Permission given in writing — in use for the fast",

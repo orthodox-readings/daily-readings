@@ -1,0 +1,42 @@
+{
+ "format": "daily-readings-prayer",
+ "schema": 1,
+ "id": "jesus-prayer",
+ "lang": "en",
+ "version": "2026-11-28",
+ "title": "The Jesus Prayer",
+ "subtitle": "Lord Jesus Christ, Son of God, have mercy on me",
+ "category": "daily",
+ "tradition": "A short prayer of the Orthodox Church, said many times over. How to keep it is best learned from one’s spiritual father.",
+ "edition": "Wording as given by the Orthodox Church in America, The Orthodox Faith, volume IV: Spirituality — “The Jesus Prayer”",
+ "translator": "",
+ "source": {
+  "name": "Orthodox Church in America — The Orthodox Faith, volume IV: “The Jesus Prayer”",
+  "url": "https://www.oca.org/orthodoxy/the-orthodox-faith/spirituality/prayer-fasting/the-jesus-prayer"
+ },
+ "licence": {
+  "status": "not-protected",
+  "statement": "A one-sentence traditional prayer of the Church. A sentence this short is not protected by copyright; it is quoted here with its source.",
+  "redistribution": "Free to use.",
+  "attribution": "Wording as given by the Orthodox Church in America."
+ },
+ "review": {
+  "status": "wording-to-confirm",
+  "text": "Quoted exactly from the OCA page (read 28 November 2026), including its punctuation. OrthodoxWiki gives “have mercy on me, the sinner.” The wording in the Jordanville Prayer Book, used in ROCOR, has not yet been checked.",
+  "clergy": "To confirm with Fr Dionysios: the wording to use in ROCOR."
+ },
+ "notes": [
+  "Two wordings are in common use: “have mercy on me a sinner” and “have mercy on me, the sinner.”"
+ ],
+ "related": ["morning-prayers"],
+ "sections": [
+  {
+   "id": "jp",
+   "title": "The Jesus Prayer",
+   "kind": "prayer",
+   "items": [
+    { "t": "text", "x": "Lord Jesus Christ, Son of God, have mercy on me a sinner." }
+   ]
+  }
+ ]
+}

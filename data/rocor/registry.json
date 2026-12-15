@@ -1,0 +1,636 @@
+{
+ "format": "daily-readings-rocor-registry",
+ "version": 1,
+ "updated": "2026-12-15",
+ "app": "39",
+ "about": "What the app follows for the ROCOR calendar, where each rule and correction comes from, how sure it is, and what is still open. Status words: verified — checked against a ROCOR diocesan or Synod source; supported — a ROCOR parish source or the Typikon as published by a ROCOR parish, not yet confirmed by the diocese; secondary — evidence from a non-ROCOR calendar only; computed — worked out on the device by a fixed rule; calendar — the fast printed for the day in a ROCOR liturgical calendar, used with its publisher’s blessing; inherited — taken unchanged from orthocal.info; corrected — orthocal.info's data changed or supplemented here; open — an unsettled question, marked on the day. A rule passing the app's tests shows only that the app does what this file says.",
+ "sources": [
+  {
+   "id": "anz-calendar",
+   "title": "ROCOR Diocese of Australia and New Zealand — diocesan calendar and reports",
+   "publisher": "rocor.org.au",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28",
+   "use": "Reference only; not reproduced"
+  },
+  {
+   "id": "anz-stjohn-2026",
+   "title": "Liturgy of St John of Shanghai and San Francisco at the Diocesan Cathedral — photo report (posted 4 July 2026)",
+   "publisher": "rocor.org.au",
+   "url": "https://rocor.org.au/?p=19172",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28"
+  },
+  {
+   "id": "synod-wad-stjohn-2026",
+   "title": "Western American Diocese report, 6 July 2026: the feast of St John at the San Francisco cathedral, 3–4 July 2026",
+   "publisher": "synod.com (ROCOR Synod of Bishops)",
+   "url": "https://mail.synod.com/synod/eng2026/20260706_enstjohnsf.html",
+   "kind": "ROCOR Synod",
+   "read": "2026-11-28",
+   "quote": "By decision of the Synod of Bishops of the Russian Orthodox Church Outside of Russia in 1994, upon the uncovering of the relics of the great hierarch of the Russian diaspora, his memory is marked on the closest Saturday to this date."
+  },
+  {
+   "id": "ead-stjohn-2026",
+   "title": "Eastern American Diocese report, Saturday 4 July 2026",
+   "publisher": "eadiocese.org",
+   "url": "https://eadiocese.org/news_260715_1",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28",
+   "quote": "In accordance with the practice of the Russian Church Abroad, the feast of the Holy Hierarch John of Shanghai & San Francisco ... is celebrated on the Saturday closest to the anniversary of his repose (July 2)."
+  },
+  {
+   "id": "gbwe-stjohn-2026",
+   "title": "Diocese of Great Britain and Western Europe: Meudon to celebrate St John’s feast, Saturday 21 June / 4 July 2026",
+   "publisher": "orthodox-europe.org",
+   "url": "https://orthodox-europe.org/content/meudon-to-celebrate-st-john-feast-2026/",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28"
+  },
+  {
+   "id": "ead-newmartyrs",
+   "title": "Eastern American Diocese reports of the Synaxis of the New Martyrs and Confessors, 9 Feb 2025 and 8 Feb 2026",
+   "publisher": "eadiocese.org",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28 (version 36)"
+  },
+  {
+   "id": "ead-iveron-2022",
+   "title": "Mohawk, NY: patronal feast of the Iveron Mother of God Monastery — 24 November 2022, the 40th anniversary of the appearance of the myrrh-streaming Montreal Iveron Icon",
+   "publisher": "eadiocese.org",
+   "url": "https://eadiocese.org/news_221126_2",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28"
+  },
+  {
+   "id": "ead-kursk-2009",
+   "title": "The Wonderworking Kursk Root Icon of the Mother of God (Bishop Alexander Mileant), archived EAD news, November 2009",
+   "publisher": "eadiocese.org",
+   "url": "https://archive.eadiocese.org/News/2009/november/kurskicon.en.htm",
+   "kind": "ROCOR diocese",
+   "read": "2026-11-28",
+   "note": "Commemorated 27 November / 10 December; first manifestation 8 September 1295; historic procession on the Friday of the 9th week after Pascha."
+  },
+  {
+   "id": "rocor-handbook",
+   "title": "Liturgical Handbook of the Russian Orthodox Church Abroad (liturgical colours)",
+   "publisher": "Diocese of Great Britain and Western Europe",
+   "kind": "ROCOR diocese",
+   "read": "version 36"
+  },
+  {
+   "id": "mckinney-typikon",
+   "title": "St Nicholas Russian Orthodox Church, McKinney TX — Typikon notes and the day-by-day Nativity Fast table for 1998 (a year whose weekdays fall as 2026’s)",
+   "publisher": "orthodox.net",
+   "kind": "ROCOR parish",
+   "read": "version 36"
+  },
+  {
+   "id": "stgeorge-carlton",
+   "title": "St George Russian Orthodox Church, Carlton NSW — Orthodox Fasts pages (feast-day rules, Apostles’ Fast, Nativity Fast, weekly fast, fast-free weeks)",
+   "publisher": "stgeorgeparish.org.au",
+   "url": "https://www.stgeorgeparish.org.au/information/calendar/1118/",
+   "kind": "ROCOR parish (ANZ diocese)",
+   "read": "2026-11-28",
+   "note": "Pages dated 2020–21. Feast-day rules (page 1126): “On Christmas Eve and Epiphany and on the feast of the Exaltation of the Holy Cross and the Beheading of the Head of John the Baptist, food with vegetable oil is allowed”; “from Easter to the Trinity on Wednesday and Friday fish allowed”. Apostles’ Fast (1120): fish on Saturdays and Sundays, great saints’ days and patronal feasts; Monday, Wednesday and Friday strict; “On the other weekday, abstinence from fish is prescribed.”"
+  },
+  {
+   "id": "holy-trinity-baltimore",
+   "title": "Holy Trinity calendar (holytrinityorthodox.com) — the calendar shown on jordanville.org",
+   "publisher": "Holy Trinity Russian Orthodox Church, Baltimore MD (Moscow Patriarchate)",
+   "url": "https://www.holytrinityorthodox.com/htc/orthodox-calendar/about-calendar/",
+   "kind": "secondary (not ROCOR)",
+   "read": "2026-11-28",
+   "note": "Its ‘About’ page says it consolidates the calendars of St Herman’s Press, St John of Kronstadt Press and the Publishing Department of the Moscow Patriarchate; “All rights reserved”. Earlier versions of this app, and orthocal.info’s own audit, called it Jordanville’s or ROCOR’s calendar: it is displayed by Jordanville’s website but compiled by an MP parish."
+  },
+  {
+   "id": "orthocal",
+   "title": "orthocal.info (orthocal-python, commit 63f5aa7 of 17 Nov 2026: fixtures calendarium.json and commemorations.json)",
+   "publisher": "Brian Glass",
+   "kind": "data (OCA-based Slavic calendar)",
+   "read": "2026-11-28",
+   "licence": "Code MIT; data terms not stated"
+  },
+  {
+   "id": "orthocal-live",
+   "title": "orthocal.info day pages, 62 dates of 2026–2027, read on 28 Nov 2026 (version 36)",
+   "publisher": "orthocal.info",
+   "kind": "data",
+   "read": "2026-11-28"
+  },
+  {
+   "id": "oca-tikhon",
+   "title": "OCA, Lives of the Saints: “Glorification of Saint Tikhon, Patriarch of Moscow and All Russia, Enlightener of North America” — 9 October (New Style)",
+   "publisher": "oca.org",
+   "url": "https://www.oca.org/saints/lives/2024/10/09/102906-glorification-of-saint-tikhon-apostle-to-america",
+   "kind": "secondary (OCA)",
+   "read": "search result title, 2026-11-28"
+  },
+  {
+   "id": "typikon",
+   "title": "The Typikon, chs. 32–33 (fasting), as kept in ROCOR and set out by ROCOR parishes",
+   "kind": "rule",
+   "read": "version 36"
+  },
+  {
+   "id": "stinnocent-2027",
+   "title": "St. Innocent Liturgical Calendar 2027 (1 January – 31 December 2027 Old Style: 14 January 2027 – 13 January 2028)",
+   "publisher": "St. Innocent Press (Fr John Whiteford, general editor)",
+   "url": "https://www.stinnocentpress.com/",
+   "kind": "ROCOR liturgical calendar (published with the blessing of Metropolitan Nicholas, First Hierarch of ROCOR; follows the format of the Jordanville Liturgical Calendar)",
+   "read": "2026-12-14",
+   "use": "The fast printed for each day, with the press’s blessing of 14 December 2026 and credit to it. Its pages and service instructions are not reproduced. The file is kept privately and is not in this repository.",
+   "note": "Read on 14 December 2026 from the PDF edition. All 365 fasting lines were read twice by machine, by two different methods (the text in reading order; and the position of the words on each page), with the same result. Seventy days were then read by eye from the page images: the 34 on which the app’s own rules differed, and 36 others, among them the first week of Lent, Lazarus Saturday, Palm Sunday, Great Thursday, Great Friday and Great Saturday, several great feasts, the first day of each fast, and the first and last days of the calendar’s year. Every one matched the table. Ascension Thursday (10 June 2027) has no fasting line printed; the app shows no fast, as on every other Thursday outside the fasts."
+  },
+  {
+   "id": "stinnocent-wall-2027",
+   "title": "St. Innocent Press wall calendar 2027, January page (sold by Holy Trinity Church Supplies as the Jordanville Wall Calendar)",
+   "publisher": "St. Innocent Press",
+   "kind": "ROCOR wall calendar",
+   "read": "December 2026, from the product photograph only",
+   "use": "The fast for one day: the Eve of the Nativity, 6 January 2027 (wine and oil), by JK’s decision of 15 December 2026. Credited on that day.",
+   "note": "For 1–13 January 2027, which the 2027 Liturgical Calendar does not cover, the January page was read from the product photograph. It shows wine and oil on 6 January 2027 (the Eve of the Nativity), where the app’s own rule gives a strict fast, and agrees with the app’s own rules on the other twelve days. One day of the same page was misread at first (22 January) and corrected against the Liturgical Calendar. The reading of 6 January agrees with the Liturgical Calendar’s own treatment of both weekday Eves in its year (18 January 2027 and 6 January 2028: wine and oil)."
+  }
+ ],
+ "rules": [
+  {
+   "id": "F1",
+   "area": "fasting",
+   "rule": "Outside the dates of rule F12, fasting is worked out on the device from the Typikon as kept in ROCOR. One engine serves Today, Calendar, week, day panel, shared and printed copies; on the dates of F12 the same engine shows the printed calendar’s fast.",
+   "status": "computed",
+   "evidence": [
+    "typikon",
+    "mckinney-typikon"
+   ],
+   "code": "src/js/20-engines.js fastRuleOwn() (the rules) and fastRule() (what is shown)"
+  },
+  {
+   "id": "F2",
+   "area": "fasting",
+   "rule": "Wednesdays and Fridays from Thomas Sunday to Pentecost: fish, wine and oil.",
+   "app": "fish",
+   "orthocal": "wine and oil",
+   "status": "supported",
+   "evidence": [
+    "stgeorge-carlton",
+    "holy-trinity-baltimore"
+   ],
+   "note": "Version 36 relied on the Holy Trinity calendar (secondary); version 39 adds St George’s, Carlton (ROCOR, Sydney). The St. Innocent Liturgical Calendar 2027 gives wine and oil on nine of the twelve Wednesdays and Fridays between Thomas Sunday and Pentecost 2027, and fish on the other three (21 and 26 May, 9 June). Its fast is shown that year (F12). Outside that year this rule is unchanged until it is reviewed."
+  },
+  {
+   "id": "F3",
+   "area": "fasting",
+   "rule": "A polyeleos saint on an ordinary Wednesday or Friday: wine and oil.",
+   "app": "oil",
+   "orthocal": "strict",
+   "status": "secondary",
+   "evidence": [
+    "holy-trinity-baltimore"
+   ],
+   "note": "7 of 7 samples in the Holy Trinity calendar. To be confirmed for ROCOR (question Q6). The St. Innocent Liturgical Calendar 2027 also gives wine and oil for ranked saints on a Wednesday or Friday, but not always for the same saints as the app’s list. In 2027 it gives wine and oil on seven Wednesdays and Fridays the list lacks (21 July, 17 and 22 September, 13 and 22 October, 5 and 19 November); fish on 6 August, 20 October and 10 November; wine and oil, not fish, on 8 October; and food without oil on 30 July, where the list (17 July OS) allows wine and oil. Its fast is shown that year (F12). Outside that year the list is unchanged until it is reviewed."
+  },
+  {
+   "id": "F4",
+   "area": "fasting",
+   "rule": "Leavetaking of Theophany / St Sava (14 January OS) on a Wednesday or Friday: fish.",
+   "app": "fish",
+   "orthocal": "strict",
+   "status": "secondary",
+   "evidence": [
+    "holy-trinity-baltimore"
+   ],
+   "note": "The St. Innocent Liturgical Calendar 2027 gives wine and oil, not fish, on Wednesday 27 January 2027 (14 January OS), and likewise on Wednesday 20 January 2027 (7 January OS, the Synaxis of St John the Baptist). Its fast is shown on both days (F12)."
+  },
+  {
+   "id": "F5",
+   "area": "fasting",
+   "rule": "Nativity Fast, Typikon ch. 33 and its 14 November instruction: Tuesday and Thursday wine and oil, weekend fish; ranked saints raise the day; from 20 December OS no fish.",
+   "status": "supported",
+   "evidence": [
+    "mckinney-typikon",
+    "stgeorge-carlton"
+   ],
+   "check": "2026: 39 of 40 days agree with the McKinney 1998 table (the difference is the Kursk Root Icon, question Q3). 2027: the St. Innocent Liturgical Calendar agrees on 36 of the 40 days (28 November 2027 – 6 January 2028); it differs on 6, 7 and 13 December and on the Eve (F12)."
+  },
+  {
+   "id": "F6",
+   "area": "fasting",
+   "rule": "Kazan Icon (22 October OS): a vigil feast; fish on a Wednesday or Friday; its own readings.",
+   "status": "verified",
+   "evidence": [
+    "anz-calendar"
+   ],
+   "check": "4 Nov 2026"
+  },
+  {
+   "id": "F7",
+   "area": "fasting",
+   "rule": "Wednesday and Friday of the 5th week of Lent: strict (the Thursday of the Great Canon: wine and oil).",
+   "orthocal": "wine and oil (OCA allowances)",
+   "status": "supported",
+   "evidence": [
+    "typikon"
+   ],
+   "note": "The St. Innocent Liturgical Calendar 2027 gives wine and oil on the Wednesday of the fifth week (14 April 2027) and wine without oil on the Friday (16 April 2027). Its fast is shown on both days (F12)."
+  },
+  {
+   "id": "F8",
+   "area": "fasting",
+   "rule": "OCA-only allowances (27 Feb, 31 Mar, 7 Apr, 7 May, 26 Jul, 9 Aug, 24 Sep, 9 Oct OS) are not used.",
+   "status": "supported",
+   "evidence": [
+    "orthocal"
+   ],
+   "note": "Of these dates, the St. Innocent Liturgical Calendar 2027 gives wine and oil on 31 March OS (Tuesday 13 April 2027) and on 9 October OS (Friday 22 October 2027), and no allowance on 7 April OS (Tuesday 20 April 2027). The other five fall in 2027 on days that show nothing either way. Its fast is shown that year (F12)."
+  },
+  {
+   "id": "F9",
+   "area": "fasting",
+   "rule": "Fast-free weeks: Christmastide (25 Dec–4 Jan OS), the week after the Publican and Pharisee, Bright Week, Trinity Week; Cheesefare week: no meat only.",
+   "status": "supported",
+   "evidence": [
+    "stgeorge-carlton",
+    "typikon"
+   ],
+   "check": "2027: agrees with the St. Innocent Liturgical Calendar on every day of these weeks."
+  },
+  {
+   "id": "F10",
+   "area": "fasting",
+   "rule": "Lazarus Saturday: caviar, wine and oil. Great Saturday: wine, no oil. Palm Sunday and the Annunciation in Lent: fish.",
+   "status": "supported",
+   "evidence": [
+    "typikon"
+   ],
+   "check": "2027: agrees with the St. Innocent Liturgical Calendar (24 and 25 April, 1 May; the Annunciation, 7 April)."
+  },
+  {
+   "id": "F11",
+   "area": "fasting",
+   "rule": "The day follows the phone’s own civil date (Australia/Sydney for the parish), at local midnight, through daylight saving and the new year; an app left open moves on by itself.",
+   "status": "computed",
+   "tests": [
+    "section 14 (Sydney 07:00, 23:45, 00:15)",
+    "section 17c (daylight saving, New Year, left open over midnight)"
+   ]
+  },
+  {
+   "id": "F12",
+   "area": "fasting",
+   "rule": "From 14 January 2027 to 13 January 2028 (1 January – 31 December 2027, Old Style) the fast shown each day is the one printed for that day in the St. Innocent Liturgical Calendar 2027, including its kind of strict fast: xerophagy, food without oil, or a complete fast. The app’s own rules still give the season and the day’s name, and decide every other date.",
+   "status": "calendar",
+   "evidence": [
+    "stinnocent-2027",
+    "stinnocent-wall-2027"
+   ],
+   "code": "src/js/21-fast-calendar.js (one letter a day); src/js/20-engines.js fastRule()",
+   "check": "the app shows the table on all 365 days and changes nothing outside them (test section 18); the table equals the calendar (two machine readings of every day; 70 days by eye)",
+   "note": "Before the table was added the app’s own rules agreed with the calendar on 331 of the 365 days. On the other 34 the calendar’s fast is now shown (own rule → calendar): 18 Jan 2027 strict → wine and oil (the Eve of Theophany); 20 and 27 Jan fish → wine and oil; 13, 14 and 19 Apr strict → wine and oil; 16 Apr strict → wine without oil; 12, 14, 19 and 28 May and 2, 4, 11, 16 and 18 Jun fish → wine and oil (Wednesdays and Fridays of the Paschal season); 6 Jul wine and oil → fish; 21 Jul strict → wine and oil; 30 Jul wine and oil → food without oil; 6 Aug wine and oil → fish; 26 Aug strict → wine and oil; 17 and 22 Sep strict → wine and oil; 8 Oct fish → wine and oil; 13 and 22 Oct strict → wine and oil; 20 Oct strict → fish; 5 and 19 Nov strict → wine and oil; 10 Nov strict → fish; 6 Dec strict → fish; 7 Dec fish → wine and oil; 13 Dec wine and oil → fish; 6 Jan 2028 strict → wine and oil (the Eve of the Nativity). On no day does one give a fast and the other none. Where the calendar’s allowance differs from the app’s rule, the app shows the allowance without a reason, because the calendar’s reason is not recorded. Dates before 14 January 2027 belong to the 2026 edition, which was not available, and keep the app’s own rules; so will dates after 13 January 2028, until the 2028 edition’s table is added. One day outside that year is taken from the same press’s wall calendar: the Eve of the Nativity, Wednesday 6 January 2027 (own rule strict → wine and oil), by JK’s decision of 15 December 2026 that where there is a question the app follows the St. Innocent calendars.",
+   "since": "39 (maintenance update of 14 December 2026)"
+  },
+  {
+   "id": "C1",
+   "area": "commemoration",
+   "rule": "Synaxis of the New Martyrs and Confessors of the Russian Church: the Sunday nearest 25 January OS.",
+   "status": "verified",
+   "evidence": [
+    "ead-newmartyrs"
+   ],
+   "orthocal": "missed in early-Pascha years; also a fixed entry on 7 February OS (a New Style date), which is not listed (version 39)"
+  },
+  {
+   "id": "C2",
+   "area": "commemoration",
+   "rule": "St John of Shanghai and San Francisco: the Saturday nearest his repose (19 June OS = 2 July).",
+   "status": "verified",
+   "since": "39",
+   "evidence": [
+    "synod-wad-stjohn-2026",
+    "ead-stjohn-2026",
+    "gbwe-stjohn-2026",
+    "anz-stjohn-2026"
+   ],
+   "orthocal": "2 July only",
+   "app": "Listed on that Saturday; on 2 July a note gives the Saturday."
+  },
+  {
+   "id": "C3",
+   "area": "commemoration",
+   "rule": "St Tikhon, Patriarch of Moscow: the source’s “Repose … (1925)” entry on 9 October OS is the OCA’s 9 October (New Style) glorification placed in an Old Style slot.",
+   "status": "corrected",
+   "since": "39",
+   "evidence": [
+    "orthocal",
+    "oca-tikhon"
+   ],
+   "app": "Not listed on 9 October OS (22 Oct civil); shown on 26 September OS (9 Oct civil) as his glorification (1989). His repose, 25 March OS, is in the source data and unchanged.",
+   "open": "Whether the ROCOR calendar keeps the glorification (question Q8)."
+  },
+  {
+   "id": "C4",
+   "area": "commemoration",
+   "rule": "St John of Kronstadt: 19 October OS (glorification; his readings added) and 20 December OS (repose).",
+   "status": "verified",
+   "evidence": [
+    "anz-calendar",
+    "orthocal"
+   ],
+   "check": "1 Nov 2026"
+  },
+  {
+   "id": "C5",
+   "area": "commemoration",
+   "rule": "St Seraphim of Sarov: 2 January OS (repose) and 19 July OS (relics).",
+   "status": "inherited",
+   "evidence": [
+    "orthocal"
+   ],
+   "check": "present in the source data on those Old Style days"
+  },
+  {
+   "id": "C6",
+   "area": "commemoration",
+   "rule": "Kursk Root Icon: 27 November OS (a vigil feast in ROCOR).",
+   "status": "verified",
+   "evidence": [
+    "ead-kursk-2009"
+   ],
+   "orthocal": "absent",
+   "note": "8 September OS (manifestation) and the Friday of the 9th week after Pascha (historic procession) are not added: no ROCOR calendar listing was found."
+  },
+  {
+   "id": "C7",
+   "area": "commemoration",
+   "rule": "Montreal Iveron Icon: 11 November OS (24 November NS), the day of its first myrrh-streaming in 1982.",
+   "status": "supported",
+   "evidence": [
+    "ead-iveron-2022"
+   ],
+   "orthocal": "absent",
+   "note": "Shown as a parish supplement until Fr Dionysios confirms."
+  },
+  {
+   "id": "C8",
+   "area": "commemoration",
+   "rule": "Kazan Icon, 22 October OS: a ROCOR feast the data lacks.",
+   "status": "verified",
+   "evidence": [
+    "anz-calendar"
+   ]
+  },
+  {
+   "id": "C9",
+   "area": "commemoration",
+   "rule": "The OCA’s Sunday “Synaxis of the Holy Unmercenaries” is not the day’s title; ROCOR keeps them on 1 November OS.",
+   "status": "verified",
+   "evidence": [
+    "anz-calendar"
+   ],
+   "check": "15 Nov 2026"
+  },
+  {
+   "id": "C10",
+   "area": "commemoration",
+   "rule": "Memorials of the repose of revered people who are not glorified saints are not listed among the saints.",
+   "status": "supported",
+   "evidence": [
+    "orthocal"
+   ]
+  },
+  {
+   "id": "C11",
+   "area": "commemoration",
+   "rule": "“(June 19 OC)”-style tags after names in the source data are left off on this Old Calendar app.",
+   "status": "corrected",
+   "since": "39"
+  },
+  {
+   "id": "R1",
+   "area": "readings",
+   "rule": "The day’s Epistle and Gospel come from orthocal.info (OCA-based Slavic lectionary).",
+   "status": "inherited",
+   "evidence": [
+    "orthocal"
+   ],
+   "note": "Checked only where a ROCOR source gave readings (Kazan Icon, St John of Kronstadt). No ROCOR lectionary dataset that may legally be bundled has been found."
+  },
+  {
+   "id": "T1",
+   "area": "tones",
+   "rule": "Tone of the week from Thomas Sunday; none from Palm Sunday to Bright Saturday.",
+   "status": "verified",
+   "evidence": [
+    "anz-calendar"
+   ],
+   "check": "1, 7, 8, 15 Nov 2026; 27 Nov 2026 (tone 8)"
+  },
+  {
+   "id": "M1",
+   "area": "memorial Saturdays",
+   "rule": "Demetrius Saturday (the Saturday before 26 October OS); the Saturdays of the Departed in Lent; Radonitsa (Tuesday of Thomas week); Meatfare and Trinity Saturdays.",
+   "status": "computed",
+   "evidence": [
+    "anz-calendar"
+   ],
+   "check": "Demetrius Saturday 7 Nov 2026 matches the ANZ calendar"
+  },
+  {
+   "id": "L1",
+   "area": "liturgical colours",
+   "rule": "Colours follow the ROCOR Liturgical Handbook (Diocese of Great Britain and Western Europe).",
+   "status": "supported",
+   "evidence": [
+    "rocor-handbook"
+   ],
+   "note": "The ANZ diocese has published no colour guide (question Q7)."
+  }
+ ],
+ "questions": [
+  {
+   "id": "Q1",
+   "key": "eves",
+   "question": "The Eve of the Nativity (24 Dec OS) and the Eve of Theophany (5 Jan OS) on a weekday: strict fast without oil, or food with oil?",
+   "app": "Strict (no oil), marked “Practice varies”",
+   "sources": [
+    "mckinney-typikon (strict)",
+    "stgeorge-carlton (food with vegetable oil allowed)",
+    "stinnocent-2027 (wine and oil)",
+    "stinnocent-wall-2027 (wine and oil)"
+   ],
+   "days": [
+    "2026-01-06",
+    "2028-01-18"
+   ],
+   "calendar": "The St. Innocent Liturgical Calendar 2027 gives wine and oil on both weekday Eves it covers: the Eve of Theophany, Monday 18 January 2027, and the Eve of the Nativity, Thursday 6 January 2028. The Eve of the Nativity on Wednesday 6 January 2027 belongs to the 2026 edition, which was not available; the same press’s wall calendar for 2027 gives it wine and oil too. By JK’s decision of 15 December 2026 the app follows the St. Innocent calendars on all three days, and none of them is marked. Weekday Eves outside those dates keep the app’s rule and its mark."
+  },
+  {
+   "id": "Q2",
+   "key": "matthew-andrew",
+   "question": "St Matthew (16 Nov OS) and St Andrew (30 Nov OS) on a Monday, Wednesday or Friday of the Nativity Fast: wine and oil (the Typikon’s 14 November instruction) or fish (orthocal.info)?",
+   "app": "Wine and oil, marked “To be confirmed”",
+   "days": [
+    "2028-11-29",
+    "2028-12-13"
+   ],
+   "calendar": "The St. Innocent Liturgical Calendar 2027 gives wine and oil for St Matthew on Monday 29 November 2027, as the app’s rule does, and fish for St Andrew on Monday 13 December 2027, where the app’s rule gives wine and oil. Both days show the calendar’s fast and are not marked."
+  },
+  {
+   "id": "Q3",
+   "key": "kursk",
+   "question": "The Kursk Root Icon (27 Nov OS) on a weekday: fish (a vigil feast, McKinney typikon note) or no allowance of its own (McKinney 1998 table)?",
+   "app": "Fish, marked “To be confirmed”",
+   "days": [
+    "2026-12-10"
+   ],
+   "calendar": "The St. Innocent Liturgical Calendar 2027 gives fish on Friday 10 December 2027, as the app’s rule does. That day shows the calendar’s fast and is not marked."
+  },
+  {
+   "id": "Q4",
+   "key": "apostles-poly",
+   "question": "A saint with a polyeleos on a Monday, Tuesday or Thursday of the Apostles’ Fast: does ROCOR allow more than the weekday rule (fish on Tuesday and Thursday; wine and oil on Monday)?",
+   "app": "The weekday rule, marked “To be confirmed”",
+   "days": [
+    "2026-06-23",
+    "2026-06-29",
+    "2026-07-02",
+    "2026-07-09",
+    "2028-06-29"
+   ],
+   "calendar": "In 2027 the Apostles’ Fast runs from 28 June to 11 July. The St. Innocent Liturgical Calendar gives the plain weekday rule on Monday 28 and Tuesday 29 June 2027 (xerophagy; wine and oil), as the app’s rule does. It gives fish on Tuesday 6 July 2027 (23 June OS), where the app’s rule gives wine and oil. All three days show the calendar’s fast and are not marked."
+  },
+  {
+   "id": "Q5",
+   "key": "annunciation-holy-week",
+   "question": "The Annunciation in Holy Week (as on Great Tuesday, 7 April 2026): does ROCOR allow fish (or wine and oil) that day?",
+   "app": "The Holy Week rule, marked “To be confirmed”",
+   "days": [
+    "2026-04-07"
+   ]
+  },
+  {
+   "id": "Q6",
+   "question": "Polyeleos saints on an ordinary Wednesday or Friday (rule F3) and the Leavetaking of Theophany / St Sava (F4): the evidence is the Holy Trinity calendar (Baltimore, MP). Does the diocese keep them so?",
+   "app": "Wine and oil / fish, as F3 and F4",
+   "calendar": "The St. Innocent Liturgical Calendar 2027 bears on both: see the notes to F3 and F4."
+  },
+  {
+   "id": "Q7",
+   "question": "Liturgical colours: does the ANZ diocese follow the GB handbook, or have its own practice?"
+  },
+  {
+   "id": "Q8",
+   "question": "St Tikhon’s glorification (26 September OS / 9 October): is it in the ROCOR calendar of the diocese?"
+  },
+  {
+   "id": "Q9",
+   "question": "Should the app follow the Typikon (as now) or a simplified table for lay people? St George’s (Carlton) pages give the same weekday pattern as the Typikon for the Apostles’ Fast and say fish is allowed in the Nativity Fast “on weekends and certain weekdays”, without naming them. (Version 36 said St George’s table allows fish on Tuesdays and Thursdays; the pages read in version 39 do not show that, so the claim is withdrawn.)",
+   "calendar": "Fr Dionysios asked, about 1 December 2026, that the app use the Jordanville calendar. From 14 January 2027 to 13 January 2028 the fast is taken from the St. Innocent Liturgical Calendar, which follows its format (F12)."
+  },
+  {
+   "id": "Q10",
+   "question": "The parish supplement (Montreal Iveron Icon; St Gabriel of Georgia; St Luke of Simferopol; St Paisios; St Porphyrios; St Seraphim Sobolev): keep, confirm or remove?"
+  }
+ ],
+ "verification": [
+  {
+   "what": "Fasting, 62 orthocal.info dates of 2026–2027",
+   "against": "orthocal-live",
+   "result": "56 agree; 6 differ, each one a documented ROCOR rule (F2, F4, F5, F6)",
+   "kind": "comparison with the upstream data, not with a ROCOR calendar"
+  },
+  {
+   "what": "Nativity Fast 2026, 40 days",
+   "against": "mckinney-typikon",
+   "result": "39 agree; 1 differs (10 Dec 2026, Kursk Root Icon — Q3)",
+   "kind": "ROCOR parish table"
+  },
+  {
+   "what": "Tones, 1–27 Nov 2026; Demetrius Saturday; Kazan Icon; St John of Kronstadt; the Sunday Unmercenaries",
+   "against": "anz-calendar",
+   "result": "agree",
+   "kind": "ROCOR diocese"
+  },
+  {
+   "what": "New Martyrs Sunday 9 Feb 2025, 8 Feb 2026",
+   "against": "ead-newmartyrs",
+   "result": "agree (7 Feb 2027 and 6 Feb 2028 computed)",
+   "kind": "ROCOR diocese"
+  },
+  {
+   "what": "St John of Shanghai, Saturday 4 July 2026",
+   "against": "synod-wad-stjohn-2026, ead-stjohn-2026, gbwe-stjohn-2026, anz-stjohn-2026",
+   "result": "the rule agrees; 3 July 2027 computed",
+   "kind": "ROCOR Synod and dioceses"
+  },
+  {
+   "what": "Paschal-season Wednesdays and Fridays; Eves; fast-free weeks",
+   "against": "stgeorge-carlton",
+   "result": "Paschal season and fast-free weeks agree; the weekday Eves differ (Q1)",
+   "kind": "ROCOR parish (ANZ)"
+  },
+  {
+   "what": "The fast, every day from 14 January 2027 to 13 January 2028 (365 days)",
+   "against": "stinnocent-2027",
+   "result": "The app’s own rules agreed on 331 days and differed on 34, always in how strict the fast is (never a fast against no fast). The calendar’s fast is now shown on all 365 (F12).",
+   "kind": "ROCOR liturgical calendar, day by day (the calendar read twice by machine; 70 days by eye)"
+  },
+  {
+   "what": "The fast, 1–13 January 2027",
+   "against": "stinnocent-wall-2027",
+   "result": "12 days agree with the app’s own rules; 1 differs (6 January, the Eve of the Nativity: wine and oil), and that day now follows the wall calendar (F12).",
+   "kind": "ROCOR wall calendar: one page, read from a photograph"
+  },
+  {
+   "what": "2027: readings, saints and tones",
+   "against": "—",
+   "result": "Not yet compared with the St. Innocent Liturgical Calendar. They still come from orthocal.info and the app’s own reckoning, with the corrections above.",
+   "kind": "open"
+  },
+  {
+   "what": "The fast, 27 November – 13 December 2026 (11 days looked at)",
+   "against": "holy-trinity-baltimore (the daily page shown on jordanville.org)",
+   "result": "8 agree; 3 differ (30 November, 2 and 7 December 2026: the page allows more each time). Nothing was changed: the page is a secondary source, and the 2026 edition of the printed calendar was not available. Until 13 January 2027 the app’s own rules apply.",
+   "kind": "secondary (not ROCOR); a daily check kept outside this repository"
+  }
+ ],
+ "verificationNote": "Testing the app’s own rules (the automated tests) is not the same as checking them against a Church calendar: the table above says which is which. From 14 January 2027 to 13 January 2028 the fast has been checked, day by day, against a printed ROCOR calendar and is taken from it. Nothing else about 2027 has been checked against that calendar yet. Outside that year only 1–13 January 2027 has been compared with a printed calendar, and that from a photograph of one page.",
+ "datasets": [
+  {
+   "name": "orthocal.info API",
+   "licence": "code MIT; data terms not stated",
+   "status": "in use",
+   "note": "OCA-based Slavic calendar on the Julian calendar; corrections above. Its maintainer confirmed in writing on 10 December 2026 that this app’s use of it is welcome."
+  },
+  {
+   "name": "St. Innocent Liturgical Calendar (St. Innocent Press)",
+   "licence": "copyright St. Innocent Press; its blessing of 14 December 2026 covers each day’s fast, the Scripture references and the names of the main saints, in the app’s own layout, with credit — not the calendar’s pages or its service instructions",
+   "status": "in use for the fast, 14 January 2027 – 13 January 2028 (and, from the press’s wall calendar, 6 January 2027)",
+   "note": "A printed calendar bought each year (PDF), not a dataset: the fast is entered as one letter a day (F12). Readings and saints not yet compared. The 2028 edition will be needed for dates after 13 January 2028."
+  },
+  {
+   "name": "Ponomar (github.com/typiconman/ponomar)",
+   "licence": "GNU GPL v3 (its FAQ: the source XML may be used “under the terms of the GNU General Public License”; its site’s service terms mention the GNU FDL)",
+   "status": "candidate, not adopted",
+   "note": "Russian Menologion and lectionary rules; alpha software by its own README. Bundling its data would bring GPL obligations, and its accuracy for ROCOR is untested."
+  },
+  {
+   "name": "Holy Trinity calendar (holytrinityorthodox.com)",
+   "licence": "“All rights reserved”; an embeddable calendar for parish websites exists (terms not read)",
+   "status": "link only",
+   "note": "Moscow Patriarchate parish, Baltimore; not a ROCOR publication."
+  },
+  {
+   "name": "Jordanville printed calendars (Holy Trinity Publications)",
+   "licence": "copyright",
+   "status": "not available to the app",
+   "note": "Permission would be needed; a request could be made through holytrinitypublications.com/permissions. Not pursued: the St. Innocent Liturgical Calendar, which follows the Jordanville calendar’s format, is used instead."
+  },
+  {
+   "name": "ROCOR ANZ diocesan calendar",
+   "licence": "not stated",
+   "status": "reference only",
+   "note": "The best local authority; ask the diocese whether a yearly calendar could be shared for the app."
+  }
+ ],
+ "datasetsNote": "orthocal.info stays the source of the day’s readings and saints, corrected only where a rule above is documented. The day’s fast, on the dates of rule F12, comes from the St. Innocent Liturgical Calendar, with its publisher’s blessing. No complete ROCOR calendar dataset that the app could bundle was found."
+}

@@ -1,7 +1,7 @@
 {
  "format": "daily-readings-rocor-registry",
  "version": 1,
- "updated": "2026-12-14",
+ "updated": "2026-12-15",
  "app": "39",
  "about": "What the app follows for the ROCOR calendar, where each rule and correction comes from, how sure it is, and what is still open. Status words: verified — checked against a ROCOR diocesan or Synod source; supported — a ROCOR parish source or the Typikon as published by a ROCOR parish, not yet confirmed by the diocese; secondary — evidence from a non-ROCOR calendar only; computed — worked out on the device by a fixed rule; calendar — the fast printed for the day in a ROCOR liturgical calendar, used with its publisher’s blessing; inherited — taken unchanged from orthocal.info; corrected — orthocal.info's data changed or supplemented here; open — an unsettled question, marked on the day. A rule passing the app's tests shows only that the app does what this file says.",
  "sources": [
@@ -148,8 +148,8 @@
    "publisher": "St. Innocent Press",
    "kind": "ROCOR wall calendar",
    "read": "December 2026, from the product photograph only",
-   "use": "Reference only. Not used for any day: a photograph is not a sure enough reading.",
-   "note": "For 1–13 January 2027, which the 2027 Liturgical Calendar does not cover, the photograph appears to show wine and oil on 6 January 2027 (the Eve of the Nativity), where the app’s rule gives a strict fast, and to agree with the app on the other twelve days. One day of the same page was misread at first (22 January), so this reading is not relied on."
+   "use": "The fast for one day: the Eve of the Nativity, 6 January 2027 (wine and oil), by JK’s decision of 15 December 2026. Credited on that day.",
+   "note": "For 1–13 January 2027, which the 2027 Liturgical Calendar does not cover, the January page was read from the product photograph. It shows wine and oil on 6 January 2027 (the Eve of the Nativity), where the app’s own rule gives a strict fast, and agrees with the app’s own rules on the other twelve days. One day of the same page was misread at first (22 January) and corrected against the Liturgical Calendar. The reading of 6 January agrees with the Liturgical Calendar’s own treatment of both weekday Eves in its year (18 January 2027 and 6 January 2028: wine and oil)."
   }
  ],
  "rules": [
@@ -280,11 +280,12 @@
    "rule": "From 14 January 2027 to 13 January 2028 (1 January – 31 December 2027, Old Style) the fast shown each day is the one printed for that day in the St. Innocent Liturgical Calendar 2027, including its kind of strict fast: xerophagy, food without oil, or a complete fast. The app’s own rules still give the season and the day’s name, and decide every other date.",
    "status": "calendar",
    "evidence": [
-    "stinnocent-2027"
+    "stinnocent-2027",
+    "stinnocent-wall-2027"
    ],
    "code": "src/js/21-fast-calendar.js (one letter a day); src/js/20-engines.js fastRule()",
    "check": "the app shows the table on all 365 days and changes nothing outside them (test section 18); the table equals the calendar (two machine readings of every day; 70 days by eye)",
-   "note": "Before the table was added the app’s own rules agreed with the calendar on 331 of the 365 days. On the other 34 the calendar’s fast is now shown (own rule → calendar): 18 Jan 2027 strict → wine and oil (the Eve of Theophany); 20 and 27 Jan fish → wine and oil; 13, 14 and 19 Apr strict → wine and oil; 16 Apr strict → wine without oil; 12, 14, 19 and 28 May and 2, 4, 11, 16 and 18 Jun fish → wine and oil (Wednesdays and Fridays of the Paschal season); 6 Jul wine and oil → fish; 21 Jul strict → wine and oil; 30 Jul wine and oil → food without oil; 6 Aug wine and oil → fish; 26 Aug strict → wine and oil; 17 and 22 Sep strict → wine and oil; 8 Oct fish → wine and oil; 13 and 22 Oct strict → wine and oil; 20 Oct strict → fish; 5 and 19 Nov strict → wine and oil; 10 Nov strict → fish; 6 Dec strict → fish; 7 Dec fish → wine and oil; 13 Dec wine and oil → fish; 6 Jan 2028 strict → wine and oil (the Eve of the Nativity). On no day does one give a fast and the other none. Where the calendar’s allowance differs from the app’s rule, the app shows the allowance without a reason, because the calendar’s reason is not recorded. Dates before 14 January 2027 belong to the 2026 edition, which was not available, and keep the app’s own rules; so will dates after 13 January 2028, until the 2028 edition’s table is added.",
+   "note": "Before the table was added the app’s own rules agreed with the calendar on 331 of the 365 days. On the other 34 the calendar’s fast is now shown (own rule → calendar): 18 Jan 2027 strict → wine and oil (the Eve of Theophany); 20 and 27 Jan fish → wine and oil; 13, 14 and 19 Apr strict → wine and oil; 16 Apr strict → wine without oil; 12, 14, 19 and 28 May and 2, 4, 11, 16 and 18 Jun fish → wine and oil (Wednesdays and Fridays of the Paschal season); 6 Jul wine and oil → fish; 21 Jul strict → wine and oil; 30 Jul wine and oil → food without oil; 6 Aug wine and oil → fish; 26 Aug strict → wine and oil; 17 and 22 Sep strict → wine and oil; 8 Oct fish → wine and oil; 13 and 22 Oct strict → wine and oil; 20 Oct strict → fish; 5 and 19 Nov strict → wine and oil; 10 Nov strict → fish; 6 Dec strict → fish; 7 Dec fish → wine and oil; 13 Dec wine and oil → fish; 6 Jan 2028 strict → wine and oil (the Eve of the Nativity). On no day does one give a fast and the other none. Where the calendar’s allowance differs from the app’s rule, the app shows the allowance without a reason, because the calendar’s reason is not recorded. Dates before 14 January 2027 belong to the 2026 edition, which was not available, and keep the app’s own rules; so will dates after 13 January 2028, until the 2028 edition’s table is added. One day outside that year is taken from the same press’s wall calendar: the Eve of the Nativity, Wednesday 6 January 2027 (own rule strict → wine and oil), by JK’s decision of 15 December 2026 that where there is a question the app follows the St. Innocent calendars.",
    "since": "39 (maintenance update of 14 December 2026)"
   },
   {
@@ -453,14 +454,14 @@
    "sources": [
     "mckinney-typikon (strict)",
     "stgeorge-carlton (food with vegetable oil allowed)",
-    "stinnocent-2027 (wine and oil)"
+    "stinnocent-2027 (wine and oil)",
+    "stinnocent-wall-2027 (wine and oil)"
    ],
    "days": [
     "2026-01-06",
-    "2027-01-06",
     "2028-01-18"
    ],
-   "calendar": "The St. Innocent Liturgical Calendar 2027 gives wine and oil on both weekday Eves it covers: the Eve of Theophany, Monday 18 January 2027, and the Eve of the Nativity, Thursday 6 January 2028. Those two days show the calendar’s fast and are not marked. The Eve of the Nativity on Wednesday 6 January 2027 belongs to the 2026 edition, which was not available: it keeps the app’s rule and its mark."
+   "calendar": "The St. Innocent Liturgical Calendar 2027 gives wine and oil on both weekday Eves it covers: the Eve of Theophany, Monday 18 January 2027, and the Eve of the Nativity, Thursday 6 January 2028. The Eve of the Nativity on Wednesday 6 January 2027 belongs to the 2026 edition, which was not available; the same press’s wall calendar for 2027 gives it wine and oil too. By JK’s decision of 15 December 2026 the app follows the St. Innocent calendars on all three days, and none of them is marked. Weekday Eves outside those dates keep the app’s rule and its mark."
   },
   {
    "id": "Q2",
@@ -574,6 +575,12 @@
    "kind": "ROCOR liturgical calendar, day by day (the calendar read twice by machine; 70 days by eye)"
   },
   {
+   "what": "The fast, 1–13 January 2027",
+   "against": "stinnocent-wall-2027",
+   "result": "12 days agree with the app’s own rules; 1 differs (6 January, the Eve of the Nativity: wine and oil), and that day now follows the wall calendar (F12).",
+   "kind": "ROCOR wall calendar: one page, read from a photograph"
+  },
+  {
    "what": "2027: readings, saints and tones",
    "against": "—",
    "result": "Not yet compared with the St. Innocent Liturgical Calendar. They still come from orthocal.info and the app’s own reckoning, with the corrections above.",
@@ -586,7 +593,7 @@
    "kind": "secondary (not ROCOR); a daily check kept outside this repository"
   }
  ],
- "verificationNote": "Testing the app’s own rules (the automated tests) is not the same as checking them against a Church calendar: the table above says which is which. From 14 January 2027 to 13 January 2028 the fast has been checked, day by day, against a printed ROCOR calendar and is taken from it. Nothing else about 2027 has been checked against that calendar yet, and no date outside that year has been.",
+ "verificationNote": "Testing the app’s own rules (the automated tests) is not the same as checking them against a Church calendar: the table above says which is which. From 14 January 2027 to 13 January 2028 the fast has been checked, day by day, against a printed ROCOR calendar and is taken from it. Nothing else about 2027 has been checked against that calendar yet. Outside that year only 1–13 January 2027 has been compared with a printed calendar, and that from a photograph of one page.",
  "datasets": [
   {
    "name": "orthocal.info API",
@@ -597,7 +604,7 @@
   {
    "name": "St. Innocent Liturgical Calendar (St. Innocent Press)",
    "licence": "copyright St. Innocent Press; its blessing of 14 December 2026 covers each day’s fast, the Scripture references and the names of the main saints, in the app’s own layout, with credit — not the calendar’s pages or its service instructions",
-   "status": "in use for the fast, 14 January 2027 – 13 January 2028",
+   "status": "in use for the fast, 14 January 2027 – 13 January 2028 (and, from the press’s wall calendar, 6 January 2027)",
    "note": "A printed calendar bought each year (PDF), not a dataset: the fast is entered as one letter a day (F12). Readings and saints not yet compared. The 2028 edition will be needed for dates after 13 January 2028."
   },
   {

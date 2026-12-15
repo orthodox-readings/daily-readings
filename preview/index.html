@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-IO6woUTk9/T7u94srr8OibJ6ixZjIn2Oal5DPAl0108=' 'sha256-cShL4jO7fE1bDksRPDd4rdZCLsdPZKpeKpqjheh7154='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-mQddH4rv+Mpie5kzNxBTR3WatS9/+qc7SdBHWyRJR6A=' 'sha256-cShL4jO7fE1bDksRPDd4rdZCLsdPZKpeKpqjheh7154='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://orthocal.info; worker-src 'self'; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Daily Readings (Preview)</title>
 <meta name="description" content="Scripture. Fasting. Tradition. An independent Orthodox companion: the day’s Epistle and Gospel, fasting guidance, the saints and a word from the Fathers, on the traditional (Julian) calendar of the Russian Orthodox Church Outside Russia.">
@@ -307,6 +307,7 @@
   .rows .eyebrow{padding:12px 0 6px}
   .lrow{display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid var(--line);text-decoration:none;color:var(--ink);width:100%;text-align:left}
   .rows .eyebrow + .lrow,.lrow.first{border-top:0}
+  .rows .supind{margin:2px 0 4px;padding-top:10px;border-top:1px solid var(--line)}
   .licon{width:38px;height:38px;border-radius:11px;background:var(--tint);color:var(--accent);display:flex;align-items:center;justify-content:center;flex:none}
   .ltxt{flex:1;min-width:0;font-weight:600;font-size:.95rem;line-height:1.3}
   .ltxt small{display:block;font-weight:400;color:var(--muted2);font-size:.8rem;margin-top:2px}
@@ -1215,6 +1216,14 @@
           <button class="lrow prcat hidden" id="savedQuotesLink"><span class="licon"><svg class="i"><use href="#i-book"/></svg></span><span class="ltxt">Saved Wisdom of the Fathers<small id="savedQuotesSub">Sayings you have saved from Today</small></span><span class="larr">›</span></button>
         </section>
 
+        <!-- Support: the parish (its bank details: personal edition only, until launch) and the two publishers whose
+             work the app follows. The two links open the publishers' own pages; nothing passes through the app. -->
+        <section class="card rows" id="supportCard">
+          <p class="eyebrow">Support</p>
+          <a class="lrow" id="supportHtm" href="https://jordanville.org/donate/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Donate to Holy Trinity Monastery, Jordanville<small>Publisher of the Prayer Book · opens the monastery’s own donation page</small></span><span class="larr">›</span></a>
+          <a class="lrow" id="supportSip" href="https://www.stinnocentpress.com/collections/all" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><span class="licon"><svg class="i"><use href="#i-heart"/></svg></span><span class="ltxt">Support St. Innocent Press<small>Publisher of the Liturgical Calendar this app follows · opens its shop: calendars and books</small></span><span class="larr">›</span></a>
+          <p class="note supind" id="supportNote">The monastery and the press open on their own websites. Daily Readings is independent of both and receives nothing from either.</p>
+        </section>
         <p class="note" id="prPastoral">Personal prayer rules should be undertaken with the guidance and blessing of one's spiritual father.</p>
       </div>
 
@@ -1382,6 +1391,8 @@
           <p class="eyebrow abouth">Sources and licences</p>
           <div id="sourcesList"><p>Loading…</p></div>
           <div class="srow hidden" id="logosRow"><a class="lrow first" id="logosLink" href="#" target="_blank" rel="noopener" style="padding:0"><span class="ltxt">Learn Biblical Greek — ΛΟΓΟΣ<small>A separate app for learning the Greek of the New Testament</small></span><span class="larr">›</span></a></div>
+          <div class="srow"><a class="lrow first" id="supportHtm2" href="https://jordanville.org/donate/" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="padding:0"><span class="ltxt">Donate to Holy Trinity Monastery, Jordanville<small>Publisher of the Prayer Book · opens the monastery’s own donation page</small></span><span class="larr">›</span></a></div>
+          <div class="srow"><a class="lrow first" id="supportSip2" href="https://www.stinnocentpress.com/collections/all" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" style="padding:0"><span class="ltxt">Support St. Innocent Press<small>Publisher of the Liturgical Calendar this app follows · opens its shop: calendars and books</small></span><span class="larr">›</span></a></div>
           <p class="ver"><span id="stamp"></span><span id="verLbl"></span></p>
         </div>
       </details>
@@ -1553,7 +1564,7 @@
 (function(){
   "use strict";
   // Filled in by tools/build.py: the human version and a hash of everything the app ships.
-  var APP_VERSION = "39", APP_BUILD = "36d52c7aa2", APP_EDITION = "public";
+  var APP_VERSION = "39", APP_BUILD = "70be7651a5", APP_EDITION = "public";
   // Offline storage names; the service worker (sw.js) uses the same prefix. tools/make_preview.py changes it
   // for the review copy, so a preview never touches the live app's offline storage.
   var CACHE_PREFIX = "dr-preview-";
